@@ -62,6 +62,9 @@ the record itself, dated by the start of the workout that beat it.
 - **« Records par mouvement »** then: every movement on offer, grouped by family, **one card per
   movement**, its name on top trailed by a line to the right, its records under it. A movement
   retired since still shows while it holds some, chipped « Retiré » beside its name.
+  **« Chercher un mouvement »**, above the cards, narrows them by name, accents and case aside
+  (« developpe » finds « Développé couché »); it starts empty, the whole list shown. Nothing
+  matching says « Aucun mouvement ne correspond ».
 - A record unfolds on the times it was beaten before, the latest first.
 - **Reached on one record** — `/records#record-<movement>-<kind>-<tier>`, from a set that beat
   it — the page scrolls that record into view. A record of whole

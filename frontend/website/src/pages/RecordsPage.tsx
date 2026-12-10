@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { MovementPersonalBests } from '../api/types'
-import { Alert, Chip, DataList, EmptyState, Loader, SectionHeading, Stack, SystemPanel, TitledCard, type ListGroup } from '../components'
+import { Alert, Chip, DataList, EmptyState, Loader, SectionHeading, Stack, SystemPanel, TextField, TitledCard, type ListGroup } from '../components'
 import { PersonalBestRecordItem } from '../features/records/PersonalBestRecordItem'
 import { usePersonalBests } from '../features/workouts/queries'
 
@@ -9,11 +9,12 @@ import { usePersonalBests } from '../features/workouts/queries'
  * The account's records: those of whole workouts first, then every movement on offer, by family,
  * one card per movement — every record there is to win, its value once beaten, « Pas encore
  * obtenu » until then. Each record unfolds on its progression.
- * Reached on one record — from a set that beat it — the page brings it into view.
+ * A search on top narrows the movements by name. Reached on one record — from a set that beat it — the page brings it into view.
  */
 export function RecordsPage() {
     const board = usePersonalBests()
     const target = useLocation().hash.slice(1)
+    const [search, setSearch] = useState('')
 
     useEffect(() => {
         if (board.data !== undefined && target !== '') {
@@ -43,10 +44,11 @@ export function RecordsPage() {
 
             <section className="board-section" aria-labelledby="movement-records-title">
                 <SectionHeading id="movement-records-title" title="Records par mouvement" />
+                <TextField label="Chercher un mouvement" value={search} onChange={setSearch} placeholder="Développé, traction…" />
                 <DataList<MovementPersonalBests>
-                    groups={byFamily(board.data.movements)}
+                    groups={byFamily(board.data.movements.filter((movement) => matches(movement, search)))}
                     keyOf={(movement) => movement.movementId}
-                    emptyText="Aucun mouvement proposé."
+                    emptyText={search.trim() === '' ? 'Aucun mouvement proposé.' : 'Aucun mouvement ne correspond.'}
                     renderItem={(movement) => <MovementCard movement={movement} />}
                 />
             </section>
@@ -70,6 +72,17 @@ function MovementCard({ movement }: { movement: MovementPersonalBests }) {
             )}
         </TitledCard>
     )
+}
+
+function matches(movement: MovementPersonalBests, search: string): boolean {
+    const needle = normalise(search.trim())
+
+    return needle === '' || normalise(movement.movementName).includes(needle)
+}
+
+/** Accents and case aside: « developpe » finds « Développé couché ». */
+function normalise(text: string): string {
+    return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 }
 
 /** The API answers them by family then by name: the groups follow that order. */
