@@ -123,7 +123,9 @@ whatever the write was: completing a task, ticking a habit, a tracker keeping on
 those. The front end compares it with what it shows: when it moved, it re-reads the status, so
 the levels and bars on screen follow at once, on any screen.
 
-The message itself is not built yet: the refresh is.
+When the re-read status stands higher — the global level or any stat — each level gained is one
+message, the global level first, then the stats in the window's order. A message closes after six
+seconds, or by its cross.
 
 ## Its entry
 

@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { useExperienceSync } from '../features/status/queries'
-import { type NavItem, PageShell, SideNav } from '../components'
+import { type NavItem, PageShell, SideNav, SystemNotices } from '../components'
 
 const PRIMARY: NavItem[] = [
     { to: '/', label: 'Tableau de bord', icon: House },
@@ -28,7 +28,7 @@ const STORAGE_KEY = 'lisar.sideNav.collapsed'
 /** Every signed-in route renders inside this: the menu, then the page the URL names. */
 export function SignedInLayout() {
     const { signOut } = useAuth()
-    useExperienceSync()
+    const { notices, close } = useExperienceSync()
     const narrow = useMediaQuery(NARROW)
     const [collapsed, setCollapsed] = useState(readCollapsed)
 
@@ -50,6 +50,7 @@ export function SignedInLayout() {
             }
         >
             <Outlet />
+            <SystemNotices notices={notices} onClose={close} />
         </PageShell>
     )
 }

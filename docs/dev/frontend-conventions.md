@@ -156,6 +156,15 @@ heading. A missing value says so — "Aucune échéance", in italics and dimmed 
 being left out: a reader who does not see the field cannot tell whether there is no value or
 whether the app forgot one. `DefinitionList` does this on the website.
 
+## 3.2 What the System announces, unasked
+
+Something the person did not ask about but must hear — a level gained — arrives as a
+**`SystemNotices`** message (website): stacked in the bottom-right corner, over whatever screen
+is open, its label inside the card (« [ Niveau supérieur ] »), the text in the System's font.
+It asks nothing and blocks nothing: it **closes by itself** after six seconds, or by hand with its
+cross (« Fermer »), and a screen reader reads it as it arrives. An error is never one: it stays on
+the screen that made it, as an `Alert`.
+
 ## 4. Nothing is selected by default
 
 A creation form starts empty: no category, no preselected option in a list. Where a

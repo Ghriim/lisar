@@ -48,7 +48,8 @@ Updated on 2026-12-10.
   3. **Done**: every write under `/api/me/` answers with an `X-Experience` header, the global
      progress after it (`XpGainListener`, settled with the user on 2026-12-10, replacing the
      `X-Level-Ups` idea); the website re-reads the status when it moved (`useExperienceSync`).
-     The « [Niveau supérieur] » message is not built.
+     Each level gained, global or a stat's, is announced by a `SystemNotices` message, from the
+     status before and after (`levelUpsBetween`). Not yet tried by hand in a browser.
   4. **Next**: what a workout earns, to settle with the user.
 - The schedule fields are repeated on each entry data model (no Embeddable: that would be a new
   kind of component, not approved). `PlanningScheduleDataInput` / `PlanningScheduleDataOutput`
