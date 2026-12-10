@@ -6,6 +6,7 @@ namespace App\Tests\Integration\UseCase\Todo;
 
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\DTO\Event\Todo\TaskUpdatedEvent;
 use App\Domain\DTO\Input\Todo\ListTasksDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
@@ -15,6 +16,7 @@ use App\Fixtures\Todo\TaskFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
+use App\Tests\Integration\RecordedEventsTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Todo\ListTasksUseCase;
 use App\UseCase\Todo\ReopenTaskUseCase;
@@ -25,6 +27,7 @@ final class ReopenTaskUseCaseTest extends KernelTestCase
 {
     use LoadFixturesTrait;
     use QueryCountTrait;
+    use RecordedEventsTrait;
     use SignedInUserTrait;
 
     private ReopenTaskUseCase $useCase;
@@ -104,6 +107,19 @@ final class ReopenTaskUseCaseTest extends KernelTestCase
             fn () => $this->currentUser($aliceId),
             fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser, $taskId),
         );
+    }
+
+    /** Reopening it says so: what it earned is the handler's to take back. */
+    public function testItRaisesTheTaskUpdate(): void
+    {
+        $task = $this->getReference(TaskFixtures::ALICE_DONE, TaskDataModel::class);
+
+        $this->useCase->execute($this->currentUser($this->aliceId()), $task->id ?? 0);
+
+        $event = $this->assertEventRaised(TaskUpdatedEvent::class);
+        self::assertSame($task->id, $event->task->id);
+        self::assertTrue($event->reopens);
+        self::assertFalse($event->completes);
     }
 
     private function aliceId(): int

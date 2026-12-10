@@ -10,6 +10,7 @@ use App\Domain\DTO\DataModel\Todo\TodoDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
 use App\Domain\Factory\OutputFactory\Todo\TaskOutputFactory;
+use App\Domain\Gamification\TaskExperience;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Todo\TaskPriorityRegistry;
 use App\Domain\Registry\Todo\TaskStateRegistry;
@@ -33,6 +34,7 @@ final class TaskOutputFactoryTest extends TestCase
             $mapper,
             new TaskState(),
             new CategoryOutputFactory(),
+            new TaskExperience(),
         );
     }
 

@@ -20,7 +20,8 @@ process.
 | handler | `Infrastructure/EventHandler/<Perimeter>/<Action>EventHandler.php` | reads through provider gateways, writes through persister gateways |
 
 Implementing `EventHandlerInterface` is the whole registration: the interface carries the tag, and
-the dispatcher indexes every tagged handler by the event classes it declares. Several handlers may
+the dispatcher indexes every tagged handler by the event classes it declares — on its first
+dispatch, not when it is built, so that a handler may depend on a persister that dispatches. Several handlers may
 listen to one event; none may count on running before another.
 
 ## The rules
@@ -70,6 +71,16 @@ budget; one test checks the table below against the container. The how is in
 | `HabitSubscriptionCreatedEvent` | `HabitSubscriptionPersister::create` | `CreateDefaultHabitPlanningEntryEventHandler` |
 | `HabitSubscriptionUpdatedEvent` | `HabitSubscriptionPersister::update` | `DeleteHabitPlanningEntriesEventHandler`, `CreateDefaultHabitPlanningEntryEventHandler` |
 | `TaskPlanningEntryCreatedEvent` · `TaskPlanningEntryUpdatedEvent` · `TaskPlanningEntryDeletedEvent` | `TaskPlanningEntryPersister` | `SyncPlannedTasksEventHandler` |
+| `TaskUpdatedEvent` | `TaskPersister::update` | `EarnTaskExperienceEventHandler` |
+
+### What a task earns
+
+`TaskPersister::update` says whether the write is the one marking the task done (`completes`) or
+the one reopening it (`reopens`), both read from `completedAt`'s original value. On `completes`,
+`EarnTaskExperienceEventHandler` writes the gain a root task earns (`TaskExperience`: by its
+priority, to its category's stat), linked to the task; on `reopens`, it deletes that task's gains in
+one statement. Any other write of the task moves nothing: what was earned stays as it was earned.
+Deleting a done task keeps its gain — the link alone is cleared (`ON DELETE SET NULL`).
 
 ### A workout's summary
 

@@ -6,6 +6,7 @@ namespace App\Tests\Integration\UseCase\Todo;
 
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\DTO\Event\Todo\TaskUpdatedEvent;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
 use App\Domain\Registry\Todo\TaskStateRegistry;
@@ -16,6 +17,7 @@ use App\Fixtures\Todo\TaskFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
+use App\Tests\Integration\RecordedEventsTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Todo\CompleteTaskUseCase;
 use App\UseCase\Todo\GetTaskUseCase;
@@ -29,6 +31,7 @@ final class CompleteTaskUseCaseTest extends KernelTestCase
 {
     use LoadFixturesTrait;
     use QueryCountTrait;
+    use RecordedEventsTrait;
     use SignedInUserTrait;
 
     private CompleteTaskUseCase $useCase;
@@ -152,6 +155,19 @@ final class CompleteTaskUseCaseTest extends KernelTestCase
             fn () => $this->currentUser($aliceId),
             fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser, $taskId),
         );
+    }
+
+    /** Ticking it off says so: its experience is the handler's to earn. */
+    public function testItRaisesTheTaskUpdate(): void
+    {
+        $task = $this->getReference(TaskFixtures::ALICE_PLAIN, TaskDataModel::class);
+
+        $this->useCase->execute($this->currentUser($this->aliceId()), $task->id ?? 0);
+
+        $event = $this->assertEventRaised(TaskUpdatedEvent::class);
+        self::assertSame($task->id, $event->task->id);
+        self::assertTrue($event->completes);
+        self::assertFalse($event->reopens);
     }
 
     private function aliceId(): int

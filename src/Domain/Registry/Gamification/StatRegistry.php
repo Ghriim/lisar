@@ -26,6 +26,9 @@ interface StatRegistry
 
     public const array ALL = [...self::PHYSICAL, ...self::MENTAL];
 
+    /** What is filed in no category feeds this one: doing what one said one would do. */
+    public const string UNFILED = self::WILLPOWER;
+
     public const string GROUP_PHYSICAL = 'physical';
     public const string GROUP_MENTAL = 'mental';
 

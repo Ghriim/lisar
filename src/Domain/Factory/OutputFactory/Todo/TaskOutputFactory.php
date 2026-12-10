@@ -7,6 +7,7 @@ namespace App\Domain\Factory\OutputFactory\Todo;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\Output\Todo\TaskDataOutput;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
+use App\Domain\Gamification\TaskExperience;
 use App\Domain\Todo\TaskState;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
@@ -16,6 +17,7 @@ final readonly class TaskOutputFactory
         private ObjectMapperInterface $mapper,
         private TaskState $taskState,
         private CategoryOutputFactory $categoryOutputFactory,
+        private TaskExperience $taskExperience,
     ) {
     }
 
@@ -41,6 +43,7 @@ final readonly class TaskOutputFactory
         $output->state = $this->taskState->resolve($task);
         $output->parentId = $task->parent?->id;
         $output->todoId = (int) $task->todo->id;
+        $output->experience = $this->taskExperience->amountFor($task);
 
         if (null !== $task->category) {
             $output->category = $this->categoryOutputFactory->buildOne($task->category);

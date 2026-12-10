@@ -60,6 +60,8 @@ export interface Task {
     /** A calendar day, YYYY-MM-DD. */
     dueDate: string | null
     state: TaskState
+    /** What it earns once done, by its priority; null on a subtask, which earns nothing. */
+    experience: number | null
     /** Always one: Normale by default. */
     priority: TaskPriority
     category: Category | null

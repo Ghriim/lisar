@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\DTO\DataModel\Gamification;
 
 use App\Domain\DTO\DataModel\DataModelInterface;
+use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
+use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -15,7 +17,9 @@ use Doctrine\ORM\Mapping as ORM;
  * level reads the sum of them all. A gain follows what earned it: an action taken back deletes
  * its gain, and nothing else ever takes experience away.
  *
- * What earns experience is not wired yet: the gains will say where each came from when it is.
+ * A gain points at what earned it — a done task, a kept habit day — so that taking the action back
+ * takes back exactly that gain. Deleting the source keeps the gain: what was done was done, and the
+ * link alone is cleared.
  */
 #[ORM\Table(name: 'experience_gain')]
 #[ORM\Index(name: 'experience_gain_owner_stat', columns: ['owner_id', 'stat'])]
@@ -40,6 +44,16 @@ class ExperienceGainDataModel implements DataModelInterface
     // The instant it was earned, in UTC.
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     public DateTimeImmutable $earnedAt;
+
+    // The done task that earned it; null when it came from something else, or the task is gone.
+    #[ORM\ManyToOne(targetEntity: TaskDataModel::class)]
+    #[ORM\JoinColumn(name: 'task_id', nullable: true, onDelete: 'SET NULL')]
+    public ?TaskDataModel $task = null;
+
+    // The kept habit day that earned it; null when it came from something else.
+    #[ORM\ManyToOne(targetEntity: HabitEntryDataModel::class)]
+    #[ORM\JoinColumn(name: 'habit_entry_id', nullable: true, onDelete: 'SET NULL')]
+    public ?HabitEntryDataModel $habitEntry = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     public ?DateTimeImmutable $createdAt = null;

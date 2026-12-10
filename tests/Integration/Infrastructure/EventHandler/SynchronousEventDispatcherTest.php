@@ -9,6 +9,7 @@ use App\Domain\DTO\Event\Habits\HabitSubscriptionUpdatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryCreatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryDeletedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryUpdatedEvent;
+use App\Domain\DTO\Event\Todo\TaskUpdatedEvent;
 use App\Domain\DTO\Event\Todo\TodoUpdatedEvent;
 use App\Domain\DTO\Event\Tracking\HydrationEntryCreatedEvent;
 use App\Domain\DTO\Event\Tracking\HydrationEntryDeletedEvent;
@@ -24,6 +25,7 @@ use App\Domain\DTO\Event\Training\WorkoutSetDeletedEvent;
 use App\Domain\DTO\Event\Training\WorkoutSetUpdatedEvent;
 use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
 use App\Domain\DTO\Event\User\UserCreatedEvent;
+use App\Infrastructure\EventHandler\Gamification\EarnTaskExperienceEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncHydrationHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncStepHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncWorkoutHabitsEventHandler;
@@ -36,7 +38,7 @@ use App\Infrastructure\EventHandler\Todo\CreateDefaultTodoEventHandler;
 use App\Infrastructure\EventHandler\Training\RefreshPersonalBestsEventHandler;
 use App\Infrastructure\EventHandler\Training\RefreshWorkoutSummaryEventHandler;
 use App\Tests\Integration\Event\RecordingEventDispatcher;
-use ReflectionProperty;
+use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -51,7 +53,7 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
         self::assertInstanceOf(SynchronousEventDispatcher::class, $dispatcher);
 
         $handlersByEvent = [];
-        foreach ((new ReflectionProperty(SynchronousEventDispatcher::class, 'handlersByEvent'))->getValue($dispatcher) as $eventClass => $handlers) {
+        foreach ((new ReflectionMethod(SynchronousEventDispatcher::class, 'handlersByEvent'))->invoke($dispatcher) as $eventClass => $handlers) {
             $handlerClasses = array_map(static fn (object $handler): string => $handler::class, $handlers);
             sort($handlerClasses);
             $handlersByEvent[$eventClass] = $handlerClasses;
@@ -71,6 +73,7 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
             TaskPlanningEntryCreatedEvent::class => [SyncPlannedTasksEventHandler::class],
             TaskPlanningEntryDeletedEvent::class => [SyncPlannedTasksEventHandler::class],
             TaskPlanningEntryUpdatedEvent::class => [SyncPlannedTasksEventHandler::class],
+            TaskUpdatedEvent::class => [EarnTaskExperienceEventHandler::class],
             TodoUpdatedEvent::class => [DeleteTodoPlanningEntriesEventHandler::class],
             UserCreatedEvent::class => [CreateDefaultTodoEventHandler::class],
             WorkoutBlockDeletedEvent::class => [$records, $summary],
