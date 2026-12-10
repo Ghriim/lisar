@@ -16,7 +16,7 @@ use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Todo\CompleteTaskUseCase;
 use App\UseCase\Todo\CreateTaskUseCase;
 use App\UseCase\Todo\FavoriteTaskUseCase;
-use App\UseCase\Todo\ListTaskOverviewUseCase;
+use App\UseCase\Todo\ListOverviewTasksUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -24,20 +24,20 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  * date, in « Maison »; « Send the invoice », done long ago; « Learn the banjo », late and starred,
  * but in « Vieux projets », archived.
  */
-final class ListTaskOverviewUseCaseTest extends KernelTestCase
+final class ListOverviewTasksUseCaseTest extends KernelTestCase
 {
     use LoadFixturesTrait;
     use QueryCountTrait;
     use SignedInUserTrait;
     use TodoTestTrait;
 
-    private ListTaskOverviewUseCase $useCase;
+    private ListOverviewTasksUseCase $useCase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->useCase = self::getContainer()->get(ListTaskOverviewUseCase::class);
+        $this->useCase = self::getContainer()->get(ListOverviewTasksUseCase::class);
         $this->loadFixtures(TaskFixtures::class);
     }
 

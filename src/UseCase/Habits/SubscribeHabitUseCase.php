@@ -7,11 +7,12 @@ namespace App\UseCase\Habits;
 use App\Domain\DTO\DataModel\Habits\HabitDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitSubscriptionDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
-use App\Domain\DTO\Output\Habits\HabitCatalogItemDataOutput;
-use App\Domain\Factory\OutputFactory\Habits\HabitCatalogItemOutputFactory;
+use App\Domain\DTO\Output\Habits\HabitSubscriptionDataOutput;
+use App\Domain\Factory\OutputFactory\Habits\HabitSubscriptionOutputFactory;
 use App\Domain\Gateway\Persister\Habits\HabitSubscriptionPersisterGateway;
 use App\Domain\Gateway\Provider\Habits\HabitProviderGateway;
 use App\Domain\Gateway\Provider\Habits\HabitSubscriptionProviderGateway;
+use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
 use App\Domain\Validation\Validator\Habits\SubscribeHabitValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -27,14 +28,15 @@ final readonly class SubscribeHabitUseCase implements UseCaseInterface
         private HabitProviderGateway $habitProviderGateway,
         private HabitSubscriptionProviderGateway $habitSubscriptionProviderGateway,
         private HabitSubscriptionPersisterGateway $habitSubscriptionPersisterGateway,
-        private HabitCatalogItemOutputFactory $outputFactory,
+        private HabitPlanningEntryProviderGateway $habitPlanningEntryProviderGateway,
+        private HabitSubscriptionOutputFactory $outputFactory,
     ) {
     }
 
     /**
      * @throws DataModelNotFoundException
      */
-    public function execute(UserDataModel $currentUser, int $habitId): HabitCatalogItemDataOutput
+    public function execute(UserDataModel $currentUser, int $habitId): HabitSubscriptionDataOutput
     {
         $habit = $this->habitProviderGateway->findOneById($habitId);
         if (null === $habit || false === $habit->isActive) {
@@ -58,6 +60,7 @@ final readonly class SubscribeHabitUseCase implements UseCaseInterface
             $this->habitSubscriptionPersisterGateway->update($subscription);
         }
 
-        return $this->outputFactory->buildOne($habit, true);
+        // The entries the subscription's event just wrote, read back.
+        return $this->outputFactory->buildOne($habit, $this->habitPlanningEntryProviderGateway->findForSubscription($subscription));
     }
 }

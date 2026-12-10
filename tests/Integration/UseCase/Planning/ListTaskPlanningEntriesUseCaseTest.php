@@ -14,12 +14,12 @@ use App\Tests\Integration\QueryCountTrait;
 use App\Tests\Integration\RecordedEventsTrait;
 use App\UseCase\Planning\CreateTaskPlanningEntryUseCase;
 use App\UseCase\Planning\DeleteTaskPlanningEntryUseCase;
-use App\UseCase\Planning\ListTaskPlanningUseCase;
+use App\UseCase\Planning\ListTaskPlanningEntriesUseCase;
 use App\UseCase\Todo\CompleteTaskUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /** The task planning over some days: the entries, and the dates each gives. */
-final class ListTaskPlanningUseCaseTest extends KernelTestCase
+final class ListTaskPlanningEntriesUseCaseTest extends KernelTestCase
 {
     use QueryCountTrait;
     use RecordedEventsTrait;
@@ -36,7 +36,7 @@ final class ListTaskPlanningUseCaseTest extends KernelTestCase
     public function testItListsTheEntriesAndTheirDates(): void
     {
         $monday = $this->inDays(7, $this->monday());
-        $output = $this->useCase(ListTaskPlanningUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput($monday, $this->inDays(6, $monday)));
+        $output = $this->useCase(ListTaskPlanningEntriesUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput($monday, $this->inDays(6, $monday)));
 
         self::assertCount(1, $output->entries);
         $entry = $output->entries[0];
@@ -79,7 +79,7 @@ final class ListTaskPlanningUseCaseTest extends KernelTestCase
     public function testARangeTooLongIsRefused(): void
     {
         try {
-            $this->useCase(ListTaskPlanningUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-01', '2027-01-01'));
+            $this->useCase(ListTaskPlanningEntriesUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-01', '2027-01-01'));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['to' => [PlanningRangeConstraint::RANGE_INVALID]], $exception->violations);
@@ -107,7 +107,7 @@ final class ListTaskPlanningUseCaseTest extends KernelTestCase
 
     private function thisWeekFor(UserDataModel $currentUser): mixed
     {
-        return $this->useCase(ListTaskPlanningUseCase::class)->execute($currentUser, new ListPlanningDataInput($this->monday(), $this->inDays(6, $this->monday())));
+        return $this->useCase(ListTaskPlanningEntriesUseCase::class)->execute($currentUser, new ListPlanningDataInput($this->monday(), $this->inDays(6, $this->monday())));
     }
 
     private function todaysSlot(): ?TaskPlanningSlotDataOutput

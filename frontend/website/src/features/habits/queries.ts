@@ -5,6 +5,7 @@ import { PLANNING } from '../planning/queries'
 
 const HABITS = ['habits'] as const
 
+/** The kept habits, named only: the planning form's list to choose from. */
 export function useHabits() {
     return useQuery({
         queryKey: [...HABITS, 'list'],
@@ -30,12 +31,10 @@ function useCompletionMutation(mutationFn: (habitId: number) => Promise<Habit>) 
     return useMutation({
         mutationFn,
         onSuccess: async (habit) => {
-            // Whichever list holds the habit gets its line from the answer.
-            for (const list of ['list', 'today']) {
-                queryClient.setQueryData<Habit[]>([...HABITS, list], (habits) =>
-                    habits?.map((current) => (current.habitId === habit.habitId ? habit : current)),
-                )
-            }
+            // Today's list gets the habit's line from the answer; the named-only list has nothing to refresh.
+            queryClient.setQueryData<Habit[]>([...HABITS, 'today'], (habits) =>
+                habits?.map((current) => (current.habitId === habit.habitId ? habit : current)),
+            )
             await queryClient.invalidateQueries({ queryKey: PLANNING })
         },
     })
@@ -49,10 +48,10 @@ export function useUncompleteHabit() {
     return useCompletionMutation(api.uncompleteHabit)
 }
 
-export function useHabitCatalog() {
+export function useHabitSubscriptions() {
     return useQuery({
-        queryKey: [...HABITS, 'catalog'],
-        queryFn: api.fetchHabitCatalog,
+        queryKey: [...HABITS, 'subscriptions'],
+        queryFn: api.fetchHabitSubscriptions,
     })
 }
 
@@ -68,7 +67,7 @@ function useSubscriptionMutation(mutationFn: (habitId: number) => Promise<unknow
         mutationFn,
         onSuccess: async () => {
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: [...HABITS, 'catalog'] }),
+                queryClient.invalidateQueries({ queryKey: [...HABITS, 'subscriptions'] }),
                 queryClient.invalidateQueries({ queryKey: [...HABITS, 'list'] }),
                 queryClient.invalidateQueries({ queryKey: [...HABITS, 'today'] }),
                 queryClient.invalidateQueries({ queryKey: PLANNING }),

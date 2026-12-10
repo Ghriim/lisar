@@ -28,7 +28,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'TODOs')]
 final class TodoController extends AbstractBaseController
 {
-    #[Route('/api/todos', methods: Request::METHOD_GET)]
+    #[Route('/api/me/todos', methods: Request::METHOD_GET)]
     #[OA\Parameter(
         name: 'status',
         in: 'query',
@@ -45,7 +45,7 @@ final class TodoController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/todos', methods: Request::METHOD_POST)]
+    #[Route('/api/me/todos', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: SaveTodoDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'The TODO, active.', content: new OA\JsonContent(ref: new Model(type: TodoDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'No title, too long, or one of the account\'s TODOs already has it.')]
@@ -54,7 +54,7 @@ final class TodoController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/todos/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/todos/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: SaveTodoDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The TODO, renamed.', content: new OA\JsonContent(ref: new Model(type: TodoDataOutput::class)))]
@@ -65,7 +65,7 @@ final class TodoController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/todos/{id}/archive', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/todos/{id}/archive', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The TODO, archived; its planning entries are gone.', content: new OA\JsonContent(ref: new Model(type: TodoDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such TODO on this account.')]
@@ -75,7 +75,7 @@ final class TodoController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/todos/{id}/reactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/todos/{id}/reactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The TODO, active again.', content: new OA\JsonContent(ref: new Model(type: TodoDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such TODO on this account.')]
@@ -84,7 +84,7 @@ final class TodoController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/todos/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/todos/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted, with its tasks and its planning entries.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such TODO on this account.')]

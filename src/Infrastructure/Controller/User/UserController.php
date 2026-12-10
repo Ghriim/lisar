@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Users')]
 final class UserController extends AbstractBaseController
 {
-    #[Route('/api/users/register', methods: Request::METHOD_POST)]
+    #[Route('/api/auth/register', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: RegisterUserDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_CREATED,
@@ -33,7 +33,7 @@ final class UserController extends AbstractBaseController
         return new JsonResponse($useCase->execute($input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/users/me', methods: Request::METHOD_GET)]
+    #[Route('/api/me', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The account the access token belongs to.',

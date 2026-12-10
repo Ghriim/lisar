@@ -62,7 +62,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Workouts')]
 final class WorkoutController extends AbstractBaseController
 {
-    #[Route('/api/workouts', methods: Request::METHOD_GET)]
+    #[Route('/api/me/workouts', methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'perPage', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(
@@ -85,7 +85,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/workouts', methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: StartWorkoutDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Started now, empty.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Another workout is in progress, or the name is too long.')]
@@ -96,7 +96,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/workouts/{id}/copy', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts/{id}/copy', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Started now, laid out like that workout, its sets still to do; with the movements left out because no longer offered.', content: new OA\JsonContent(ref: new Model(type: WorkoutCopyDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account.')]
@@ -108,7 +108,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/workouts/current', methods: Request::METHOD_GET)]
+    #[Route('/api/me/workouts/current', methods: Request::METHOD_GET)]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout in progress, whole.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'No workout in progress.')]
     public function getCurrentWorkout(
@@ -143,7 +143,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/workouts/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
+    #[Route('/api/me/workouts/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, whole.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
@@ -154,7 +154,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/workouts/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/workouts/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateWorkoutDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Updated; every field is replaced.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -168,7 +168,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/workouts/{id}/finish', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts/{id}/finish', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Finished now; one already finished is returned as it is.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
@@ -180,7 +180,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/workouts/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/workouts/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted — abandoned, for the one in progress.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
@@ -193,7 +193,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/api/workouts/personal-bests', methods: Request::METHOD_GET)]
+    #[Route('/api/me/workouts/personal-bests', methods: Request::METHOD_GET)]
     #[OA\Response(response: Response::HTTP_OK, description: 'The account\'s records: those of whole workouts, then movement by movement, each with its progression.', content: new OA\JsonContent(ref: new Model(type: PersonalBestBoardDataOutput::class)))]
     public function listPersonalBests(
         ListPersonalBestsUseCase $useCase,
@@ -201,7 +201,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/workouts/{id}/stats', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
+    #[Route('/api/me/workouts/{id}/stats', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'What it amounts to: sets, load, time, distance, the share of each muscle, and the personal bests it beat.', content: new OA\JsonContent(ref: new Model(type: WorkoutStatsDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account.')]
@@ -212,7 +212,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/workouts/{id}/previous-performances', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
+    #[Route('/api/me/workouts/{id}/previous-performances', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -227,7 +227,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/workouts/{id}/blocks', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts/{id}/blocks', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: AddWorkoutBlockDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'The workout, with the block added at the end.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -241,7 +241,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/workouts/{id}/blocks/order', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/workouts/{id}/blocks/order', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: ReorderWorkoutBlocksDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, its blocks in the new order.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -255,7 +255,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/workouts/{id}/blocks/{blockId}', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/workouts/{id}/blocks/{blockId}', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'blockId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, without the block.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -268,7 +268,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $blockId));
     }
 
-    #[Route('/api/workouts/{id}/blocks/{blockId}/exercises', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts/{id}/blocks/{blockId}/exercises', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'blockId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: AddWorkoutExerciseDataInput::class))]
@@ -284,7 +284,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $blockId, $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/workouts/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/workouts/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateWorkoutExerciseDataInput::class))]
@@ -300,7 +300,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $exerciseId, $input));
     }
 
-    #[Route('/api/workouts/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/workouts/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, without the movement — and without its block, if it was the last one in it.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -313,7 +313,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $exerciseId));
     }
 
-    #[Route('/api/workouts/{id}/exercises/{exerciseId}/sets', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts/{id}/exercises/{exerciseId}/sets', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: AddWorkoutSetDataInput::class))]
@@ -329,7 +329,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $exerciseId, $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/workouts/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/workouts/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateWorkoutSetDataInput::class))]
@@ -345,7 +345,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $setId, $input));
     }
 
-    #[Route('/api/workouts/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/workouts/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, without the set.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -358,7 +358,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $setId));
     }
 
-    #[Route('/api/workouts/{id}/sets/{setId}/complete', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/workouts/{id}/sets/{setId}/complete', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, the set ticked as done; one already ticked stays so.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
@@ -372,7 +372,7 @@ final class WorkoutController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $setId));
     }
 
-    #[Route('/api/workouts/{id}/sets/{setId}/complete', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/workouts/{id}/sets/{setId}/complete', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, the set no longer ticked; one not ticked stays so.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]

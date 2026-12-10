@@ -10,12 +10,14 @@ use App\Domain\DTO\DataModel\Planning\HabitPlanningEntryDataModel;
 use App\Domain\DTO\Output\Planning\HabitPlanningDataOutput;
 use App\Domain\DTO\Output\Planning\HabitPlanningEntryDataOutput;
 use App\Domain\DTO\Output\Planning\HabitPlanningSlotDataOutput;
+use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
 use DateTimeImmutable;
 
 final readonly class HabitPlanningOutputFactory
 {
     public function __construct(
         private PlanningScheduleOutputFactory $scheduleOutputFactory,
+        private CategoryOutputFactory $categoryOutputFactory,
     ) {
     }
 
@@ -47,6 +49,10 @@ final readonly class HabitPlanningOutputFactory
         $output->habitId = (int) $entry->subscription->habit->id;
         $output->habitName = $entry->subscription->habit->name;
         $output->habitIcon = $entry->subscription->habit->category?->icon;
+        $output->habitCategory = null === $entry->subscription->habit->category
+            ? null
+            : $this->categoryOutputFactory->buildOne($entry->subscription->habit->category);
+        $output->habitSourceKind = $entry->subscription->habit->sourceKind;
         $output->schedule = $this->scheduleOutputFactory->buildOne($entry);
 
         return $output;

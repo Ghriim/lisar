@@ -7,7 +7,7 @@ namespace App\Tests\Integration\UseCase\Habits;
 use App\Domain\DTO\DataModel\Habits\HabitDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\Habits\HabitDataOutput;
-use App\UseCase\Habits\ListHabitsUseCase;
+use App\UseCase\Habits\ListTodayHabitsUseCase;
 use LogicException;
 
 /**
@@ -19,7 +19,7 @@ trait HabitTestTrait
     private function habitOf(UserDataModel $owner, string $habitReference): HabitDataOutput
     {
         $wanted = $this->habitId($habitReference);
-        foreach (self::getContainer()->get(ListHabitsUseCase::class)->execute($this->currentUser($this->idOf($owner))) as $habit) {
+        foreach (self::getContainer()->get(ListTodayHabitsUseCase::class)->execute($this->currentUser($this->idOf($owner))) as $habit) {
             if ($wanted === $habit->habitId) {
                 return $habit;
             }

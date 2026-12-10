@@ -16,7 +16,7 @@ use App\Domain\Validation\Constraint\Planning\PlanningRangeConstraint;
 use App\Domain\Validation\Constraint\Planning\PlanningScheduleConstraint;
 use App\Domain\Validation\Validator\Planning\CreateHabitPlanningEntryValidator;
 use App\Domain\Validation\Validator\Planning\DeleteHabitPlanningEntryValidator;
-use App\Domain\Validation\Validator\Planning\ListHabitPlanningValidator;
+use App\Domain\Validation\Validator\Planning\ListHabitPlanningEntriesValidator;
 use App\Domain\Validation\Validator\Planning\UpdateHabitPlanningEntryValidator;
 use App\Tests\CurrentUserTrait;
 use App\Tests\PlanningEntryTrait;
@@ -125,17 +125,17 @@ final class HabitPlanningValidatorsTest extends TestCase
 
     public function testListingRefusesMissingDaysAndALongRange(): void
     {
-        (new ListHabitPlanningValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-23', '2026-11-29'));
+        (new ListHabitPlanningEntriesValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-23', '2026-11-29'));
 
         $this->assertRefused(
-            ListHabitPlanningValidator::ERROR_CODE,
+            ListHabitPlanningEntriesValidator::ERROR_CODE,
             ['to' => ['to_invalid']],
-            fn () => (new ListHabitPlanningValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-23', 'demain')),
+            fn () => (new ListHabitPlanningEntriesValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-23', 'demain')),
         );
         $this->assertRefused(
-            ListHabitPlanningValidator::ERROR_CODE,
+            ListHabitPlanningEntriesValidator::ERROR_CODE,
             ['to' => [PlanningRangeConstraint::RANGE_INVALID]],
-            fn () => (new ListHabitPlanningValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-29', '2026-11-23')),
+            fn () => (new ListHabitPlanningEntriesValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-29', '2026-11-23')),
         );
     }
 

@@ -15,27 +15,27 @@ const HABITS = ['habits'] as const
 /** The task lists' key, spelt here likewise: a task entry makes tasks. */
 const TASKS = ['tasks'] as const
 
-export function useTrainingPlanning(from: string, to: string) {
+export function useTrainingPlanningEntries(from: string, to: string) {
     return useQuery({
         queryKey: [...PLANNING, 'training', from, to],
-        queryFn: () => api.fetchTrainingPlanning(from, to),
+        queryFn: () => api.fetchTrainingPlanningEntries(from, to),
         // Turning a week keeps the one being left on screen until the next arrives.
         placeholderData: keepPreviousData,
     })
 }
 
-export function useTaskPlanning(from: string, to: string) {
+export function useTaskPlanningEntries(from: string, to: string) {
     return useQuery({
         queryKey: [...PLANNING, 'task', from, to],
-        queryFn: () => api.fetchTaskPlanning(from, to),
+        queryFn: () => api.fetchTaskPlanningEntries(from, to),
         placeholderData: keepPreviousData,
     })
 }
 
-export function useHabitPlanning(from: string, to: string) {
+export function useHabitPlanningEntries(from: string, to: string) {
     return useQuery({
         queryKey: [...PLANNING, 'habit', from, to],
-        queryFn: () => api.fetchHabitPlanning(from, to),
+        queryFn: () => api.fetchHabitPlanningEntries(from, to),
         placeholderData: keepPreviousData,
     })
 }
@@ -44,12 +44,12 @@ export function useHabitPlanning(from: string, to: string) {
  * Every habit entry of the person's, whatever days it falls on: the planning answers all of them
  * with any range, so today's is asked — the dates do not matter here, only the entries.
  */
-export function useHabitPlanningEntries() {
+export function useAllHabitPlanningEntries() {
     const today = dayKey(new Date())
 
     return useQuery({
         queryKey: [...PLANNING, 'habit', today, today],
-        queryFn: () => api.fetchHabitPlanning(today, today),
+        queryFn: () => api.fetchHabitPlanningEntries(today, today),
         select: (planning) => planning.entries,
     })
 }

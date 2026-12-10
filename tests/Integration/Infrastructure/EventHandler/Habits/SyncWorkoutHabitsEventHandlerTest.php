@@ -18,7 +18,7 @@ use App\Tests\Integration\Infrastructure\EventHandler\EventHandlerTestTrait;
 use App\Tests\Integration\QueryCountTrait;
 use App\Tests\Integration\UseCase\Training\WorkoutTestTrait;
 use App\UseCase\Habits\Admin\CreateHabitUseCase;
-use App\UseCase\Habits\ListHabitsUseCase;
+use App\UseCase\Habits\ListTodayHabitsUseCase;
 use App\UseCase\Habits\SubscribeHabitUseCase;
 use App\UseCase\Training\DeleteWorkoutUseCase;
 use App\UseCase\Training\UpdateWorkoutUseCase;
@@ -102,7 +102,7 @@ final class SyncWorkoutHabitsEventHandlerTest extends KernelTestCase
 
     private function isKeptToday(): bool
     {
-        foreach ($this->useCase(ListHabitsUseCase::class)->execute($this->currentUser($this->aliceId)) as $habit) {
+        foreach ($this->useCase(ListTodayHabitsUseCase::class)->execute($this->currentUser($this->aliceId)) as $habit) {
             if ($this->habitId === $habit->habitId) {
                 return $habit->isCompletedToday;
             }

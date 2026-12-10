@@ -30,7 +30,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Admin — workout set types')]
 final class AdminSetTypeController extends AbstractBaseController
 {
-    #[Route('/api/admin/workout/set-types', methods: Request::METHOD_GET)]
+    #[Route('/api/admin/workouts/set-types', methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'isActive', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'))]
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -44,7 +44,7 @@ final class AdminSetTypeController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/admin/workout/set-types', methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/set-types', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateSetTypeDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Created, and active.', content: new OA\JsonContent(ref: new Model(type: SetTypeDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Blank or already-used name, or unknown colour.')]
@@ -55,7 +55,7 @@ final class AdminSetTypeController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/admin/workout/set-types/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/admin/workouts/set-types/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateSetTypeDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Updated.', content: new OA\JsonContent(ref: new Model(type: SetTypeDataOutput::class)))]
@@ -69,7 +69,7 @@ final class AdminSetTypeController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/admin/workout/set-types/{id}/deactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/set-types/{id}/deactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'No longer offered to new sets.', content: new OA\JsonContent(ref: new Model(type: SetTypeDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such set type.')]
@@ -79,7 +79,7 @@ final class AdminSetTypeController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/admin/workout/set-types/{id}/activate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/set-types/{id}/activate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Offered to new sets again.', content: new OA\JsonContent(ref: new Model(type: SetTypeDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such set type.')]
@@ -88,7 +88,7 @@ final class AdminSetTypeController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/admin/workout/set-types/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/admin/workouts/set-types/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such set type.')]

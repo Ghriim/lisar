@@ -18,7 +18,7 @@ use App\Fixtures\Training\RoutineFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\SignedInUserTrait;
-use App\UseCase\Planning\ListTrainingPlanningUseCase;
+use App\UseCase\Planning\ListTrainingPlanningEntriesUseCase;
 use DateTimeImmutable;
 
 /**
@@ -66,7 +66,7 @@ trait TrainingPlanningTestTrait
     {
         $sunday = (new DateTimeImmutable($this->monday()))->modify('+6 days')->format('Y-m-d');
 
-        return $this->useCase(ListTrainingPlanningUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput($this->monday(), $sunday));
+        return $this->useCase(ListTrainingPlanningEntriesUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput($this->monday(), $sunday));
     }
 
     private function monday(): string

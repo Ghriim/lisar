@@ -11,7 +11,7 @@ use App\Domain\Validation\Constraint\Planning\PlanningRangeConstraint;
 use App\Domain\Validation\Validator\AbstractBaseValidator;
 
 /** @extends AbstractBaseValidator<ListPlanningDataInput> */
-final readonly class ListHabitPlanningValidator extends AbstractBaseValidator
+final readonly class ListHabitPlanningEntriesValidator extends AbstractBaseValidator
 {
     public const string ERROR_CODE = 'list_habit_planning_invalid';
 

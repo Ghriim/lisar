@@ -9,7 +9,7 @@ use App\Domain\DTO\Output\Todo\TaskDataOutput;
 use App\Domain\Factory\OutputFactory\Todo\TaskOutputFactory;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
 use App\Domain\Tracking\DayClock;
-use App\Domain\Validation\Validator\Todo\ListTaskOverviewValidator;
+use App\Domain\Validation\Validator\Todo\ListOverviewTasksValidator;
 use App\UseCase\UseCaseInterface;
 
 /**
@@ -18,10 +18,10 @@ use App\UseCase\UseCaseInterface;
  * ticked. A favourite done before today is not one of them. Root tasks, with their subtasks
  * nested, sorted as a list is. What shows where is the caller's own business.
  */
-final readonly class ListTaskOverviewUseCase implements UseCaseInterface
+final readonly class ListOverviewTasksUseCase implements UseCaseInterface
 {
     public function __construct(
-        private ListTaskOverviewValidator $validator,
+        private ListOverviewTasksValidator $validator,
         private TaskProviderGateway $taskProviderGateway,
         private TaskOutputFactory $outputFactory,
         private DayClock $dayClock,

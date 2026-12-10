@@ -30,7 +30,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Admin — workout equipments')]
 final class AdminEquipmentController extends AbstractBaseController
 {
-    #[Route('/api/admin/workout/equipments', methods: Request::METHOD_GET)]
+    #[Route('/api/admin/workouts/equipments', methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'isActive', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'))]
     #[OA\Parameter(name: 'hasWeight', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'))]
     #[OA\Parameter(name: 'hasDistance', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'))]
@@ -46,7 +46,7 @@ final class AdminEquipmentController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/admin/workout/equipments', methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/equipments', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateEquipmentDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Created, and active.', content: new OA\JsonContent(ref: new Model(type: EquipmentDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Blank or already-used name.')]
@@ -57,7 +57,7 @@ final class AdminEquipmentController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/admin/workout/equipments/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/admin/workouts/equipments/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateEquipmentDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Updated.', content: new OA\JsonContent(ref: new Model(type: EquipmentDataOutput::class)))]
@@ -71,7 +71,7 @@ final class AdminEquipmentController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/admin/workout/equipments/{id}/deactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/equipments/{id}/deactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'No longer offered to new movements.', content: new OA\JsonContent(ref: new Model(type: EquipmentDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such equipment.')]
@@ -80,7 +80,7 @@ final class AdminEquipmentController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/admin/workout/equipments/{id}/activate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/equipments/{id}/activate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Offered to new movements again.', content: new OA\JsonContent(ref: new Model(type: EquipmentDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such equipment.')]
@@ -89,7 +89,7 @@ final class AdminEquipmentController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/admin/workout/equipments/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/admin/workouts/equipments/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such equipment.')]

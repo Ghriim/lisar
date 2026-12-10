@@ -1238,6 +1238,24 @@ Rules:
 - Authorization is declared once in `security.yaml`'s `access_control` (`^/api/admin` →
   `ROLE_ADMIN`), not as an attribute repeated on every route. There is **no role hierarchy**:
   an account belongs to one audience, and its token opens that audience's routes only.
+- **The route says whom its data is filtered on**, by the segment right after `/api`:
+  - `/api/me/...` — the signed-in person's own data, filtered on them: their tasks, their
+    trackers, their habits. Reads and writes alike (`POST /api/me/tasks`,
+    `POST /api/me/habits/{id}/complete`). The person is never in the path: it is the token's.
+    `GET /api/me` itself says who is signed in, to either front end.
+  - `/api/admin/...` — the back-office, restricted to `ROLE_ADMIN`. Its sign-in
+    (`/api/admin/auth/*`) is the one public exception: it hands out the admin token.
+  - no prefix — data filtered on no one, the same for everybody: reference lists
+    (`/api/hydration/presets`, `/api/workouts/movements`, `/api/workouts/set-types`) and the
+    website's sessions (`/api/auth/*`, sign-up included). Signed in all the same, unless public.
+
+  As soon as a response depends on the person, even by one field, it is under `/api/me`.
+- **Collections are plural in the path, always**: `/api/me/planning/habits`, `/api/me/tasks`,
+  `/api/workouts/movements`, `/api/admin/workouts/set-types`. Only what is one of its kind stays
+  singular: `/api/me`, `/api/me/status`, `/api/me/sleep/today`, `/api/me/weight/latest`.
+- **What answers a list is named in the plural too**, use case and route method alike:
+  `ListHabitPlanningEntriesUseCase` / `listHabitPlanningEntries()`, `ListOverviewTasksUseCase`,
+  `ListHabitSubscriptionsUseCase` — never `ListHabitPlanningUseCase` nor `ListTaskOverviewUseCase`.
 - Sessions are per audience too: `/api/auth/*` for the website, `/api/admin/auth/*` for the
   back-office, each with its own refresh cookie (`RefreshTokenCookieFactory`).
 - Watch out for method names `AbstractController` already defines: `getUser()` is taken, so the

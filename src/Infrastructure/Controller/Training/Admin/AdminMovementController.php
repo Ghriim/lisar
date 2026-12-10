@@ -31,7 +31,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Admin — workout movements')]
 final class AdminMovementController extends AbstractBaseController
 {
-    #[Route('/api/admin/workout/movements', methods: Request::METHOD_GET)]
+    #[Route('/api/admin/workouts/movements', methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'isActive', in: 'query', required: false, schema: new OA\Schema(type: 'boolean'))]
     #[OA\Parameter(name: 'movementFamilyId', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'muscleGroupId', in: 'query', required: false, schema: new OA\Schema(type: 'integer'))]
@@ -49,7 +49,7 @@ final class AdminMovementController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/admin/workout/movements', methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/movements', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateMovementDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Created, and active.', content: new OA\JsonContent(ref: new Model(type: MovementDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Invalid definition: name, family, muscles, equipments or measure.')]
@@ -60,7 +60,7 @@ final class AdminMovementController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/admin/workout/movements/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/admin/workouts/movements/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateMovementDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Updated.', content: new OA\JsonContent(ref: new Model(type: MovementDataOutput::class)))]
@@ -74,7 +74,7 @@ final class AdminMovementController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/admin/workout/movements/{id}/deactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/movements/{id}/deactivate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'No longer offered.', content: new OA\JsonContent(ref: new Model(type: MovementDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such common movement.')]
@@ -83,7 +83,7 @@ final class AdminMovementController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/admin/workout/movements/{id}/activate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/admin/workouts/movements/{id}/activate', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Offered again.', content: new OA\JsonContent(ref: new Model(type: MovementDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such common movement.')]
@@ -92,7 +92,7 @@ final class AdminMovementController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/admin/workout/movements/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/admin/workouts/movements/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such common movement.')]

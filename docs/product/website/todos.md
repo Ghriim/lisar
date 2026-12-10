@@ -77,7 +77,7 @@ section headed like « Aujourd'hui » — a star, the accent, an accent rule, an
 empty, it says « Aucune tâche en favori. » on one line. A favourite due today sits in
 « Aujourd'hui », once. A favourite ticked off today stays, ticked, until the day turns; done
 before, it leaves the dashboard — the finished tasks are on this page. Which tasks these are is the
-API's to say (`GET /api/tasks/overview`).
+API's to say (`GET /api/me/tasks/overview`).
 
 ## Favourites
 

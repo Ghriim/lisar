@@ -18,7 +18,7 @@ use App\Fixtures\Planning\HabitPlanningEntryFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\SignedInUserTrait;
-use App\UseCase\Planning\ListHabitPlanningUseCase;
+use App\UseCase\Planning\ListHabitPlanningEntriesUseCase;
 use DateTimeImmutable;
 
 /**
@@ -76,7 +76,7 @@ trait HabitPlanningTestTrait
     {
         $sunday = (new DateTimeImmutable($this->monday()))->modify('+6 days')->format('Y-m-d');
 
-        return $this->useCase(ListHabitPlanningUseCase::class)->execute($this->currentUser($userId ?? $this->aliceId), new ListPlanningDataInput($this->monday(), $sunday));
+        return $this->useCase(ListHabitPlanningEntriesUseCase::class)->execute($this->currentUser($userId ?? $this->aliceId), new ListPlanningDataInput($this->monday(), $sunday));
     }
 
     private function monday(): string

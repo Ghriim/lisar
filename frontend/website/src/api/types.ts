@@ -176,8 +176,15 @@ export interface Habit {
     days: HabitDay[]
 }
 
-/** One catalogue habit in the subscribe window. */
-export interface HabitCatalogItem {
+/** One kept habit, named only: the list the planning form chooses from. */
+export interface HabitSummary {
+    habitId: number
+    name: string
+    category: Category | null
+}
+
+/** One catalogue habit in the subscribe window, and the days it counts when it is kept. */
+export interface HabitSubscription {
     habitId: number
     name: string
     sourceKind: HabitSource
@@ -185,6 +192,8 @@ export interface HabitCatalogItem {
     trackerThreshold: number | null
     category: Category | null
     isSubscribed: boolean
+    /** Each of its planning entries' schedule, for display; empty when it is not kept. */
+    schedules: PlanningSchedule[]
 }
 
 /** A set type from the back-office list: a name, and a colour code this front end paints. */
@@ -506,6 +515,10 @@ export interface HabitPlanningEntry {
     habitName: string
     /** The habit's category's icon code; null when it sits in none. */
     habitIcon: string | null
+    /** The habit's category; the week groups a day's habits by it. */
+    habitCategory: Category | null
+    /** Only a manual habit is ticked by hand from the week. */
+    habitSourceKind: HabitSource
     schedule: PlanningSchedule
 }
 

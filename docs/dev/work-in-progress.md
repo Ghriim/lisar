@@ -18,17 +18,17 @@ Updated on 2026-11-24.
   1. **Done**: the date engine `Domain/Planning/PlanningRule` (once, weekly every N weeks, N-th
      weekday of the month, fixed day of the month).
   2. **Done**: training entries, back and front — `TrainingPlanningEntryDataModel`,
-     `/api/planning/training`, the `/planning` week page (`components/WeekCalendar`,
+     `/api/me/planning/trainings`, the `/planning` week page (`components/WeekCalendar`,
      `features/planning/`). A slot is kept by a workout of its routine started that day, read
      from the workouts, never stored. Not yet tried by hand in a browser.
   3. **Done**: habit entries, back and front — `HabitPlanningEntryDataModel` (hangs off the
-     subscription), `/api/planning/habit`, the plus asking the kind, the habits panel dimming the
+     subscription), `/api/me/planning/habits`, the plus asking the kind, the habits panel dimming the
      days not planned (`HabitDayDataOutput::isPlanned`). States are read from the habit's days
      (`HabitPlanningCalendar`), never stored; unsubscribing deletes the entries through
      `HabitSubscriptionUpdatedEvent`. No run is counted anywhere yet: "a run counts planned days
      only" is for the gamification to apply. Not yet tried by hand in a browser.
   4. **Done**: task entries, back and front — `TaskPlanningEntryDataModel` (a task model on a
-     rule), `/api/planning/task`, tasks linked back to their entry and date
+     rule), `/api/me/planning/tasks`, tasks linked back to their entry and date
      (`TaskDataModel::$planningEntry`, `$plannedDate`). A single date's task, or today's, is made
      on write (`SyncPlannedTasksEventHandler`); the next days' by the nightly
      `lisar:planning:create-tasks` (`#[AsCronTask]`, run by the `worker` container through
@@ -37,7 +37,7 @@ Updated on 2026-11-24.
 - **Current stream: gamification** (`docs/product/website/status.md`), built simple first.
   1. **Done**: the structure, at zero — six stats in two groups (`StatRegistry`), the level curve
      50 × N² (`LevelCurve`), the experience gains journal (`ExperienceGainDataModel`, seeded for
-     Alice in dev), `GET /api/status`, the `/statut` window and the level under « LISAR » in the
+     Alice in dev), `GET /api/me/status`, the `/statut` window and the level under « LISAR » in the
      menu; a movement's primary stat and up to two secondary ones, in the back-office, and their
      70/30 split (`MovementExperienceSplit`, not used yet). Not yet tried by hand in a browser.
   2. **Next, to settle with the user**: what earns experience and how much (workouts → physical

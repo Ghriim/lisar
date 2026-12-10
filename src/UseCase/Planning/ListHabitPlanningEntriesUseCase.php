@@ -13,7 +13,7 @@ use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
 use App\Domain\Planning\HabitPlanningCalendar;
 use App\Domain\Tracking\DayClock;
-use App\Domain\Validation\Validator\Planning\ListHabitPlanningValidator;
+use App\Domain\Validation\Validator\Planning\ListHabitPlanningEntriesValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
 
@@ -22,10 +22,10 @@ use DateTimeImmutable;
  * missed or to come, and the days a planned habit was kept unplanned. A habit without any entry
  * counts every day, and is not on the planning.
  */
-final readonly class ListHabitPlanningUseCase implements UseCaseInterface
+final readonly class ListHabitPlanningEntriesUseCase implements UseCaseInterface
 {
     public function __construct(
-        private ListHabitPlanningValidator $validator,
+        private ListHabitPlanningEntriesValidator $validator,
         private HabitPlanningEntryProviderGateway $entryProviderGateway,
         private HabitEntryProviderGateway $habitEntryProviderGateway,
         private HabitPlanningCalendar $calendar,

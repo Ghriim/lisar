@@ -15,7 +15,7 @@ use App\UseCase\Todo\CreateTaskUseCase;
 use App\UseCase\Todo\DeleteTaskUseCase;
 use App\UseCase\Todo\FavoriteTaskUseCase;
 use App\UseCase\Todo\GetTaskUseCase;
-use App\UseCase\Todo\ListTaskOverviewUseCase;
+use App\UseCase\Todo\ListOverviewTasksUseCase;
 use App\UseCase\Todo\ListTasksUseCase;
 use App\UseCase\Todo\ReopenTaskUseCase;
 use App\UseCase\Todo\UnfavoriteTaskUseCase;
@@ -34,7 +34,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Tasks')]
 final class TaskController extends AbstractBaseController
 {
-    #[Route('/api/tasks', methods: Request::METHOD_GET)]
+    #[Route('/api/me/tasks', methods: Request::METHOD_GET)]
     #[OA\Parameter(
         name: 'isDone',
         in: 'query',
@@ -59,18 +59,18 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/tasks/overview', methods: Request::METHOD_GET)]
+    #[Route('/api/me/tasks/overview', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Across the active TODOs: open tasks due today or late, open favourite ones, and those due by today done today. Root tasks, subtasks nested, by category then by priority.',
         content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: TaskDataOutput::class))),
     )]
-    public function listTaskOverview(ListTaskOverviewUseCase $useCase): JsonResponse
+    public function listOverviewTasks(ListOverviewTasksUseCase $useCase): JsonResponse
     {
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/tasks', methods: Request::METHOD_POST)]
+    #[Route('/api/me/tasks', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateTaskDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_CREATED,
@@ -85,7 +85,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/tasks/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
+    #[Route('/api/me/tasks/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The task, with its subtasks.', content: new OA\JsonContent(ref: new Model(type: TaskDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such task on this account.')]
@@ -94,7 +94,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/tasks/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/tasks/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateTaskDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The task as it now stands.', content: new OA\JsonContent(ref: new Model(type: TaskDataOutput::class)))]
@@ -108,7 +108,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/tasks/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/tasks/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted, with its subtasks.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such task on this account.')]
@@ -119,7 +119,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/api/tasks/{id}/complete', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/tasks/{id}/complete', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The task, ticked off.', content: new OA\JsonContent(ref: new Model(type: TaskDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such task on this account.')]
@@ -129,7 +129,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/tasks/{id}/reopen', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/tasks/{id}/reopen', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The task, back on the list.', content: new OA\JsonContent(ref: new Model(type: TaskDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such task on this account.')]
@@ -138,7 +138,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/tasks/{id}/favorite', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/tasks/{id}/favorite', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The task, starred.', content: new OA\JsonContent(ref: new Model(type: TaskDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such task on this account.')]
@@ -148,7 +148,7 @@ final class TaskController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/tasks/{id}/unfavorite', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/tasks/{id}/unfavorite', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The task, its star taken back.', content: new OA\JsonContent(ref: new Model(type: TaskDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such task on this account.')]

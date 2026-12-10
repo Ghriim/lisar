@@ -21,10 +21,10 @@ export function useTasks(isDone: boolean, todoId: number | null, enabled = true)
 }
 
 /** What the dashboard shows, across the TODOs: the API says which tasks those are. */
-export function useTaskOverview() {
+export function useOverviewTasks() {
     return useQuery({
         queryKey: [...TASKS, 'overview'],
-        queryFn: api.fetchTaskOverview,
+        queryFn: api.fetchOverviewTasks,
     })
 }
 

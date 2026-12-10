@@ -8,7 +8,7 @@ import { TaskComposer } from './TaskComposer'
 import { TaskDetail } from './TaskDetail'
 import { useActiveTodos } from '../todos/queries'
 import { TaskItem } from './TaskItem'
-import { useTaskOverview, useTasks } from './queries'
+import { useOverviewTasks, useTasks } from './queries'
 import { countTasks, formatTodayHeading, isDoneToday, isDueByToday, today } from './taskDisplay'
 
 /**
@@ -60,7 +60,7 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
     // « Aujourd'hui » keeps the ones ticked off today, ticked. The overview holds both at once.
     const open = useTasks(false, todoId, isTodo)
     const done = useTasks(true, todoId, isTodo)
-    const overview = useTaskOverview()
+    const overview = useOverviewTasks()
     const shownView = isTodo ? view : 'open'
     const shown = !isTodo ? overview : shownView === 'open' ? open : done
 

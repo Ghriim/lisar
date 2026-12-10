@@ -27,7 +27,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Sleep')]
 final class SleepController extends AbstractBaseController
 {
-    #[Route('/api/sleep/today', methods: Request::METHOD_GET)]
+    #[Route('/api/me/sleep/today', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The night of the day in progress. Everything but the day is null when none was noted.',
@@ -38,7 +38,7 @@ final class SleepController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/sleep/today', methods: Request::METHOD_PUT)]
+    #[Route('/api/me/sleep/today', methods: Request::METHOD_PUT)]
     #[OA\RequestBody(required: true, content: new Model(type: SaveSleepNightDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_OK,

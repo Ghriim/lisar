@@ -37,7 +37,7 @@ habit must not have had its past wiped.
 planning at all, which count every day. A habit whose planning skips today — « Lire » on Monday,
 Wednesday and Friday, on a Thursday — is not on the panel that day; it is still in the catalogue
 and on the planning. Which habits these are is the API's to say: the panel reads
-`GET /api/habits/today`, never the whole list. When none is planned today, the panel says
+`GET /api/me/habits/today`, never the whole list. When none is planned today, the panel says
 « Aucune habitude prévue aujourd’hui. ».
 
 The habits are **one flat list**, without category headings: a habit's category is the small icon

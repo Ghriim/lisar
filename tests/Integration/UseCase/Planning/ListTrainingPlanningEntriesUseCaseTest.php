@@ -12,12 +12,12 @@ use App\Domain\Registry\Planning\PlanningOccurrenceStateRegistry;
 use App\Domain\Validation\Constraint\Planning\PlanningRangeConstraint;
 use App\Tests\Integration\QueryCountTrait;
 use App\UseCase\Planning\CreateTrainingPlanningEntryUseCase;
-use App\UseCase\Planning\ListTrainingPlanningUseCase;
+use App\UseCase\Planning\ListTrainingPlanningEntriesUseCase;
 use App\UseCase\Training\StartWorkoutFromRoutineUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /** The training planning over some days: the entries, and the slots each gives, kept, missed or to come. */
-final class ListTrainingPlanningUseCaseTest extends KernelTestCase
+final class ListTrainingPlanningEntriesUseCaseTest extends KernelTestCase
 {
     use QueryCountTrait;
     use TrainingPlanningTestTrait;
@@ -32,7 +32,7 @@ final class ListTrainingPlanningUseCaseTest extends KernelTestCase
     /** The seeded entry gives a Tuesday and a Thursday each week, at 18:00 for 1 h 15. */
     public function testItListsTheEntriesAndTheirSlots(): void
     {
-        $output = $this->useCase(ListTrainingPlanningUseCase::class)->execute(
+        $output = $this->useCase(ListTrainingPlanningEntriesUseCase::class)->execute(
             $this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-30', '2026-12-06'),
         );
 
@@ -75,7 +75,7 @@ final class ListTrainingPlanningUseCaseTest extends KernelTestCase
 
     public function testSomeoneElsesEntriesAreNotListed(): void
     {
-        $output = $this->useCase(ListTrainingPlanningUseCase::class)->execute(
+        $output = $this->useCase(ListTrainingPlanningEntriesUseCase::class)->execute(
             $this->currentUser($this->bobId), new ListPlanningDataInput('2026-11-30', '2026-12-06'),
         );
 
@@ -86,7 +86,7 @@ final class ListTrainingPlanningUseCaseTest extends KernelTestCase
     public function testARangeTooLongIsRefused(): void
     {
         try {
-            $this->useCase(ListTrainingPlanningUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-01', '2027-01-01'));
+            $this->useCase(ListTrainingPlanningEntriesUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-01', '2027-01-01'));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['to' => [PlanningRangeConstraint::RANGE_INVALID]], $exception->violations);
@@ -97,7 +97,7 @@ final class ListTrainingPlanningUseCaseTest extends KernelTestCase
     {
         $this->assertQueryCountAtMost(
             fn () => $this->currentUser($this->aliceId),
-            fn (UserDataModel $currentUser) => $this->useCase(ListTrainingPlanningUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
+            fn (UserDataModel $currentUser) => $this->useCase(ListTrainingPlanningEntriesUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
             // The entries with their routines, then the workouts started from one over those days.
             max: 2,
         );
@@ -107,7 +107,7 @@ final class ListTrainingPlanningUseCaseTest extends KernelTestCase
     {
         $this->assertQueryCountDoesNotGrow(
             fn () => $this->currentUser($this->aliceId),
-            fn (UserDataModel $currentUser) => $this->useCase(ListTrainingPlanningUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
+            fn (UserDataModel $currentUser) => $this->useCase(ListTrainingPlanningEntriesUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
             fn () => $this->useCase(CreateTrainingPlanningEntryUseCase::class)->execute($this->currentUser($this->aliceId), $this->everyDay($this->pushId(), '07:00')),
         );
     }

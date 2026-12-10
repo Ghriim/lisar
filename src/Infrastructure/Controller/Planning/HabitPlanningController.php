@@ -12,7 +12,7 @@ use App\Infrastructure\Controller\AbstractBaseController;
 use App\Infrastructure\HttpKernel\Attribute\MapDataInput;
 use App\UseCase\Planning\CreateHabitPlanningEntryUseCase;
 use App\UseCase\Planning\DeleteHabitPlanningEntryUseCase;
-use App\UseCase\Planning\ListHabitPlanningUseCase;
+use App\UseCase\Planning\ListHabitPlanningEntriesUseCase;
 use App\UseCase\Planning\UpdateHabitPlanningEntryUseCase;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -28,19 +28,19 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Planning')]
 final class HabitPlanningController extends AbstractBaseController
 {
-    #[Route('/api/planning/habit', methods: Request::METHOD_GET)]
+    #[Route('/api/me/planning/habits', methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'from', in: 'query', required: true, description: 'The first day, "YYYY-MM-DD".', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Parameter(name: 'to', in: 'query', required: true, description: 'The last day, included; six weeks at most from the first.', schema: new OA\Schema(type: 'string', format: 'date'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Every entry of the account, the dates they give over those days, each kept, missed or to come, and the days a planned habit was kept unplanned.', content: new OA\JsonContent(ref: new Model(type: HabitPlanningDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Days missing, malformed, or too far apart.')]
-    public function listHabitPlanning(
+    public function listHabitPlanningEntries(
         #[MapDataInput] ListPlanningDataInput $input,
-        ListHabitPlanningUseCase $useCase,
+        ListHabitPlanningEntriesUseCase $useCase,
     ): JsonResponse {
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input));
     }
 
-    #[Route('/api/planning/habit', methods: Request::METHOD_POST)]
+    #[Route('/api/me/planning/habits', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: SaveHabitPlanningEntryDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Planned.', content: new OA\JsonContent(ref: new Model(type: HabitPlanningEntryDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'No such habit kept on this account, or a schedule that does not hold.')]
@@ -51,7 +51,7 @@ final class HabitPlanningController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/planning/habit/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/planning/habits/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: SaveHabitPlanningEntryDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Replaced whole: the dates to come follow it.', content: new OA\JsonContent(ref: new Model(type: HabitPlanningEntryDataOutput::class)))]
@@ -65,7 +65,7 @@ final class HabitPlanningController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/planning/habit/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/planning/habits/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted; the days the habit was kept stay.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such entry on this account.')]

@@ -18,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Gamification')]
 final class StatusController extends AbstractBaseController
 {
-    #[Route('/api/status', methods: Request::METHOD_GET)]
+    #[Route('/api/me/status', methods: Request::METHOD_GET)]
     #[OA\Response(response: Response::HTTP_OK, description: 'The global level, then each stat by group, each with its level and how far it is from the next.', content: new OA\JsonContent(ref: new Model(type: StatusDataOutput::class)))]
     public function getStatus(GetStatusUseCase $useCase): JsonResponse
     {

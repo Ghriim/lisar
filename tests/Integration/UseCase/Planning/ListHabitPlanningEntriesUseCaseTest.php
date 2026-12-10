@@ -14,13 +14,13 @@ use App\Tests\Integration\QueryCountTrait;
 use App\UseCase\Habits\CompleteHabitUseCase;
 use App\UseCase\Habits\UnsubscribeHabitUseCase;
 use App\UseCase\Planning\CreateHabitPlanningEntryUseCase;
-use App\UseCase\Planning\ListHabitPlanningUseCase;
+use App\UseCase\Planning\ListHabitPlanningEntriesUseCase;
 use App\UseCase\Planning\UpdateHabitPlanningEntryUseCase;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /** The habit planning over some days: the entries, the dates each gives, and the days kept unplanned. */
-final class ListHabitPlanningUseCaseTest extends KernelTestCase
+final class ListHabitPlanningEntriesUseCaseTest extends KernelTestCase
 {
     use HabitPlanningTestTrait;
     use QueryCountTrait;
@@ -35,7 +35,7 @@ final class ListHabitPlanningUseCaseTest extends KernelTestCase
     /** The seeded entry gives a Monday, a Wednesday and a Friday each week; the walk, taken on today, every day. */
     public function testItListsTheEntriesAndTheirDates(): void
     {
-        $output = $this->useCase(ListHabitPlanningUseCase::class)->execute(
+        $output = $this->useCase(ListHabitPlanningEntriesUseCase::class)->execute(
             $this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-30', '2026-12-06'),
         );
 
@@ -111,7 +111,7 @@ final class ListHabitPlanningUseCaseTest extends KernelTestCase
     public function testARangeTooLongIsRefused(): void
     {
         try {
-            $this->useCase(ListHabitPlanningUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-01', '2027-01-01'));
+            $this->useCase(ListHabitPlanningEntriesUseCase::class)->execute($this->currentUser($this->aliceId), new ListPlanningDataInput('2026-11-01', '2027-01-01'));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['to' => [PlanningRangeConstraint::RANGE_INVALID]], $exception->violations);
@@ -122,7 +122,7 @@ final class ListHabitPlanningUseCaseTest extends KernelTestCase
     {
         $this->assertQueryCountAtMost(
             fn () => $this->currentUser($this->aliceId),
-            fn (UserDataModel $currentUser) => $this->useCase(ListHabitPlanningUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
+            fn (UserDataModel $currentUser) => $this->useCase(ListHabitPlanningEntriesUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
             // The entries with their subscriptions and habits, then the habit's days over those days.
             max: 2,
         );
@@ -132,7 +132,7 @@ final class ListHabitPlanningUseCaseTest extends KernelTestCase
     {
         $this->assertQueryCountDoesNotGrow(
             fn () => $this->currentUser($this->aliceId),
-            fn (UserDataModel $currentUser) => $this->useCase(ListHabitPlanningUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
+            fn (UserDataModel $currentUser) => $this->useCase(ListHabitPlanningEntriesUseCase::class)->execute($currentUser, new ListPlanningDataInput('2026-11-30', '2026-12-06')),
             fn () => $this->useCase(CreateHabitPlanningEntryUseCase::class)->execute($this->currentUser($this->aliceId), $this->weekly($this->walkId(), startTime: '07:00')),
         );
     }

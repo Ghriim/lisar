@@ -44,7 +44,7 @@ export async function signOut(): Promise<void> {
 }
 
 export function fetchCurrentUser(): Promise<User> {
-    return request<User>('/api/users/me')
+    return request<User>('/api/me')
 }
 
 export interface UserFilters {
@@ -169,27 +169,27 @@ export type EquipmentFilters = {
 }
 
 export function fetchEquipments(filters: EquipmentFilters): Promise<Equipment[]> {
-    return request<Equipment[]>(`/api/admin/workout/equipments${filterQuery(filters)}`)
+    return request<Equipment[]>(`/api/admin/workouts/equipments${filterQuery(filters)}`)
 }
 
 export function createEquipment(payload: EquipmentPayload): Promise<Equipment> {
-    return request<Equipment>('/api/admin/workout/equipments', { method: 'POST', body: payload })
+    return request<Equipment>('/api/admin/workouts/equipments', { method: 'POST', body: payload })
 }
 
 export function updateEquipment(id: number, payload: EquipmentPayload): Promise<Equipment> {
-    return request<Equipment>(`/api/admin/workout/equipments/${id}`, { method: 'PUT', body: payload })
+    return request<Equipment>(`/api/admin/workouts/equipments/${id}`, { method: 'PUT', body: payload })
 }
 
 export function activateEquipment(id: number): Promise<Equipment> {
-    return request<Equipment>(`/api/admin/workout/equipments/${id}/activate`, { method: 'POST' })
+    return request<Equipment>(`/api/admin/workouts/equipments/${id}/activate`, { method: 'POST' })
 }
 
 export function deactivateEquipment(id: number): Promise<Equipment> {
-    return request<Equipment>(`/api/admin/workout/equipments/${id}/deactivate`, { method: 'POST' })
+    return request<Equipment>(`/api/admin/workouts/equipments/${id}/deactivate`, { method: 'POST' })
 }
 
 export function deleteEquipment(id: number): Promise<void> {
-    return request<void>(`/api/admin/workout/equipments/${id}`, { method: 'DELETE' })
+    return request<void>(`/api/admin/workouts/equipments/${id}`, { method: 'DELETE' })
 }
 
 // A type rather than an interface, for the same reason as EquipmentFilters.
@@ -198,51 +198,51 @@ export type SetTypeFilters = {
 }
 
 export function fetchSetTypes(filters: SetTypeFilters): Promise<SetType[]> {
-    return request<SetType[]>(`/api/admin/workout/set-types${filterQuery(filters)}`)
+    return request<SetType[]>(`/api/admin/workouts/set-types${filterQuery(filters)}`)
 }
 
 export function createSetType(payload: SetTypePayload): Promise<SetType> {
-    return request<SetType>('/api/admin/workout/set-types', { method: 'POST', body: payload })
+    return request<SetType>('/api/admin/workouts/set-types', { method: 'POST', body: payload })
 }
 
 export function updateSetType(id: number, payload: SetTypePayload): Promise<SetType> {
-    return request<SetType>(`/api/admin/workout/set-types/${id}`, { method: 'PUT', body: payload })
+    return request<SetType>(`/api/admin/workouts/set-types/${id}`, { method: 'PUT', body: payload })
 }
 
 export function activateSetType(id: number): Promise<SetType> {
-    return request<SetType>(`/api/admin/workout/set-types/${id}/activate`, { method: 'POST' })
+    return request<SetType>(`/api/admin/workouts/set-types/${id}/activate`, { method: 'POST' })
 }
 
 export function deactivateSetType(id: number): Promise<SetType> {
-    return request<SetType>(`/api/admin/workout/set-types/${id}/deactivate`, { method: 'POST' })
+    return request<SetType>(`/api/admin/workouts/set-types/${id}/deactivate`, { method: 'POST' })
 }
 
 export function deleteSetType(id: number): Promise<void> {
-    return request<void>(`/api/admin/workout/set-types/${id}`, { method: 'DELETE' })
+    return request<void>(`/api/admin/workouts/set-types/${id}`, { method: 'DELETE' })
 }
 
 export function fetchMuscleGroups(): Promise<MuscleGroup[]> {
-    return request<MuscleGroup[]>('/api/admin/workout/muscle-groups')
+    return request<MuscleGroup[]>('/api/admin/workouts/muscle-groups')
 }
 
 export function createMuscleGroup(name: string): Promise<MuscleGroup> {
-    return request<MuscleGroup>('/api/admin/workout/muscle-groups', { method: 'POST', body: { name } })
+    return request<MuscleGroup>('/api/admin/workouts/muscle-groups', { method: 'POST', body: { name } })
 }
 
 export function updateMuscleGroup(id: number, name: string): Promise<MuscleGroup> {
-    return request<MuscleGroup>(`/api/admin/workout/muscle-groups/${id}`, { method: 'PUT', body: { name } })
+    return request<MuscleGroup>(`/api/admin/workouts/muscle-groups/${id}`, { method: 'PUT', body: { name } })
 }
 
 export function activateMuscleGroup(id: number): Promise<MuscleGroup> {
-    return request<MuscleGroup>(`/api/admin/workout/muscle-groups/${id}/activate`, { method: 'POST' })
+    return request<MuscleGroup>(`/api/admin/workouts/muscle-groups/${id}/activate`, { method: 'POST' })
 }
 
 export function deactivateMuscleGroup(id: number): Promise<MuscleGroup> {
-    return request<MuscleGroup>(`/api/admin/workout/muscle-groups/${id}/deactivate`, { method: 'POST' })
+    return request<MuscleGroup>(`/api/admin/workouts/muscle-groups/${id}/deactivate`, { method: 'POST' })
 }
 
 export function deleteMuscleGroup(id: number): Promise<void> {
-    return request<void>(`/api/admin/workout/muscle-groups/${id}`, { method: 'DELETE' })
+    return request<void>(`/api/admin/workouts/muscle-groups/${id}`, { method: 'DELETE' })
 }
 
 // A type rather than an interface, for the same reason as EquipmentFilters.
@@ -252,51 +252,51 @@ export type MuscleFilters = {
 }
 
 export function fetchMuscles(filters: MuscleFilters): Promise<Muscle[]> {
-    return request<Muscle[]>(`/api/admin/workout/muscles${filterQuery(filters)}`)
+    return request<Muscle[]>(`/api/admin/workouts/muscles${filterQuery(filters)}`)
 }
 
 export function createMuscle(payload: MusclePayload): Promise<Muscle> {
-    return request<Muscle>('/api/admin/workout/muscles', { method: 'POST', body: payload })
+    return request<Muscle>('/api/admin/workouts/muscles', { method: 'POST', body: payload })
 }
 
 export function updateMuscle(id: number, payload: MusclePayload): Promise<Muscle> {
-    return request<Muscle>(`/api/admin/workout/muscles/${id}`, { method: 'PUT', body: payload })
+    return request<Muscle>(`/api/admin/workouts/muscles/${id}`, { method: 'PUT', body: payload })
 }
 
 export function activateMuscle(id: number): Promise<Muscle> {
-    return request<Muscle>(`/api/admin/workout/muscles/${id}/activate`, { method: 'POST' })
+    return request<Muscle>(`/api/admin/workouts/muscles/${id}/activate`, { method: 'POST' })
 }
 
 export function deactivateMuscle(id: number): Promise<Muscle> {
-    return request<Muscle>(`/api/admin/workout/muscles/${id}/deactivate`, { method: 'POST' })
+    return request<Muscle>(`/api/admin/workouts/muscles/${id}/deactivate`, { method: 'POST' })
 }
 
 export function deleteMuscle(id: number): Promise<void> {
-    return request<void>(`/api/admin/workout/muscles/${id}`, { method: 'DELETE' })
+    return request<void>(`/api/admin/workouts/muscles/${id}`, { method: 'DELETE' })
 }
 
 export function fetchMovementFamilies(): Promise<MovementFamily[]> {
-    return request<MovementFamily[]>('/api/admin/workout/movement-families')
+    return request<MovementFamily[]>('/api/admin/workouts/movement-families')
 }
 
 export function createMovementFamily(name: string): Promise<MovementFamily> {
-    return request<MovementFamily>('/api/admin/workout/movement-families', { method: 'POST', body: { name } })
+    return request<MovementFamily>('/api/admin/workouts/movement-families', { method: 'POST', body: { name } })
 }
 
 export function updateMovementFamily(id: number, name: string): Promise<MovementFamily> {
-    return request<MovementFamily>(`/api/admin/workout/movement-families/${id}`, { method: 'PUT', body: { name } })
+    return request<MovementFamily>(`/api/admin/workouts/movement-families/${id}`, { method: 'PUT', body: { name } })
 }
 
 export function activateMovementFamily(id: number): Promise<MovementFamily> {
-    return request<MovementFamily>(`/api/admin/workout/movement-families/${id}/activate`, { method: 'POST' })
+    return request<MovementFamily>(`/api/admin/workouts/movement-families/${id}/activate`, { method: 'POST' })
 }
 
 export function deactivateMovementFamily(id: number): Promise<MovementFamily> {
-    return request<MovementFamily>(`/api/admin/workout/movement-families/${id}/deactivate`, { method: 'POST' })
+    return request<MovementFamily>(`/api/admin/workouts/movement-families/${id}/deactivate`, { method: 'POST' })
 }
 
 export function deleteMovementFamily(id: number): Promise<void> {
-    return request<void>(`/api/admin/workout/movement-families/${id}`, { method: 'DELETE' })
+    return request<void>(`/api/admin/workouts/movement-families/${id}`, { method: 'DELETE' })
 }
 
 // A type rather than an interface, for the same reason as EquipmentFilters.
@@ -309,25 +309,25 @@ export type MovementFilters = {
 }
 
 export function fetchMovements(filters: MovementFilters): Promise<Movement[]> {
-    return request<Movement[]>(`/api/admin/workout/movements${filterQuery(filters)}`)
+    return request<Movement[]>(`/api/admin/workouts/movements${filterQuery(filters)}`)
 }
 
 export function createMovement(payload: MovementPayload): Promise<Movement> {
-    return request<Movement>('/api/admin/workout/movements', { method: 'POST', body: payload })
+    return request<Movement>('/api/admin/workouts/movements', { method: 'POST', body: payload })
 }
 
 export function updateMovement(id: number, payload: MovementPayload): Promise<Movement> {
-    return request<Movement>(`/api/admin/workout/movements/${id}`, { method: 'PUT', body: payload })
+    return request<Movement>(`/api/admin/workouts/movements/${id}`, { method: 'PUT', body: payload })
 }
 
 export function activateMovement(id: number): Promise<Movement> {
-    return request<Movement>(`/api/admin/workout/movements/${id}/activate`, { method: 'POST' })
+    return request<Movement>(`/api/admin/workouts/movements/${id}/activate`, { method: 'POST' })
 }
 
 export function deactivateMovement(id: number): Promise<Movement> {
-    return request<Movement>(`/api/admin/workout/movements/${id}/deactivate`, { method: 'POST' })
+    return request<Movement>(`/api/admin/workouts/movements/${id}/deactivate`, { method: 'POST' })
 }
 
 export function deleteMovement(id: number): Promise<void> {
-    return request<void>(`/api/admin/workout/movements/${id}`, { method: 'DELETE' })
+    return request<void>(`/api/admin/workouts/movements/${id}`, { method: 'DELETE' })
 }

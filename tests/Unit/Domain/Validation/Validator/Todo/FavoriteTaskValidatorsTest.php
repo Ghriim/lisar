@@ -10,7 +10,7 @@ use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Todo\TaskFavoritableConstraint;
 use App\Domain\Validation\Constraint\Todo\TodoActiveConstraint;
 use App\Domain\Validation\Validator\Todo\FavoriteTaskValidator;
-use App\Domain\Validation\Validator\Todo\ListTaskOverviewValidator;
+use App\Domain\Validation\Validator\Todo\ListOverviewTasksValidator;
 use App\Domain\Validation\Validator\Todo\UnfavoriteTaskValidator;
 use App\Tests\CurrentUserTrait;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +51,7 @@ final class FavoriteTaskValidatorsTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new ListTaskOverviewValidator())->validate($this->anyCurrentUser());
+        (new ListOverviewTasksValidator())->validate($this->anyCurrentUser());
     }
 
     /** @param array<string, list<string>> $violations */

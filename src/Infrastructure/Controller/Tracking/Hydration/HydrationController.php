@@ -27,7 +27,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Hydration')]
 final class HydrationController extends AbstractBaseController
 {
-    #[Route('/api/hydration/today', methods: Request::METHOD_GET)]
+    #[Route('/api/me/hydration/today', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The day in progress, its goal, and everything logged on it.',
@@ -38,7 +38,7 @@ final class HydrationController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/hydration/entries', methods: Request::METHOD_POST)]
+    #[Route('/api/me/hydration/entries', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateHydrationEntryDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_CREATED,
@@ -53,7 +53,7 @@ final class HydrationController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/hydration/entries/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/hydration/entries/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateHydrationEntryDataInput::class))]
     #[OA\Response(
@@ -71,7 +71,7 @@ final class HydrationController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/hydration/entries/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/hydration/entries/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(
         response: Response::HTTP_OK,

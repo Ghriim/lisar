@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Domain\Validation\Validator\Habits;
 
-use App\Domain\Validation\Validator\Habits\ListHabitCatalogValidator;
+use App\Domain\Validation\Validator\Habits\ListHabitSubscriptionsValidator;
 use App\Tests\CurrentUserTrait;
 use PHPUnit\Framework\TestCase;
 
-final class ListHabitCatalogValidatorTest extends TestCase
+final class ListHabitSubscriptionsValidatorTest extends TestCase
 {
     use CurrentUserTrait;
 
@@ -17,6 +17,6 @@ final class ListHabitCatalogValidatorTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new ListHabitCatalogValidator())->validate($this->anyCurrentUser());
+        (new ListHabitSubscriptionsValidator())->validate($this->anyCurrentUser());
     }
 }

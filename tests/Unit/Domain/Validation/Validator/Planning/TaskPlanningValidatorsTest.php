@@ -22,7 +22,7 @@ use App\Domain\Validation\Constraint\Todo\TodoUsableConstraint;
 use App\Domain\Validation\Validator\Planning\CreatePlannedTasksValidator;
 use App\Domain\Validation\Validator\Planning\CreateTaskPlanningEntryValidator;
 use App\Domain\Validation\Validator\Planning\DeleteTaskPlanningEntryValidator;
-use App\Domain\Validation\Validator\Planning\ListTaskPlanningValidator;
+use App\Domain\Validation\Validator\Planning\ListTaskPlanningEntriesValidator;
 use App\Domain\Validation\Validator\Planning\UpdateTaskPlanningEntryValidator;
 use App\Tests\CurrentUserTrait;
 use App\Tests\PlanningEntryTrait;
@@ -133,12 +133,12 @@ final class TaskPlanningValidatorsTest extends TestCase
 
     public function testListingRefusesALongRange(): void
     {
-        (new ListTaskPlanningValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-23', '2026-11-29'));
+        (new ListTaskPlanningEntriesValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-23', '2026-11-29'));
 
         $this->assertRefused(
-            ListTaskPlanningValidator::ERROR_CODE,
+            ListTaskPlanningEntriesValidator::ERROR_CODE,
             ['to' => [PlanningRangeConstraint::RANGE_INVALID]],
-            fn () => (new ListTaskPlanningValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-29', '2026-11-23')),
+            fn () => (new ListTaskPlanningEntriesValidator($this->validator))->validate($this->anyCurrentUser(), new ListPlanningDataInput('2026-11-29', '2026-11-23')),
         );
     }
 

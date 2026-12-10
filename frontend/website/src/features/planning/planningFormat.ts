@@ -166,12 +166,16 @@ function joinFr(parts: string[]): string {
  * jours » — its entries one after the other. No time: the line has no room, the planning says it.
  */
 export function formatHabitRhythmShort(habitId: number, entries: HabitPlanningEntry[]): string | null {
-    const own = entries.filter((entry) => entry.habitId === habitId)
-    if (own.length === 0) {
+    return formatSchedulesShort(entries.filter((entry) => entry.habitId === habitId).map((entry) => entry.schedule))
+}
+
+/** The same, from the schedules alone — a subscription carries its own. */
+export function formatSchedulesShort(schedules: PlanningSchedule[]): string | null {
+    if (schedules.length === 0) {
         return null
     }
 
-    return own.map((entry) => capitalise(formatRuleShort(entry.schedule))).join(' — ')
+    return schedules.map((schedule) => capitalise(formatRuleShort(schedule))).join(' — ')
 }
 
 function formatRuleShort(schedule: PlanningSchedule): string {

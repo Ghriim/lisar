@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\DTO\Output\Habits;
 
 use App\Domain\DTO\Output\Category\CategoryDataOutput;
+use App\Domain\DTO\Output\Planning\PlanningScheduleDataOutput;
 
 /**
- * One catalogue habit in the subscribe window: what it is, and whether the person already keeps it.
+ * One catalogue habit in the subscribe window: what it is, whether the person keeps it, and if so
+ * the days it counts.
  */
-final class HabitCatalogItemDataOutput
+final class HabitSubscriptionDataOutput
 {
     public int $habitId;
 
@@ -28,4 +30,11 @@ final class HabitCatalogItemDataOutput
     public ?CategoryDataOutput $category = null;
 
     public bool $isSubscribed;
+
+    /**
+     * The schedule of each of its planning entries, for display; empty when it is not kept.
+     *
+     * @var list<PlanningScheduleDataOutput>
+     */
+    public array $schedules = [];
 }

@@ -17,6 +17,7 @@ use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Habits\CompleteHabitUseCase;
 use App\UseCase\Habits\ListTodayHabitsUseCase;
 use App\UseCase\Habits\SubscribeHabitUseCase;
+use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /** The dashboard's list: the habits one keeps that today asks for, each with its week. */
@@ -65,6 +66,29 @@ final class ListTodayHabitsUseCaseTest extends KernelTestCase
         $names = array_map(static fn ($habit) => $habit->name, $this->list->execute($this->currentUser($this->idOf($alice))));
 
         self::assertSame(in_array($weekday, [1, 3, 5], true) ? ['Lire', 'Marcher 5000 pas'] : ['Marcher 5000 pas'], $names);
+    }
+
+    /**
+     * Reading is planned on Mondays, Wednesdays and Fridays: the other days of its week are not —
+     * read off the tick's answer, today being any day. The walk, taken on today with no entry of
+     * its own, is planned every day from today: the days before it are not its.
+     */
+    public function testOnlyThePlannedDaysOfAPlannedHabitCount(): void
+    {
+        $this->loadFixtures(HabitPlanningEntryFixtures::class);
+        $aliceId = $this->idOf($this->getReference(UserFixtures::ALICE, UserDataModel::class));
+
+        $reading = $this->complete->execute($this->currentUser($aliceId), $this->habitId(HabitFixtures::READING));
+        foreach ($reading->days as $day) {
+            self::assertSame(in_array((int) (new DateTimeImmutable($day->day))->format('N'), [1, 3, 5], true), $day->isPlanned, $day->day);
+        }
+
+        $walks = array_values(array_filter(
+            $this->list->execute($this->currentUser($aliceId)),
+            fn ($habit) => $this->habitId(HabitFixtures::WALK) === $habit->habitId,
+        ));
+        self::assertCount(1, $walks);
+        self::assertSame([...array_fill(0, HabitOutputFactory::WINDOW_IN_DAYS - 1, false), true], array_map(static fn ($day) => $day->isPlanned, $walks[0]->days));
     }
 
     public function testSomeoneWhoKeepsNoHabitHasAnEmptyList(): void

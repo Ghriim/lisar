@@ -16,7 +16,7 @@ import {
 } from '../components'
 import { categoryIconOf, iconForCode } from '../features/categories/categoryIcons'
 import { groupByCategoryIfAny } from '../features/categories/groupByCategory'
-import { useCompleteHabit, useHabits, useUncompleteHabit } from '../features/habits/queries'
+import { useCompleteHabit, useUncompleteHabit } from '../features/habits/queries'
 import { PlanningEntryDetail } from '../features/planning/PlanningEntryDetail'
 import { PlanningEntryForm } from '../features/planning/PlanningEntryForm'
 import {
@@ -33,7 +33,7 @@ import {
 import { KINDS, type KindedEntry, type PlanningKind, subjectOf } from '../features/planning/planningKinds'
 import { PlanningHabitsCard } from '../features/planning/PlanningHabitsCard'
 import { type Completion, PlanningSlotCard } from '../features/planning/PlanningSlotCard'
-import { useHabitPlanning, useTaskPlanning, useTrainingPlanning } from '../features/planning/queries'
+import { useHabitPlanningEntries, useTaskPlanningEntries, useTrainingPlanningEntries } from '../features/planning/queries'
 import { useStartRoutineAction } from '../features/routines/useStartRoutineAction'
 import { useCompleteTask, useReopenTask } from '../features/tasks/queries'
 import { failureOf } from '../features/workouts/workoutFormat'
@@ -57,20 +57,20 @@ export function PlanningPage() {
     const todayKey = dayKey(today)
     const [monday, setMonday] = useState(() => mondayOf(today))
     const sunday = addDays(monday, 6)
-    const training = useTrainingPlanning(dayKey(monday), dayKey(sunday))
-    const tasks = useTaskPlanning(dayKey(monday), dayKey(sunday))
-    const habits = useHabitPlanning(dayKey(monday), dayKey(sunday))
+    const training = useTrainingPlanningEntries(dayKey(monday), dayKey(sunday))
+    const tasks = useTaskPlanningEntries(dayKey(monday), dayKey(sunday))
+    const habits = useHabitPlanningEntries(dayKey(monday), dayKey(sunday))
     const start = useStartRoutineAction()
     // Ticking off from the week: a task made for its date, and today's date of a habit kept by hand.
-    const kept = useHabits()
     const completeTask = useCompleteTask()
     const reopenTask = useReopenTask()
     const completeHabit = useCompleteHabit()
     const uncompleteHabit = useUncompleteHabit()
     const completing = completeTask.isPending || reopenTask.isPending || completeHabit.isPending || uncompleteHabit.isPending
     const completionError = failureOf(completeTask.error ?? reopenTask.error ?? completeHabit.error ?? uncompleteHabit.error)
-    const categoryOfHabit = new Map((kept.data ?? []).map((habit) => [habit.habitId, habit.category]))
-    const manualHabits = new Set((kept.data ?? []).filter((habit) => habit.sourceKind === 'manual').map((habit) => habit.habitId))
+    // What the week needs of a habit comes with its entries: its category, and whether it is ticked by hand.
+    const categoryOfHabit = new Map((habits.data?.entries ?? []).map((entry) => [entry.habitId, entry.habitCategory]))
+    const manualHabits = new Set((habits.data?.entries ?? []).filter((entry) => entry.habitSourceKind === 'manual').map((entry) => entry.habitId))
     const [panel, setPanel] = useState<Panel>(null)
     const close = () => setPanel(null)
 

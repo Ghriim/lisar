@@ -26,14 +26,16 @@ security:
     # Only the first matching rule applies.
     access_control:
         # Public: signing up, and everything that hands out or drops a session.
-        - { path: ^/api/users/register$, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/, roles: PUBLIC_ACCESS }
         - { path: ^/api/admin/auth/, roles: PUBLIC_ACCESS }
         - { path: ^/api/doc, roles: PUBLIC_ACCESS }
         # The back-office surface, in one place rather than an attribute per route.
         - { path: ^/api/admin, roles: ROLE_ADMIN }
         # Who is signed in: both front ends ask, each with its own kind of token.
-        - { path: ^/api/users/me$, methods: [GET], roles: [ROLE_USER, ROLE_ADMIN] }
+        - { path: ^/api/me$, methods: [GET], roles: [ROLE_USER, ROLE_ADMIN] }
+        # The signed-in person's own data: /api/me/... (docs/dev/architecture/backend-architecture.md §6.11).
+        - { path: ^/api/me/, roles: ROLE_USER }
+        # Reference data, filtered on no one, still read signed in.
         - { path: ^/api, roles: ROLE_USER }
 
 when@test:

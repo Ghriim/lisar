@@ -13,7 +13,7 @@ use App\Domain\Gateway\Provider\Planning\TrainingPlanningEntryProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
 use App\Domain\Planning\TrainingPlanningCalendar;
 use App\Domain\Tracking\DayClock;
-use App\Domain\Validation\Validator\Planning\ListTrainingPlanningValidator;
+use App\Domain\Validation\Validator\Planning\ListTrainingPlanningEntriesValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
 
@@ -21,10 +21,10 @@ use DateTimeImmutable;
  * The caller's training planning over some days: their entries, and the slots those give, each
  * kept, missed or to come.
  */
-final readonly class ListTrainingPlanningUseCase implements UseCaseInterface
+final readonly class ListTrainingPlanningEntriesUseCase implements UseCaseInterface
 {
     public function __construct(
-        private ListTrainingPlanningValidator $validator,
+        private ListTrainingPlanningEntriesValidator $validator,
         private TrainingPlanningEntryProviderGateway $entryProviderGateway,
         private WorkoutProviderGateway $workoutProviderGateway,
         private TrainingPlanningCalendar $calendar,

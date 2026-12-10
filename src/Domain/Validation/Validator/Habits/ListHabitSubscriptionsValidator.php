@@ -7,10 +7,10 @@ namespace App\Domain\Validation\Validator\Habits;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 
 /**
- * What `ListHabitCatalogUseCase` checks before it acts. Nothing yet: the next rule lands here, as a
+ * What `ListHabitSubscriptionsUseCase` checks before it acts. Nothing yet: the next rule lands here, as a
  * Constraint.
  */
-final readonly class ListHabitCatalogValidator
+final readonly class ListHabitSubscriptionsValidator
 {
     public function validate(UserDataModel $currentUser): void
     {

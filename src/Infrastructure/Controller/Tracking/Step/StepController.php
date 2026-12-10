@@ -27,7 +27,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Steps')]
 final class StepController extends AbstractBaseController
 {
-    #[Route('/api/steps/today', methods: Request::METHOD_GET)]
+    #[Route('/api/me/steps/today', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: "Today's step count and goal. The count is null when nothing has been recorded yet.",
@@ -38,7 +38,7 @@ final class StepController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/steps/today', methods: Request::METHOD_PUT)]
+    #[Route('/api/me/steps/today', methods: Request::METHOD_PUT)]
     #[OA\RequestBody(required: true, content: new Model(type: SaveStepDayDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_OK,

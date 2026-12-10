@@ -11,7 +11,7 @@ The website refuses an administrator the same way.
 
 It holds past the door, too. There is no role hierarchy: an administrator's token is refused on
 the website's routes, a user's token on the back-office's. The only route both accept is
-`GET /api/users/me`, since each front end needs to know who is signed in.
+`GET /api/me`, since each front end needs to know who is signed in.
 
 Someone who administers lisar and also uses it therefore has two accounts.
 

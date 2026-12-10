@@ -27,7 +27,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Weight')]
 final class WeightController extends AbstractBaseController
 {
-    #[Route('/api/weight/latest', methods: Request::METHOD_GET)]
+    #[Route('/api/me/weight/latest', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The last known weight with the day it belongs to. Every field is null when none was ever recorded.',
@@ -38,7 +38,7 @@ final class WeightController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/weight/today', methods: Request::METHOD_PUT)]
+    #[Route('/api/me/weight/today', methods: Request::METHOD_PUT)]
     #[OA\RequestBody(required: true, content: new Model(type: SaveWeightDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_OK,

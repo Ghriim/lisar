@@ -13,7 +13,7 @@ use App\Domain\Gateway\Provider\Planning\TaskPlanningEntryProviderGateway;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
 use App\Domain\Planning\TaskPlanningCalendar;
 use App\Domain\Tracking\DayClock;
-use App\Domain\Validation\Validator\Planning\ListTaskPlanningValidator;
+use App\Domain\Validation\Validator\Planning\ListTaskPlanningEntriesValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
 
@@ -21,10 +21,10 @@ use DateTimeImmutable;
  * The caller's task planning over some days: their entries, and the dates those give — open or
  * done once their task is made, to come before.
  */
-final readonly class ListTaskPlanningUseCase implements UseCaseInterface
+final readonly class ListTaskPlanningEntriesUseCase implements UseCaseInterface
 {
     public function __construct(
-        private ListTaskPlanningValidator $validator,
+        private ListTaskPlanningEntriesValidator $validator,
         private TaskPlanningEntryProviderGateway $entryProviderGateway,
         private TaskProviderGateway $taskProviderGateway,
         private TaskPlanningCalendar $calendar,

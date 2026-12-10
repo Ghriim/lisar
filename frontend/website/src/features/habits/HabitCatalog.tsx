@@ -1,12 +1,11 @@
 import { CalendarDays, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
-import type { HabitCatalogItem } from '../../api/types'
+import type { HabitSubscription } from '../../api/types'
 import { Chip, DataList, IconButton, ListItem, TextField } from '../../components'
 import { groupByCategoryIfAny } from '../categories/groupByCategory'
-import { formatHabitRhythmShort } from '../planning/planningFormat'
-import { useHabitPlanningEntries } from '../planning/queries'
+import { formatSchedulesShort } from '../planning/planningFormat'
 import { HabitSchedule } from './HabitSchedule'
-import { useHabitCatalog, useSubscribeHabit, useUnsubscribeHabit } from './queries'
+import { useHabitSubscriptions, useSubscribeHabit, useUnsubscribeHabit } from './queries'
 
 /** The habit whose planning is unfolded under its line — and whether it was taken on just now. */
 interface Opened {
@@ -23,12 +22,11 @@ interface Opened {
  * picks the run back up.
  */
 export function HabitCatalog() {
-    const catalog = useHabitCatalog()
+    const catalog = useHabitSubscriptions()
     const subscribe = useSubscribeHabit()
     const unsubscribe = useUnsubscribeHabit()
     const [opened, setOpened] = useState<Opened | null>(null)
     const [search, setSearch] = useState('')
-    const planning = useHabitPlanningEntries()
     const shown = (catalog.data ?? []).filter((item) => matches(item, search))
 
     const pending = subscribe.isPending || unsubscribe.isPending
@@ -40,7 +38,7 @@ export function HabitCatalog() {
 
             <div className="modal-scroll">
                 {/* Under their category, like the panel the habits land in; the chip would repeat the heading. */}
-                <DataList<HabitCatalogItem>
+                <DataList<HabitSubscription>
                     groups={groupByCategoryIfAny(shown, (item) => item.category)}
                     keyOf={(item) => item.habitId}
                     loading={catalog.isPending}
@@ -53,7 +51,7 @@ export function HabitCatalog() {
                             <div className={isOpen ? 'habit-catalog-item habit-catalog-item-open' : 'habit-catalog-item'}>
                                 <ListItem
                                     title={item.name}
-                                    note={item.isSubscribed ? (formatHabitRhythmShort(item.habitId, planning.data ?? []) ?? undefined) : undefined}
+                                    note={item.isSubscribed ? (formatSchedulesShort(item.schedules) ?? undefined) : undefined}
                                     meta={<Chip>{item.sourceKind === 'tracker' ? 'Automatique' : 'Manuel'}</Chip>}
                                     actions={
                                         item.isSubscribed ? (
@@ -114,7 +112,7 @@ export function HabitCatalog() {
     )
 }
 
-function matches(item: HabitCatalogItem, search: string): boolean {
+function matches(item: HabitSubscription, search: string): boolean {
     const needle = normalise(search.trim())
 
     return needle === '' || normalise(item.name).includes(needle) || normalise(item.category?.label ?? '').includes(needle)

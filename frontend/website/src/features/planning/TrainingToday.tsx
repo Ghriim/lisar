@@ -8,7 +8,7 @@ import { useCurrentWorkout } from '../workouts/queries'
 import { useNow } from '../workouts/useNow'
 import { formatElapsed, formatHour, workoutName } from '../workouts/workoutFormat'
 import { addDays, dayKey } from './planningFormat'
-import { useTrainingPlanning } from './queries'
+import { useTrainingPlanningEntries } from './queries'
 import { byStartTime, formatExerciseCount, formatMinutes, weekdayOf } from './trainingFormat'
 
 /** How far ahead « Prochaine séance » looks on a rest day. */
@@ -25,8 +25,8 @@ const FAILURE = 'Le System ne répond pas. Réessaie dans un instant.'
 export function TrainingToday() {
     const now = new Date()
     const today = dayKey(now)
-    const planning = useTrainingPlanning(today, today)
-    const ahead = useTrainingPlanning(dayKey(addDays(now, 1)), dayKey(addDays(now, LOOKAHEAD_IN_DAYS)))
+    const planning = useTrainingPlanningEntries(today, today)
+    const ahead = useTrainingPlanningEntries(dayKey(addDays(now, 1)), dayKey(addDays(now, LOOKAHEAD_IN_DAYS)))
     const routines = useRoutines()
     const start = useStartRoutineAction()
     const navigate = useNavigate()

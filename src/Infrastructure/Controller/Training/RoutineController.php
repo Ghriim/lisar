@@ -49,7 +49,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Routines')]
 final class RoutineController extends AbstractBaseController
 {
-    #[Route('/api/routines', methods: Request::METHOD_GET)]
+    #[Route('/api/me/routines', methods: Request::METHOD_GET)]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routines of the account, by name. Not paginated.', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: RoutineSummaryDataOutput::class))))]
     public function listRoutines(
         ListRoutinesUseCase $useCase,
@@ -57,7 +57,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/routines', methods: Request::METHOD_POST)]
+    #[Route('/api/me/routines', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateRoutineDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'Created, empty.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'No name, or one too long.')]
@@ -68,7 +68,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/routines/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
+    #[Route('/api/me/routines/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_GET)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routine, whole, each set with the load it would give today.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such routine on this account.')]
@@ -79,7 +79,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
-    #[Route('/api/routines/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/routines/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateRoutineDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routine, renamed.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
@@ -93,7 +93,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/routines/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/routines/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted; the workouts it started stay.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such routine on this account.')]
@@ -106,7 +106,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/api/routines/{id}/copy', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/routines/{id}/copy', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'A new routine, « Copie de … », holding everything that one holds.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such routine on this account.')]
@@ -117,7 +117,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/routines/{id}/start', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/routines/{id}/start', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'A workout started now, laid out like the routine, each load worked out from the estimated 1RMs of the day; with the movements left out because no longer offered.', content: new OA\JsonContent(ref: new Model(type: WorkoutCopyDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such routine on this account.')]
@@ -129,7 +129,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/routines/{id}/blocks', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/routines/{id}/blocks', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: AddRoutineBlockDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'The routine, with the block added at the end.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
@@ -143,7 +143,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/routines/{id}/blocks/order', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/routines/{id}/blocks/order', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: ReorderRoutineBlocksDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routine, its blocks in the new order.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
@@ -157,7 +157,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/routines/{id}/blocks/{blockId}', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/routines/{id}/blocks/{blockId}', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'blockId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routine, without the block.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
@@ -170,7 +170,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $blockId));
     }
 
-    #[Route('/api/routines/{id}/blocks/{blockId}/exercises', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/routines/{id}/blocks/{blockId}/exercises', requirements: ['id' => '\d+', 'blockId' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'blockId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: AddRoutineExerciseDataInput::class))]
@@ -186,7 +186,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $blockId, $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/routines/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/routines/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateRoutineExerciseDataInput::class))]
@@ -202,7 +202,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $exerciseId, $input));
     }
 
-    #[Route('/api/routines/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/routines/{id}/exercises/{exerciseId}', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routine, without the movement — nor its block, when it was the last of it.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]
@@ -215,7 +215,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $exerciseId));
     }
 
-    #[Route('/api/routines/{id}/exercises/{exerciseId}/sets', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_POST)]
+    #[Route('/api/me/routines/{id}/exercises/{exerciseId}/sets', requirements: ['id' => '\d+', 'exerciseId' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: AddRoutineSetDataInput::class))]
@@ -231,7 +231,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $exerciseId, $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/routines/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/routines/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateRoutineSetDataInput::class))]
@@ -247,7 +247,7 @@ final class RoutineController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $setId, $input));
     }
 
-    #[Route('/api/routines/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/routines/{id}/sets/{setId}', requirements: ['id' => '\d+', 'setId' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The routine, without the set.', content: new OA\JsonContent(ref: new Model(type: RoutineDataOutput::class)))]

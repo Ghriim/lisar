@@ -23,7 +23,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[OA\Tag(name: 'Categories')]
 final class CategoryController extends AbstractBaseController
 {
-    #[Route('/api/categories', methods: Request::METHOD_GET)]
+    #[Route('/api/me/categories', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The reference categories plus the ones this account created.',
@@ -34,7 +34,7 @@ final class CategoryController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser()));
     }
 
-    #[Route('/api/categories', methods: Request::METHOD_POST)]
+    #[Route('/api/me/categories', methods: Request::METHOD_POST)]
     #[OA\RequestBody(required: true, content: new Model(type: CreateCategoryDataInput::class))]
     #[OA\Response(
         response: Response::HTTP_CREATED,
@@ -49,7 +49,7 @@ final class CategoryController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $input), Response::HTTP_CREATED);
     }
 
-    #[Route('/api/categories/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/categories/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateCategoryDataInput::class))]
     #[OA\Response(
@@ -67,7 +67,7 @@ final class CategoryController extends AbstractBaseController
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }
 
-    #[Route('/api/categories/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
+    #[Route('/api/me/categories/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_DELETE)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Deleted.')]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such category for this account.')]

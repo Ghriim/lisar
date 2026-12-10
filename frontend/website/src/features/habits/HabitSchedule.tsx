@@ -4,7 +4,7 @@ import type { HabitPlanningEntry } from '../../api/types'
 import { Alert, Button, ConfirmDialog, DataList, FormActions, IconButton, ListItem, Loader, Stack } from '../../components'
 import { PlanningEntryForm } from '../planning/PlanningEntryForm'
 import { dayKey, formatRule, formatTimeSpan } from '../planning/planningFormat'
-import { useDeleteHabitPlanningEntry, useHabitPlanningEntries } from '../planning/queries'
+import { useDeleteHabitPlanningEntry, useAllHabitPlanningEntries } from '../planning/queries'
 import { failureOf } from '../workouts/workoutFormat'
 
 type View = { kind: 'list' } | { kind: 'create' } | { kind: 'edit'; entry: HabitPlanningEntry }
@@ -25,7 +25,7 @@ interface HabitScheduleProps {
  * the planning page shows, written through the same form.
  */
 export function HabitSchedule({ habitId, habitName, editFirst = false }: HabitScheduleProps) {
-    const entries = useHabitPlanningEntries()
+    const entries = useAllHabitPlanningEntries()
     const remove = useDeleteHabitPlanningEntry()
     // Null until the person moves: then the first entry's form, when asked for and once it has come.
     const [chosen, setView] = useState<View | null>(editFirst ? null : { kind: 'list' })

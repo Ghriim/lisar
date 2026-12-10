@@ -19,7 +19,7 @@ use App\Fixtures\Planning\TaskPlanningEntryFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\SignedInUserTrait;
-use App\UseCase\Planning\ListTaskPlanningUseCase;
+use App\UseCase\Planning\ListTaskPlanningEntriesUseCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -85,7 +85,7 @@ trait TaskPlanningTestTrait
 
     private function thisWeek(?int $userId = null): TaskPlanningDataOutput
     {
-        return $this->useCase(ListTaskPlanningUseCase::class)->execute($this->currentUser($userId ?? $this->aliceId), new ListPlanningDataInput($this->monday(), $this->inDays(6, $this->monday())));
+        return $this->useCase(ListTaskPlanningEntriesUseCase::class)->execute($this->currentUser($userId ?? $this->aliceId), new ListPlanningDataInput($this->monday(), $this->inDays(6, $this->monday())));
     }
 
     /**
