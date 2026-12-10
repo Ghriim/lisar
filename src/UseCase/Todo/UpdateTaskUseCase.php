@@ -14,6 +14,7 @@ use App\Domain\Gateway\Persister\Todo\TaskPersisterGateway;
 use App\Domain\Gateway\Provider\Category\CategoryProviderGateway;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
 use App\Domain\Gateway\Provider\Todo\TodoProviderGateway;
+use App\Domain\Registry\Todo\TaskPriorityRegistry;
 use App\Domain\Validation\Validator\Todo\UpdateTaskValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -54,8 +55,8 @@ final readonly class UpdateTaskUseCase implements UseCaseInterface
         $task->title = $input->title;
         $task->description = $input->description;
         $task->dueDate = $input->getDueDate();
-        // Unlike a creation, clearing the priority is meant: the default is not re-applied.
-        $task->priority = $input->priority;
+        // A task always has a priority: one left out goes back to the default, as on a creation.
+        $task->priority = $input->priority ?? TaskPriorityRegistry::DEFAULT;
         $task->category = $category;
 
         if (null !== $target) {

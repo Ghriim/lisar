@@ -5,8 +5,8 @@ tasks. `/todos` shows « A faire », the default; `/todos/:id` any other. The sa
 sits on the [dashboard](dashboard.md), across the TODOs; it is one component in both places, so
 the two cannot drift apart. Filters will come to this page only.
 
-What a task earns is not defined yet: the lines show its slot, `+— XP`
-(`features/tasks/taskExperience.ts`).
+What a task earns — by its priority, to its category's stat — is the
+[Statut](status.md#a-task)'s: each root task's line shows it.
 
 ## A TODO
 
@@ -95,11 +95,11 @@ constantly.
 A line shows, after the title, how far its subtasks have got — `1 / 2 sous-tâches` — and under it
 its chips: its category (in « Aujourd'hui » only), « Priorité haute » in amber (high only — normal
 and low say nothing), « En retard · 30/09 » in red, or « Échéance … ». On the right, what it
-earns: `+30 XP`, shown `+— XP` until the gains exist. Subtasks are not unfolded in the line: they
+earns: `+30 XP` ([what a task earns](status.md#a-task)). Subtasks are not unfolded in the line: they
 are acted on in the task's window.
 
 **Default sort, in full**: by category first — a task without one sorts last — then by priority,
-high to low, again with the ones lacking a priority last, then the newest first. Ties had to break
+high to low, then the newest first. Ties had to break
 somewhere.
 
 **The list is not paginated.** A personal todo list is small, and a page of a list sorted by
@@ -112,7 +112,7 @@ category then priority tells you nothing useful.
 | title | yes | the only required field |
 | description | no | |
 | due date | no | a calendar day, `YYYY-MM-DD`, **no time of day** |
-| priority | no | one of three, highest first: Haute, Normale, Basse; Normale when left empty |
+| priority | always | one of three, highest first: Haute, Normale, Basse; Normale when left empty |
 | category | no | exactly one, common or personal |
 | parent task | no | present on a subtask only |
 | TODO | yes | « A faire » when none is named; a subtask's is its parent's |
@@ -121,7 +121,8 @@ category then priority tells you nothing useful.
 **The priorities are a fixed list of three**, not reference data: *Haute*, *Normale*, *Basse*,
 in that order. The API carries a code (`high`, `normal`, `low`) and the front end words it and
 colours it — red, blue, grey. There is no back-office page for them: changing the list means
-changing the code. A task created without one gets **Normale**, applied by the server.
+changing the code. **A task always has one**: created or edited without one, it gets **Normale**, applied by the
+server.
 
 **A subtask is a full task**: same fields, its own due date, priority and category. The
 only thing that sets it apart is being attached to a parent — and it cannot have subtasks of its
@@ -159,8 +160,8 @@ closes anything on the person's behalf.
 - **A subtask cannot be moved** under another parent, nor promoted to a task of its own.
 - **Deleting means deleting.** No archive for a task, and a parent takes its subtasks with it.
 - **Nothing changes in an archived TODO.**
-- **Editing replaces the task whole.** What the form leaves out is cleared, and the default
-  priority is not silently put back: clearing a priority is something a person means.
+- **Editing replaces the task whole.** What the form leaves out is cleared — but the priority,
+  which a task always has, goes back to **Normale**.
 
 ## Reading a task, then acting on it
 
@@ -196,7 +197,7 @@ Nothing is preselected — no category, no priority — **but the TODO**: the on
 « A faire » from the dashboard. A task always sits in one, and the one on screen is the one meant
 — the exception [frontend-conventions.md §4](../../dev/frontend-conventions.md) notes. A subtask's
 form has no TODO field: it sits in its parent's. The other default is the priority, **Normale**,
-applied **by the server** to a payload that named none.
+applied **by the server** to a payload that named none, on a creation and on an edit alike.
 
 ## Categories
 
@@ -211,7 +212,8 @@ Two origins, one single list to choose from:
 
 - **common categories**, managed in the back-office. They cannot be renamed or hidden; they are
   used as they are.
-- **personal categories**, created here and visible to this account only.
+- **personal categories**, created here and visible to this account only. Each names **the stat
+  it feeds**, required, chosen by the person ([what earns experience](status.md#a-categorys-stat)).
 
 The person manages their own — create, rename, delete — from a modal that lists the common ones
 alongside, greyed out. The list they choose from is the list they manage.

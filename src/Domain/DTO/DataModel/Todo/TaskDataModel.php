@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\DataModel\DataModelInterface;
 use App\Domain\DTO\DataModel\Planning\TaskPlanningEntryDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Registry\Todo\TaskPriorityRegistry;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -50,9 +51,9 @@ class TaskDataModel implements DataModelInterface
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     public ?DateTimeImmutable $dueDate = null;
 
-    /** One of TaskPriorityRegistry. */
-    #[ORM\Column(length: 16, nullable: true)]
-    public ?string $priority = null;
+    /** One of TaskPriorityRegistry: a task always has one, Normale by default. */
+    #[ORM\Column(length: 16)]
+    public string $priority = TaskPriorityRegistry::DEFAULT;
 
     // RESTRICT: a category still in use cannot be deleted, and the database is what makes that
     // true even if a use case forgets to ask.

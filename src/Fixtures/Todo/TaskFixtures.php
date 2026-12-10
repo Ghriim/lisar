@@ -104,7 +104,7 @@ final class TaskFixtures extends Fixture implements DependentFixtureInterface
         TodoDataModel $todo,
         string $title,
         ?CategoryDataModel $category = null,
-        ?string $priority = null,
+        string $priority = TaskPriorityRegistry::DEFAULT,
         ?DateTimeImmutable $dueDate = null,
         ?TaskDataModel $parent = null,
         ?DateTimeImmutable $completedAt = null,

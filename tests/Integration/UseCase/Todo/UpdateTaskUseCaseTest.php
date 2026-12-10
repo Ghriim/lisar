@@ -73,8 +73,8 @@ final class UpdateTaskUseCaseTest extends KernelTestCase
     }
 
     /**
-     * An update is a full replacement: what the caller leaves out is cleared, the default
-     * priority is not re-applied behind their back.
+     * An update is a full replacement: what the caller leaves out is cleared — but a task always
+     * has a priority, so one left out goes back to the default.
      */
     public function testItClearsWhatTheCallerLeavesOut(): void
     {
@@ -84,7 +84,7 @@ final class UpdateTaskUseCaseTest extends KernelTestCase
 
         self::assertNull($output->description);
         self::assertNull($output->dueDate);
-        self::assertNull($output->priority);
+        self::assertSame(TaskPriorityRegistry::DEFAULT, $output->priority);
         self::assertNull($output->category);
     }
 

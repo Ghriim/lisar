@@ -24,8 +24,8 @@ final class TaskDataOutput
     #[Map(if: false)]
     public string $state;
 
-    /** One of TaskPriorityRegistry. */
-    public ?string $priority = null;
+    /** One of TaskPriorityRegistry: always one. */
+    public string $priority;
 
     /** A root task only; it stays favourite once done. */
     public bool $isFavorite = false;

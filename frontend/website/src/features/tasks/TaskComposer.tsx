@@ -58,7 +58,7 @@ function fromTask(task: Task): FormState {
         title: task.title,
         description: task.description ?? '',
         dueDate: task.dueDate ?? '',
-        priority: task.priority ?? '',
+        priority: task.priority,
         categoryId: task.category === null ? '' : String(task.category.id),
     }
 }

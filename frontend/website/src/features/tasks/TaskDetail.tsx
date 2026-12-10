@@ -90,14 +90,9 @@ export function TaskDetail({ task: opened, onEdit, onAddSubtask, onDeleted }: Ta
                     },
                     {
                         label: 'Priorité',
-                        placeholder: 'Aucune priorité',
+                        placeholder: 'Normale',
                         width: 'half',
-                        value:
-                            task.priority === null ? null : (
-                                <DotChip colour={priorityDisplay(task.priority).colour}>
-                                    {priorityDisplay(task.priority).label}
-                                </DotChip>
-                            ),
+                        value: <DotChip colour={priorityDisplay(task.priority).colour}>{priorityDisplay(task.priority).label}</DotChip>,
                     },
                     {
                         label: 'Échéance',
@@ -222,7 +217,7 @@ function SubtaskRow({ subtask, onEdit, onDelete }: SubtaskRowProps) {
         <ListItem
             title={subtask.title}
             muted={subtask.state === 'done'}
-            accent={subtask.priority === null ? undefined : priorityDisplay(subtask.priority).colour}
+            accent={priorityDisplay(subtask.priority).colour}
             meta={<StateChip colour={state.colour}>{state.label}</StateChip>}
             actions={
                 <>

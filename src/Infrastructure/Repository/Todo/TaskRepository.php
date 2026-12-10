@@ -81,8 +81,8 @@ final class TaskRepository extends ServiceEntityRepository implements TaskProvid
     }
 
     /**
-     * The default order: by category, then by priority within a category. A task without either
-     * sorts last rather than first, which is what a person expects to see.
+     * The default order: by category, then by priority within a category. A task without a
+     * category sorts last rather than first, which is what a person expects to see.
      */
     private function inListOrder(QueryBuilder $queryBuilder): QueryBuilder
     {

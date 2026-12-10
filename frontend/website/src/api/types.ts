@@ -58,7 +58,8 @@ export interface Task {
     /** A calendar day, YYYY-MM-DD. */
     dueDate: string | null
     state: TaskState
-    priority: TaskPriority | null
+    /** Always one: Normale by default. */
+    priority: TaskPriority
     category: Category | null
     subtasks: Task[]
     parentId: number | null
