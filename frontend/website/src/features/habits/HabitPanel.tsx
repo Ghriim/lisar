@@ -68,7 +68,8 @@ function HabitLine({ habit, rhythm }: HabitLineProps) {
     const pending = complete.isPending || uncomplete.isPending
 
     const streak = habitStreak(habit)
-    const details = [rhythm, `série ${streak ?? '—'}`].filter((part) => part !== null).join(' · ')
+    // A run is counted in calendar days: the unit says so.
+    const details = [rhythm, `série ${streak} j`].filter((part) => part !== null).join(' · ')
 
     return (
         <div className="habit-line">

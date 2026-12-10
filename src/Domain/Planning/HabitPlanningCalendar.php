@@ -138,6 +138,25 @@ final readonly class HabitPlanningCalendar
         ));
     }
 
+    /**
+     * Where a habit's history must be read from for a run to be counted up to `$from` or later: the
+     * first day its entries plan, when that is earlier — nothing is planned before it. A planning
+     * entry starts on the day the habit was taken on at the earliest.
+     *
+     * @param list<HabitPlanningEntryDataModel> $entries
+     */
+    public function historyStart(array $entries, DateTimeImmutable $from): DateTimeImmutable
+    {
+        $start = $from;
+        foreach ($entries as $entry) {
+            if ($entry->startDate->format(self::DAY) < $start->format(self::DAY)) {
+                $start = $this->midnight($entry->startDate, $from);
+            }
+        }
+
+        return $start;
+    }
+
     private function key(HabitSubscriptionDataModel $subscription, DateTimeImmutable $day): string
     {
         return $subscription->id.'@'.$day->format(self::DAY);

@@ -79,12 +79,14 @@ the day kept — whatever the habit's rhythm:
   same, without extending it.
 - **A broken run starts again from the first step**: the bonus is earned again as the new run
   grows.
+- The run is the one the [habits panel](habits.md#the-panel) shows on each line, « série 12 j ».
 
 ### What was earned stays as it was earned
 
 **Experience is fixed when it is earned.** Changing a done task's priority or category, or a
 category's stat, moves nothing already earned. Taking the action back takes back exactly what it
-earned; doing it again earns by what holds then.
+earned; doing it again earns by what holds then. **Deleting is not taking back**: a done task
+deleted, or a TODO deleted with its tasks, keeps what it earned.
 
 ## Levels
 

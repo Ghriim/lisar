@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Infrastructure\EventHandler;
 
+use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
+use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionUpdatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryCreatedEvent;
@@ -25,6 +27,7 @@ use App\Domain\DTO\Event\Training\WorkoutSetDeletedEvent;
 use App\Domain\DTO\Event\Training\WorkoutSetUpdatedEvent;
 use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
 use App\Domain\DTO\Event\User\UserCreatedEvent;
+use App\Infrastructure\EventHandler\Gamification\EarnHabitExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnTaskExperienceEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncHydrationHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncStepHabitsEventHandler;
@@ -63,6 +66,8 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
         $records = RefreshPersonalBestsEventHandler::class;
         $summary = RefreshWorkoutSummaryEventHandler::class;
         $expected = [
+            HabitEntryCreatedEvent::class => [EarnHabitExperienceEventHandler::class],
+            HabitEntryUpdatedEvent::class => [EarnHabitExperienceEventHandler::class],
             HabitSubscriptionCreatedEvent::class => [CreateDefaultHabitPlanningEntryEventHandler::class],
             HabitSubscriptionUpdatedEvent::class => [CreateDefaultHabitPlanningEntryEventHandler::class, DeleteHabitPlanningEntriesEventHandler::class],
             HydrationEntryCreatedEvent::class => [SyncHydrationHabitsEventHandler::class],

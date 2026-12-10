@@ -1,10 +1,9 @@
 import type { Habit } from '../../api/types'
 
 /**
- * How many planned days in a row a habit has been kept. No run is counted anywhere yet — « a run
- * counts planned days only » is the gamification's to apply — so this is where it will be read
- * from, and until then the line shows « série — ».
+ * How many calendar days its run in progress has lasted, today included, as the API reads it: its
+ * planned days kept one after the other, the days between them counted too. 0 without a run.
  */
-export function habitStreak(_habit: Habit): number | null {
-    return null
+export function habitStreak(habit: Habit): number {
+    return habit.run
 }

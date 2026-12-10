@@ -53,8 +53,8 @@ left and its tick on the right; below, across the full width, **its last seven d
 - **its name**, with its category's **small icon** just before it on the same line — the category's
   label is not shown, the icon names it on hover; a habit without a category has none;
 - under it, dimmed, **the days it counts**, short — « Lun, mer, ven », « Tous les jours », several
-  entries one after the other — then **its run**: « série 4 ». No run is counted yet, so it reads
-  « série — » (`features/habits/habitStreak.ts`). Every kept habit has a planning
+  entries one after the other — then **its run**, in calendar days: « série 12 j », « série 0 j »
+  without one ([how a run is counted](status.md#a-habit)). Every kept habit has a planning
   ([planning](planning.md#a-habit-entry)): taken on, it counts every day;
 - **the last seven days, today always last**, oldest on the left: each day's initial (L, M, J…),
   today's in the accent, over a 22px dot —

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\UseCase\Habits;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Habits\HabitOutputFactory;
 use App\Fixtures\Habits\HabitFixtures;
@@ -12,6 +13,7 @@ use App\Fixtures\Habits\HabitSubscriptionFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
+use App\Tests\Integration\RecordedEventsTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Habits\CompleteHabitUseCase;
 use App\UseCase\Habits\UncompleteHabitUseCase;
@@ -23,6 +25,7 @@ final class UncompleteHabitUseCaseTest extends KernelTestCase
     use HabitTestTrait;
     use LoadFixturesTrait;
     use QueryCountTrait;
+    use RecordedEventsTrait;
     use SignedInUserTrait;
 
     private CompleteHabitUseCase $complete;
@@ -77,5 +80,19 @@ final class UncompleteHabitUseCaseTest extends KernelTestCase
             fn () => $this->currentUser($aliceId),
             fn (UserDataModel $currentUser) => $this->uncomplete->execute($currentUser, $reading),
         );
+    }
+
+    /** Unticking it says so: what it earned is the handler's to take back. */
+    public function testItRaisesTheDayUnkept(): void
+    {
+        $reading = $this->habitId(HabitFixtures::READING);
+        $this->complete->execute($this->currentUser($this->idOf($this->alice)), $reading);
+        $this->forgetRaisedEvents();
+
+        $this->uncomplete->execute($this->currentUser($this->idOf($this->alice)), $reading);
+
+        $event = $this->assertEventRaised(HabitEntryUpdatedEvent::class);
+        self::assertTrue($event->unkeeps);
+        self::assertFalse($event->keeps);
     }
 }

@@ -23,6 +23,9 @@ final class HabitDataOutput
     /** A common category, or null; set by the back-office on the catalogue habit. */
     public ?CategoryDataOutput $category = null;
 
+    /** How many calendar days its run in progress has lasted, today included; 0 without one. */
+    public int $run = 0;
+
     public bool $isCompletedToday;
 
     /**

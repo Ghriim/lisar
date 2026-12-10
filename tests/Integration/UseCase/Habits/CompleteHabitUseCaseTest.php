@@ -6,6 +6,7 @@ namespace App\Tests\Integration\UseCase\Habits;
 
 use App\Domain\DTO\DataModel\Habits\HabitSubscriptionDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Habits\HabitOutputFactory;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
@@ -16,6 +17,7 @@ use App\Fixtures\User\UserFixtures;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
+use App\Tests\Integration\RecordedEventsTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Habits\CompleteHabitUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -26,6 +28,7 @@ final class CompleteHabitUseCaseTest extends KernelTestCase
     use HabitTestTrait;
     use LoadFixturesTrait;
     use QueryCountTrait;
+    use RecordedEventsTrait;
     use SignedInUserTrait;
 
     private CompleteHabitUseCase $complete;
@@ -89,5 +92,14 @@ final class CompleteHabitUseCaseTest extends KernelTestCase
             fn () => $this->currentUser($aliceId),
             fn (UserDataModel $currentUser) => $this->complete->execute($currentUser, $reading),
         );
+    }
+
+    /** Ticking a day off says so: what it earns is the handler's to write. */
+    public function testItRaisesTheDayKept(): void
+    {
+        $this->complete->execute($this->currentUser($this->idOf($this->alice)), $this->habitId(HabitFixtures::READING));
+
+        $event = $this->assertEventRaised(HabitEntryCreatedEvent::class);
+        self::assertTrue($event->entry->isCompleted);
     }
 }

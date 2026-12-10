@@ -175,6 +175,8 @@ export interface Habit {
     /** A manual habit is ticked by hand; a tracker habit is kept on its own. */
     sourceKind: HabitSource
     isCompletedToday: boolean
+    /** How many calendar days its run in progress has lasted, today included; 0 without one. */
+    run: number
     /** Always a common one, set by the back-office; or none. */
     category: Category | null
     /** Last seven days, oldest first, today last. */

@@ -46,9 +46,11 @@ final readonly class ListTodayHabitsUseCase implements UseCaseInterface
         $this->validator->validate($currentUser);
 
         $today = $this->clock->today();
-        $since = $today->modify(sprintf('-%d days', HabitOutputFactory::WINDOW_IN_DAYS - 1));
+        $planningEntries = $this->habitPlanningEntryProviderGateway->findAllForOwner($currentUser);
+        // Back to where the planning starts, for the runs; the window is in it.
+        $since = $this->planningCalendar->historyStart($planningEntries, $today->modify(sprintf('-%d days', HabitOutputFactory::WINDOW_IN_DAYS - 1)));
 
-        $plannedDays = $this->planningCalendar->plannedDaysBetween($this->habitPlanningEntryProviderGateway->findAllForOwner($currentUser), $since, $today);
+        $plannedDays = $this->planningCalendar->plannedDaysBetween($planningEntries, $since, $today);
         $subscriptions = $this->planningCalendar->plannedOn($this->habitSubscriptionProviderGateway->findActiveForOwner($currentUser), $plannedDays, $today);
         $entries = $this->habitEntryProviderGateway->findForOwnerSince($currentUser, $since);
 

@@ -9,6 +9,7 @@ use App\Domain\DTO\DataModel\Habits\HabitSubscriptionDataModel;
 use App\Domain\DTO\Output\Habits\HabitDataOutput;
 use App\Domain\DTO\Output\Habits\HabitDayDataOutput;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
+use App\Domain\Planning\HabitRun;
 use DateTimeImmutable;
 
 use function sprintf;
@@ -17,21 +18,24 @@ use function sprintf;
  * A subscribed habit's line: its name and icon from the subscription's habit, and the last seven
  * days drawn from that subscription's entries. A day with no entry, or an entry not kept, is an
  * empty circle; a kept one is a checked circle. A planned habit's days its planning does not ask
- * for are marked so, to be drawn dimmed.
+ * for are marked so, to be drawn dimmed. Its run is read off the same days, which reach back to the
+ * start of its planning.
  */
 final readonly class HabitOutputFactory
 {
     /** The window the panel draws: today and the six days before it. */
     public const int WINDOW_IN_DAYS = 7;
 
-    public function __construct(private CategoryOutputFactory $categoryOutputFactory)
-    {
+    public function __construct(
+        private CategoryOutputFactory $categoryOutputFactory,
+        private HabitRun $habitRun,
+    ) {
     }
 
     /**
      * @param list<HabitSubscriptionDataModel> $subscriptions
-     * @param list<HabitEntryDataModel>        $entries       every entry of those subscriptions since the window opened
-     * @param array<int, array<string, true>>  $plannedDays   subscription id => its planned days over the window; a subscription absent counts every day
+     * @param list<HabitEntryDataModel>        $entries       every entry of those subscriptions since their planning started, the window included
+     * @param array<int, array<string, true>>  $plannedDays   subscription id => its planned days over that span; a subscription absent counts every day
      *
      * @return list<HabitDataOutput>
      */
@@ -48,8 +52,8 @@ final readonly class HabitOutputFactory
     }
 
     /**
-     * @param list<HabitEntryDataModel> $entries     this subscription's entries since the window opened
-     * @param array<string, true>|null  $plannedDays its planned days over the window; null when it counts every day
+     * @param list<HabitEntryDataModel> $entries     this subscription's entries since its planning started, the window included
+     * @param array<string, true>|null  $plannedDays its planned days over that span; null when it counts every day
      */
     public function buildOne(HabitSubscriptionDataModel $subscription, array $entries, ?array $plannedDays, DateTimeImmutable $today): HabitDataOutput
     {
@@ -89,6 +93,7 @@ final readonly class HabitOutputFactory
             ? null
             : $this->categoryOutputFactory->buildOne($subscription->habit->category);
         $output->isCompletedToday = $isCompletedToday;
+        $output->run = $this->habitRun->lengthOn($plannedDays, $completedByDay, $today);
 
         return $output;
     }

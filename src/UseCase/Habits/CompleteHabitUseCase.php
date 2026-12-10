@@ -69,8 +69,10 @@ final readonly class CompleteHabitUseCase implements UseCaseInterface
 
         $today = $this->clock->today();
 
-        $since = $today->modify(sprintf('-%d days', HabitOutputFactory::WINDOW_IN_DAYS - 1));
-        // One read for the whole window the output shows; today's entry is in it.
+        $planningEntries = $this->habitPlanningEntryProviderGateway->findForSubscription($subscription);
+        // Back to where its planning starts, for its run; the window the output shows is in it, and
+        // today's entry too.
+        $since = $this->planningCalendar->historyStart($planningEntries, $today->modify(sprintf('-%d days', HabitOutputFactory::WINDOW_IN_DAYS - 1)));
         $entries = $this->habitEntryProviderGateway->findForSubscriptionSince($subscription, $since);
         $entry = $this->entryOn($entries, $today);
         $isNew = null === $entry;
@@ -95,7 +97,6 @@ final readonly class CompleteHabitUseCase implements UseCaseInterface
             $this->habitEntryPersisterGateway->update($entry);
         }
 
-        $planningEntries = $this->habitPlanningEntryProviderGateway->findForSubscription($subscription);
         $plannedDays = $this->planningCalendar->plannedDaysBetween($planningEntries, $since, $today)[$subscription->id] ?? null;
 
         return $this->outputFactory->buildOne($subscription, $entries, $plannedDays, $today);

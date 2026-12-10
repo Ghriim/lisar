@@ -7,7 +7,7 @@ once it is stale.
 
 ## Where things stand
 
-Updated on 2026-11-24.
+Updated on 2026-12-10.
 
 - Domains delivered, back and front: user accounts and sessions, todo list, trackers (hydration,
   weight, sleep, steps), habits, workouts, routines (`docs/product/website/routines.md`) and
@@ -40,10 +40,14 @@ Updated on 2026-11-24.
      Alice in dev), `GET /api/me/status`, the `/statut` window and the level under « LISAR » in the
      menu; a movement's primary stat and up to two secondary ones, in the back-office, and their
      70/30 split (`MovementExperienceSplit`, not used yet). Not yet tried by hand in a browser.
-  2. **Next, to settle with the user**: what earns experience and how much (workouts → physical
-     stats through the movements; tasks and habits → the mental ones), taking it back when the
-     action is undone, and the level-up message — announced in the answer of the write, enriched
-     through a Symfony event, decided on 2026-11-24.
+  2. **Done**: tasks and habits earn (spec in `status.md`, settled on 2026-12-10). A category names
+     its stat; a gain points at its source (`experience_gain.task_id` / `habit_entry_id`);
+     `EarnTaskExperienceEventHandler` and `EarnHabitExperienceEventHandler` write and take back the
+     gains (`TaskExperience`, `HabitExperience`, `HabitRun`). Task lines show `+N XP`, habit lines
+     their run. Not yet tried by hand in a browser.
+  3. **Next**: the level-up message, in an `X-Level-Ups` response header (approved on 2026-12-10;
+     the collector and the `kernel.response` subscriber still to be named with the user). Then what
+     a workout earns, to settle with the user.
 - The schedule fields are repeated on each entry data model (no Embeddable: that would be a new
   kind of component, not approved). `PlanningScheduleDataInput` / `PlanningScheduleDataOutput`
   are the shared shapes; `PlanningEntryDataModelFactory::applySchedule`,

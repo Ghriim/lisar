@@ -38,7 +38,10 @@ listen to one event; none may count on running before another.
   so a write never stands without what follows from it.
 - **A handler's own writes raise nothing.** A persister used by handlers only — the personal bests'
   — does not dispatch; a chain of handlers triggering handlers is how a request ends up doing
-  everything twice.
+  everything twice. **One exception**: `HabitEntryPersister` dispatches when a tracker's handler
+  keeps a habit through it, so that the day earns its experience like one kept by hand
+  ([What a habit day earns](#what-a-habit-day-earns)). The chain is one link long: what handles a
+  habit day writes gains, which raise nothing.
 - **A handler holds no business rule it could hand to the domain.** It gathers, calls a domain
   factory or service, and writes. The rule — what beats a record — is unit-tested in the domain.
 - **An event that only matters for some changes says so**: it carries what changed, read from
@@ -72,6 +75,7 @@ budget; one test checks the table below against the container. The how is in
 | `HabitSubscriptionUpdatedEvent` | `HabitSubscriptionPersister::update` | `DeleteHabitPlanningEntriesEventHandler`, `CreateDefaultHabitPlanningEntryEventHandler` |
 | `TaskPlanningEntryCreatedEvent` · `TaskPlanningEntryUpdatedEvent` · `TaskPlanningEntryDeletedEvent` | `TaskPlanningEntryPersister` | `SyncPlannedTasksEventHandler` |
 | `TaskUpdatedEvent` | `TaskPersister::update` | `EarnTaskExperienceEventHandler` |
+| `HabitEntryCreatedEvent` · `HabitEntryUpdatedEvent` | `HabitEntryPersister` | `EarnHabitExperienceEventHandler` |
 
 ### What a task earns
 
@@ -81,6 +85,18 @@ the one reopening it (`reopens`), both read from `completedAt`'s original value.
 priority, to its category's stat), linked to the task; on `reopens`, it deletes that task's gains in
 one statement. Any other write of the task moves nothing: what was earned stays as it was earned.
 Deleting a done task keeps its gain — the link alone is cleared (`ON DELETE SET NULL`).
+
+### What a habit day earns
+
+`HabitEntryPersister` raises `HabitEntryCreatedEvent` on a new day, and `HabitEntryUpdatedEvent`
+saying whether the write keeps the day (`keeps`) or unkeeps it (`unkeeps`), read from
+`isCompleted`'s original value. A day kept — on creation or by `keeps` — makes
+`EarnHabitExperienceEventHandler` write its gain, linked to the day: `HabitExperience` gives it,
+from the run in progress (`HabitRun`), read off the habit's days back to where its planning starts
+(`HabitPlanningCalendar::historyStart`). On `unkeeps`, it deletes that day's gains in one statement.
+
+It is the same whoever keeps the day: by hand, through `CompleteHabitUseCase`, or by a tracker,
+through `AbstractTrackerHabitsEventHandler::keep()` — the one chain allowed (§ the rules).
 
 ### A workout's summary
 
