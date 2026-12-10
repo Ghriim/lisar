@@ -102,7 +102,8 @@ final readonly class PersonalBestDataModelFactory
         $distance = $set->distanceInMetres;
         $candidates = [];
 
-        if (true === $movement->tracksWeight && null !== $weight) {
+        // With reps, the heaviest load is the 1RM: its own record would only repeat it.
+        if (true === $movement->tracksWeight && false === $movement->tracksReps && null !== $weight) {
             $candidates[] = [PersonalBestKindRegistry::MAX_WEIGHT, null, $weight];
         }
 

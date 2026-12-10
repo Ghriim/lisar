@@ -39,7 +39,7 @@ final class ListPersonalBestsUseCaseTest extends KernelTestCase
     {
         $board = $this->board();
 
-        self::assertSame(60.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertSame(60.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
         self::assertSame(76.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::ESTIMATED_ONE_REP_MAX));
         self::assertSame(1780.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WORKOUT_VOLUME));
         self::assertSame(15.0, $this->current($board, MovementFixtures::PUSH_UP, Kind::MAX_REPS));
@@ -62,7 +62,10 @@ final class ListPersonalBestsUseCaseTest extends KernelTestCase
         self::assertSame([], $record->progression);
     }
 
-    /** Beaten or not, a movement lists every one: the bench, tracking reps and a load, has its ten. */
+    /**
+     * Beaten or not, a movement lists every one: the bench, tracking reps and a load, has its nine —
+     * six RMs, the estimate, the two volumes; no « Charge max », which the 1RM already says.
+     */
     public function testAMovementListsEveryRecordItCanWin(): void
     {
         $bench = $this->getReference(MovementFixtures::BENCH_PRESS_BARBELL, MovementDataModel::class)->id;
@@ -71,7 +74,7 @@ final class ListPersonalBestsUseCaseTest extends KernelTestCase
             $counts[$movement->movementId] = count($movement->records);
         }
 
-        self::assertSame(10, $counts[$bench] ?? null);
+        self::assertSame(9, $counts[$bench] ?? null);
     }
 
     /** Every movement on offer is listed, with its records or none. */

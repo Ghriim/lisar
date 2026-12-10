@@ -72,9 +72,9 @@ final class GetWorkoutStatsUseCaseTest extends KernelTestCase
         $stats = $this->useCase(GetWorkoutStatsUseCase::class)->execute($this->currentUser($this->aliceId), $workout->id ?? 0);
 
         $kinds = array_map(static fn ($record) => $record->kind, $stats->personalBests);
-        self::assertContains(Kind::MAX_WEIGHT, $kinds);
+        self::assertContains(Kind::MAX_WEIGHT_FOR_REPS, $kinds);
         self::assertContains(Kind::MAX_SESSION_SETS, $kinds);
-        self::assertSame(Kind::MAX_WEIGHT, $stats->personalBests[0]->kind);
+        self::assertSame(Kind::ALL[0], $stats->personalBests[0]->kind);
     }
 
     /** The fixtures go through the persisters: the seeded workout was summed up as it was logged. */

@@ -40,7 +40,8 @@ final class PersonalBestDataModelFactoryTest extends TestCase
 
         $rows = $this->factory->buildMovementProgression($this->owner, $bench, [$set]);
 
-        self::assertSame(100.0, $this->current($rows, Kind::MAX_WEIGHT));
+        // With reps, the heaviest load is the 1RM: no record of its own.
+        self::assertNull($this->current($rows, Kind::MAX_WEIGHT));
         // Five reps qualify for the 1, 3 and 5 rep tiers, not the 8.
         self::assertSame(100.0, $this->current($rows, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
         self::assertSame(100.0, $this->current($rows, Kind::MAX_WEIGHT_FOR_REPS, 5.0));
@@ -50,10 +51,10 @@ final class PersonalBestDataModelFactoryTest extends TestCase
         self::assertSame(500.0, $this->current($rows, Kind::MAX_WORKOUT_VOLUME));
         self::assertNull($this->current($rows, Kind::MAX_REPS));
 
-        self::assertSame($set, $this->row($rows, Kind::MAX_WEIGHT)?->set);
+        self::assertSame($set, $this->row($rows, Kind::MAX_WEIGHT_FOR_REPS, 1.0)?->set);
         self::assertNull($this->row($rows, Kind::MAX_WORKOUT_VOLUME)?->set);
         self::assertSame($workout, $this->row($rows, Kind::MAX_WORKOUT_VOLUME)?->workout);
-        self::assertSame($workout->startedAt, $this->row($rows, Kind::MAX_WEIGHT)?->achievedAt);
+        self::assertSame($workout->startedAt, $this->row($rows, Kind::MAX_WEIGHT_FOR_REPS, 1.0)?->achievedAt);
     }
 
     /** A single is its own load; a long set gives an estimate all the same, rough as it is. */
@@ -77,7 +78,7 @@ final class PersonalBestDataModelFactoryTest extends TestCase
         $tie = $this->set($bench, $this->workout(), reps: 5, weight: 80.0);
         $better = $this->set($bench, $this->workout(), reps: 5, weight: 90.0);
 
-        $rows = $this->rows($this->factory->buildMovementProgression($this->owner, $bench, [$first, $tie, $better]), Kind::MAX_WEIGHT);
+        $rows = $this->rows($this->factory->buildMovementProgression($this->owner, $bench, [$first, $tie, $better]), Kind::MAX_WEIGHT_FOR_REPS, 1.0);
 
         self::assertSame([80.0, 90.0], array_map(static fn (PersonalBestDataModel $row): float => $row->value, $rows));
         self::assertSame([$first, $better], array_map(static fn (PersonalBestDataModel $row): ?WorkoutSetDataModel => $row->set, $rows));
@@ -173,7 +174,7 @@ final class PersonalBestDataModelFactoryTest extends TestCase
 
         $rows = $this->factory->buildMovementProgression($this->owner, $bench, [$this->set($bench, $this->workout(), reps: 10, weight: 0.0)]);
 
-        self::assertNull($this->current($rows, Kind::MAX_WEIGHT));
+        self::assertNull($this->current($rows, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
         self::assertNull($this->current($rows, Kind::MAX_SET_VOLUME));
     }
 

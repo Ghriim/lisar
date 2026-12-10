@@ -2027,7 +2027,7 @@ public function testRemovingASetHandsTheRecordBack(): void
         $this->currentUser($this->aliceId), $workout->id, $this->lastSet($workout)->id,
     )));
 
-    self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+    self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
 }
 ```
 

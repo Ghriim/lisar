@@ -18,7 +18,6 @@ final class PossiblePersonalBestsTest extends TestCase
     public static function measures(): iterable
     {
         yield 'reps and a load' => [[true, true, false, false], [
-            Kind::MAX_WEIGHT,
             '1RM', '3RM', '5RM', '8RM', '10RM', '12RM',
             Kind::ESTIMATED_ONE_REP_MAX, Kind::MAX_SET_VOLUME, Kind::MAX_WORKOUT_VOLUME,
         ]];

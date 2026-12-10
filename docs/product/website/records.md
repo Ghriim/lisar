@@ -20,13 +20,15 @@ movement is configured for them.
 
 | The movement tracks | Beaten by one set | Beaten by one workout's sets of it, added up |
 | --- | --- | --- |
-| reps and a load | the heaviest load · **the heaviest load for at least 1, 3, 5, 8, 10, 12 reps** (1RM, 3RM…) · the estimated 1RM · the biggest set volume (reps × load) | the biggest volume |
+| reps and a load | **the heaviest load for at least 1, 3, 5, 8, 10, 12 reps** (1RM, 3RM…) · the estimated 1RM · the biggest set volume (reps × load) | the biggest volume |
 | reps, no load | the most reps | the most reps |
 | a duration, no distance | the longest duration | the longest total |
 | a distance, no load | the longest distance | the longest total |
 | a distance and a duration, no load | **the best time for 1 km, 5 km, 10 km, the half, the marathon, 50, 100 and 150 km** · the best pace | |
 | a load and a distance | the heaviest load · **the longest distance for each load carried** | |
 
+- **« Charge max »**, the heaviest load whatever the reps, is **only for a movement with no reps**:
+  with reps, every set counts for the 1RM too, and the two would always read the same.
 - **The estimated 1RM** is Epley's — load × (1 + reps / 30) — over **every set, whatever its
   reps**: past ten the formula drifts, but a rough figure beats none, and it is what a
   [routine](routines.md) works its loads out from. A single is its own load.

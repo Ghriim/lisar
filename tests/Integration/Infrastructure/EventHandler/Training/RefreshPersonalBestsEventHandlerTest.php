@@ -55,8 +55,8 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
 
         $this->handle($event);
 
-        self::assertContains(Kind::MAX_WEIGHT, array_map(static fn ($record) => $record->kind, $event->set->personalBests->toArray()));
-        $record = $this->record($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT);
+        self::assertContains(Kind::MAX_WEIGHT_FOR_REPS, array_map(static fn ($record) => $record->kind, $event->set->personalBests->toArray()));
+        $record = $this->record($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0);
         self::assertSame(70.0, $record?->current?->value);
         // The seeded warm-up's 40 kg first, then its working sets' 60 kg.
         self::assertSame([40.0, 60.0, 70.0], array_map(static fn ($row) => $row->value, $record?->progression ?? []));
@@ -71,7 +71,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
         $this->handle($event);
 
         self::assertCount(0, $event->set->personalBests);
-        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
     }
 
     /** Whatever its type, a done set counts: a warm-up beats a record like any other set. */
@@ -84,8 +84,8 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
 
         $this->handle($event);
 
-        self::assertContains(Kind::MAX_WEIGHT, array_map(static fn ($record) => $record->kind, $event->set->personalBests->toArray()));
-        self::assertSame(100.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertContains(Kind::MAX_WEIGHT_FOR_REPS, array_map(static fn ($record) => $record->kind, $event->set->personalBests->toArray()));
+        self::assertSame(100.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
     }
 
     public function testTheRecordsASetBeatsAreCountedOnItsWorkout(): void
@@ -110,7 +110,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
         $this->handle($event);
 
         self::assertCount(0, $event->set->personalBests);
-        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
     }
 
     public function testCorrectingASetDownHandsTheRecordBack(): void
@@ -121,7 +121,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
             $this->currentUser($this->aliceId), $workout->id, $this->lastSet($workout)->id, new UpdateWorkoutSetDataInput(reps: 5, weightInKilograms: 50.0),
         )));
 
-        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
     }
 
     /**
@@ -152,7 +152,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
             $this->currentUser($this->aliceId), $workout->id, $this->lastSet($workout)->id,
         )));
 
-        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertSame(60.0, $this->current($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
     }
 
     public function testAbandoningAWorkoutHandsItsRecordsBack(): void
@@ -162,7 +162,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
         $this->handle($this->eventRaisedBy(WorkoutDeletedEvent::class, fn () => $this->useCase(DeleteWorkoutUseCase::class)->execute($this->currentUser($this->aliceId), $workout->id)));
 
         $board = $this->board();
-        self::assertSame(60.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
+        self::assertSame(60.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 1.0));
         self::assertSame(8.0, $this->session($board, Kind::MAX_SESSION_SETS)?->current?->value);
     }
 

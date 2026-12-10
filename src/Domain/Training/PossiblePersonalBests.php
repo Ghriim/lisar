@@ -27,7 +27,8 @@ final readonly class PossiblePersonalBests
         $distance = $movement->tracksDistance;
 
         $possible = [];
-        if (true === $weight) {
+        // With reps, the heaviest load is the 1RM: its own record would only repeat it.
+        if (true === $weight && false === $reps) {
             $possible[] = [Kind::MAX_WEIGHT, null];
         }
         if (true === $reps && true === $weight) {
