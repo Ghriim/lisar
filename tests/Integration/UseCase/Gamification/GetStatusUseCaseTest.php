@@ -14,7 +14,7 @@ use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Gamification\GetStatusUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** Alice has earned Force 320, Endurance 60 and Intelligence 40; Bob nothing. */
+/** Alice has earned Force 200, Endurance 60, Agility 60, Intelligence 40, Spirit 120 and Willpower 40 — 520 in all; Bob nothing. */
 final class GetStatusUseCaseTest extends KernelTestCase
 {
     use LoadFixturesTrait;
@@ -32,9 +32,9 @@ final class GetStatusUseCaseTest extends KernelTestCase
     {
         $status = $this->statusOf(UserFixtures::ALICE);
 
-        self::assertSame([3, 420], [$status->progress->level, $status->progress->experience]);
+        self::assertSame([3, 520], [$status->progress->level, $status->progress->experience]);
         self::assertSame(
-            ['strength' => 3, 'endurance' => 2, 'agility' => 1, 'intelligence' => 1, 'spirit' => 1, 'willpower' => 1],
+            ['strength' => 2, 'endurance' => 2, 'agility' => 2, 'intelligence' => 1, 'spirit' => 2, 'willpower' => 1],
             $this->levels($status),
         );
     }

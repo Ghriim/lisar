@@ -16,7 +16,8 @@ use Doctrine\Persistence\ObjectManager;
 
 /**
  * Some experience for Alice, until the gains are wired, so that her Statut has something to show:
- * Force 320 (level 3), Endurance 60 (level 2), Intelligence 40 (level 1) — 420 in all (level 3).
+ * Force 200, Endurance 60, Agility 60 and Spirit 120 (level 2), Intelligence 40 and Willpower 40
+ * (level 1) — 520 in all (level 3).
  * Bob has none.
  */
 final class ExperienceGainFixtures extends Fixture implements DependentFixtureInterface
