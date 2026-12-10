@@ -60,14 +60,16 @@ the record itself, dated by the start of the workout that beat it.
   tiers are the loads carried, so it shows only once a load was.
 - **« Records de séance »** first: the three records of whole workouts.
 - **« Records par mouvement »** then: every movement on offer, grouped by family, **one card per
-  movement**, its name on top trailed by a line to the right, its records under it. A movement
-  retired since still shows while it holds some, chipped « Retiré » beside its name.
+  movement**, its name on top trailed by a line to the right, then how many of its records are
+  won (« 3 / 9 »). **The cards start folded** to that line; a chevron before the name opens one on
+  its records (« Déplier »), and closes it again (« Replier »). A movement retired since still
+  shows while it holds some, chipped « Retiré » beside its name.
   **« Chercher un mouvement »**, above the cards, narrows them by name, accents and case aside
   (« developpe » finds « Développé couché »); it starts empty, the whole list shown. Nothing
   matching says « Aucun mouvement ne correspond ».
 - A record unfolds on the times it was beaten before, the latest first.
 - **Reached on one record** — `/records#record-<movement>-<kind>-<tier>`, from a set that beat
-  it — the page scrolls that record into view. A record of whole
+  it — the page opens that record's movement and scrolls the record into view. A record of whole
   workouts carries `seance` for its movement. The anchor names the record, not one step of it:
   a set whose record was beaten since leads to the record as it stands, its own step folded under.
 

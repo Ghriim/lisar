@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { MovementPersonalBests } from '../api/types'
 import { Alert, Chip, DataList, EmptyState, Loader, SectionHeading, Stack, SystemPanel, TextField, TitledCard, type ListGroup } from '../components'
+import { personalBestAnchor } from '../features/records/personalBestFormat'
 import { PersonalBestRecordItem } from '../features/records/PersonalBestRecordItem'
 import { usePersonalBests } from '../features/workouts/queries'
 
@@ -9,7 +10,8 @@ import { usePersonalBests } from '../features/workouts/queries'
  * The account's records: those of whole workouts first, then every movement on offer, by family,
  * one card per movement — every record there is to win, its value once beaten, « Pas encore
  * obtenu » until then. Each record unfolds on its progression.
- * A search on top narrows the movements by name. Reached on one record — from a set that beat it — the page brings it into view.
+ * A search on top narrows the movements by name; each card is folded until it is opened. Reached on
+ * one record — from a set that beat it — the page opens its movement and brings it into view.
  */
 export function RecordsPage() {
     const board = usePersonalBests()
@@ -49,16 +51,35 @@ export function RecordsPage() {
                     groups={byFamily(board.data.movements.filter((movement) => matches(movement, search)))}
                     keyOf={(movement) => movement.movementId}
                     emptyText={search.trim() === '' ? 'Aucun mouvement proposé.' : 'Aucun mouvement ne correspond.'}
-                    renderItem={(movement) => <MovementCard movement={movement} />}
+                    renderItem={(movement) => <MovementCard movement={movement} target={target} />}
                 />
             </section>
         </Stack>
     )
 }
 
-function MovementCard({ movement }: { movement: MovementPersonalBests }) {
+/**
+ * Folded to its name and how many of its records are won, until it is opened — or opened from the
+ * start when the page was reached on one of its records.
+ */
+function MovementCard({ movement, target }: { movement: MovementPersonalBests; target: string }) {
+    const won = movement.records.filter((record) => record.current !== null).length
+    const holdsTarget = movement.records.some(
+        (record) => personalBestAnchor({ ...record, movementId: movement.movementId }) === target,
+    )
+
     return (
-        <TitledCard title={movement.movementName} meta={movement.isOffered ? undefined : <Chip>Retiré</Chip>}>
+        <TitledCard
+            title={movement.movementName}
+            foldable
+            defaultUnfolded={holdsTarget}
+            meta={
+                <>
+                    {!movement.isOffered && <Chip>Retiré</Chip>}
+                    <span className="list-item-note">{`${won} / ${movement.records.length}`}</span>
+                </>
+            }
+        >
             {movement.records.length === 0 ? (
                 <EmptyState>Aucun record</EmptyState>
             ) : (

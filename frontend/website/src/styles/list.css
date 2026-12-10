@@ -150,8 +150,11 @@
     background: linear-gradient(90deg, var(--accent-line), transparent);
 }
 
-.titled-card-heading > :not(.titled-card-title) {
+.titled-card-meta {
     order: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--step);
 }
 
 .titled-card-title {
@@ -170,4 +173,9 @@
 .titled-card > .empty {
     padding: 0;
     text-align: left;
+}
+
+/* Folded: the heading alone, with no room kept under it. */
+.titled-card-folded .titled-card-heading {
+    margin-bottom: 0;
 }
