@@ -270,7 +270,9 @@ src/
 │       ├── Attribute/MapDataInput.php
 │       ├── ArgumentResolver/DataInputValueResolver.php
 │       ├── DependencyInjection/<Name>Resolver.php # tagged-service locators
-│       └── EventListener/ExceptionListener.php
+│       └── EventListener/
+│           ├── ExceptionListener.php
+│           └── XpGainListener.php                 # the experience on each write's answer
 │
 └── Fixtures/<Perimeter>/<Noun>Fixtures.php  # Doctrine seed data, dev/test only (§10)
 ```
@@ -1362,6 +1364,14 @@ final class ValidationException extends \Exception
 A single `#[AsEventListener] final readonly class ExceptionListener` maps them to responses. It is
 the only place in the app that turns an exception into HTTP. Adding a new error shape means adding
 a branch there, not a try/catch in a controller.
+
+`XpGainListener`, its sibling on `kernel.response`, is the one place where the experience joins
+a response: every successful write under `/api/me/` (any method but `GET`, `HEAD`, `OPTIONS`)
+carries an `X-Experience` header, `{"level", "experience", "experienceIntoLevel",
+"experienceForNextLevel"}`, the global progress as `GetStatusUseCase` reads it after the write
+(one query). It does not know what earns: the front end compares the header with what it shows
+and re-reads the status when it moved (`useExperienceSync`, mounted over the signed-in pages).
+Whatever else touches experience in a response goes in that listener.
 
 Note the asymmetry to respect: `ValidationException` is a **domain** concept (business rules
 rejected the input); `DataModelNotFoundException` and `DataInputMappingException` are

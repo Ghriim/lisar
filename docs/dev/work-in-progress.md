@@ -45,9 +45,11 @@ Updated on 2026-12-10.
      `EarnTaskExperienceEventHandler` and `EarnHabitExperienceEventHandler` write and take back the
      gains (`TaskExperience`, `HabitExperience`, `HabitRun`). Task lines show `+N XP`, habit lines
      their run. Not yet tried by hand in a browser.
-  3. **Next**: the level-up message, in an `X-Level-Ups` response header (approved on 2026-12-10;
-     the collector and the `kernel.response` subscriber still to be named with the user). Then what
-     a workout earns, to settle with the user.
+  3. **Done**: every write under `/api/me/` answers with an `X-Experience` header, the global
+     progress after it (`XpGainListener`, settled with the user on 2026-12-10, replacing the
+     `X-Level-Ups` idea); the website re-reads the status when it moved (`useExperienceSync`).
+     The « [Niveau supérieur] » message is not built.
+  4. **Next**: what a workout earns, to settle with the user.
 - The schedule fields are repeated on each entry data model (no Embeddable: that would be a new
   kind of component, not approved). `PlanningScheduleDataInput` / `PlanningScheduleDataOutput`
   are the shared shapes; `PlanningEntryDataModelFactory::applySchedule`,

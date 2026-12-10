@@ -2,6 +2,7 @@ import { CalendarDays, ChartColumn, Dumbbell, House, ListChecks, Mail, Settings,
 import { useState, useSyncExternalStore } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { useExperienceSync } from '../features/status/queries'
 import { type NavItem, PageShell, SideNav } from '../components'
 
 const PRIMARY: NavItem[] = [
@@ -27,6 +28,7 @@ const STORAGE_KEY = 'lisar.sideNav.collapsed'
 /** Every signed-in route renders inside this: the menu, then the page the URL names. */
 export function SignedInLayout() {
     const { signOut } = useAuth()
+    useExperienceSync()
     const narrow = useMediaQuery(NARROW)
     const [collapsed, setCollapsed] = useState(readCollapsed)
 

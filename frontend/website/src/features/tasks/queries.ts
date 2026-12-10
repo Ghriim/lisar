@@ -8,9 +8,6 @@ const TASKS = ['tasks'] as const
 /** The planning's key, spelt here rather than imported: a task made by a planning entry is a date of it. */
 const PLANNING = ['planning'] as const
 
-/** The status' key, likewise: ticking a task off is what will earn experience. */
-const STATUS = ['status'] as const
-
 /** One TODO's tasks, open or done. Off until the TODO is known. */
 export function useTasks(isDone: boolean, todoId: number | null, enabled = true) {
     return useQuery({
@@ -48,12 +45,11 @@ function useTaskMutation<TVariables, TResult>(mutationFn: (variables: TVariables
         mutationFn,
         onSuccess: async () => {
             // Both lists move together: ticking a task off takes it out of one and into the
-            // other. A planned task's date follows it on the planning, and the status bar what
-            // it earned.
+            // other. A planned task's date follows it on the planning. What it earned reaches
+            // the status through the experience header.
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: TASKS }),
                 queryClient.invalidateQueries({ queryKey: PLANNING }),
-                queryClient.invalidateQueries({ queryKey: STATUS }),
             ])
         },
     })

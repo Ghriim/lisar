@@ -95,6 +95,9 @@ saying whether the write keeps the day (`keeps`) or unkeeps it (`unkeeps`), read
 from the run in progress (`HabitRun`), read off the habit's days back to where its planning starts
 (`HabitPlanningCalendar::historyStart`). On `unkeeps`, it deletes that day's gains in one statement.
 
+What was earned reaches the person through the `X-Experience` header on the write's answer
+(`XpGainListener`, backend-architecture §6.13), never through the use case's output.
+
 It is the same whoever keeps the day: by hand, through `CompleteHabitUseCase`, or by a tracker,
 through `AbstractTrackerHabitsEventHandler::keep()` — the one chain allowed (§ the rules).
 

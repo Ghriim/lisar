@@ -1,4 +1,4 @@
-import type { Session, Violations } from './types'
+import type { Progress, Session, Violations } from './types'
 
 /**
  * The access token lives here and nowhere else: not in localStorage, not in a cookie this code
@@ -103,6 +103,36 @@ export async function refreshSession(): Promise<boolean> {
     return true
 }
 
+/**
+ * The header the API answers each of the person's writes with: where their experience stands
+ * once the write is done. Whoever listens compares it with what they show.
+ */
+const EXPERIENCE_HEADER = 'X-Experience'
+
+type ExperienceListener = (progress: Progress) => void
+
+const experienceListeners = new Set<ExperienceListener>()
+
+/** Hears every experience header the API sends back. Returns the way to stop hearing it. */
+export function onExperience(listener: ExperienceListener): () => void {
+    experienceListeners.add(listener)
+
+    return () => {
+        experienceListeners.delete(listener)
+    }
+}
+
+function announceExperience(response: Response): void {
+    const header = response.headers.get(EXPERIENCE_HEADER)
+
+    if (header === null) {
+        return
+    }
+
+    const progress = JSON.parse(header) as Progress
+    experienceListeners.forEach((listener) => listener(progress))
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     let response = await send(path, options)
 
@@ -117,6 +147,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     if (!response.ok) {
         throw await toError(response)
     }
+
+    announceExperience(response)
 
     if (response.status === 204) {
         return undefined as T

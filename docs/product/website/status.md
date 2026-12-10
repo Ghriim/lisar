@@ -117,8 +117,13 @@ whatever screen the person is: a message in the System's voice — « [Niveau su
 or « [Niveau supérieur] Niveau 12 » for the global level. It closes by itself, or by hand. A
 level lost when an action is taken back is not announced.
 
-The answer of the write that earned it — completing a task, ticking a habit, a tracker keeping
-one — says which levels went up, enriched through a Symfony event.
+Every write of the person is answered with where their experience stands — global level,
+experience gathered, how much of it counts towards the next level and what that level takes —
+whatever the write was: completing a task, ticking a habit, a tracker keeping one, or none of
+those. The front end compares it with what it shows: when it moved, it re-reads the status, so
+the levels and bars on screen follow at once, on any screen.
+
+The message itself is not built yet: the refresh is.
 
 ## Its entry
 
