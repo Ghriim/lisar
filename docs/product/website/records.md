@@ -53,13 +53,13 @@ the record itself, dated by the start of the workout that beat it.
 
 - **« Records de séance »** first: the records of whole workouts, or « Aucun record pour
   l’instant » while there are none.
-- **« Records par mouvement »** then: every movement on offer, grouped by family, each with how
-  many records it holds or « Aucun record ». A movement retired since still shows while it holds
-  some, chipped « Retiré ».
-- A movement unfolds on its records — what each is, its value, the day it was beaten — and a
-  record unfolds on the times it was beaten before, the latest first.
+- **« Records par mouvement »** then: every movement on offer, grouped by family, **one card per
+  movement**, its name on top trailed by a line to the right. The card lists its records — what
+  each is, its value, the day it was beaten — or says « Aucun record ». A movement retired since
+  still shows while it holds some, chipped « Retiré » beside its name.
+- A record unfolds on the times it was beaten before, the latest first.
 - **Reached on one record** — `/records#record-<movement>-<kind>-<tier>`, from a set that beat
-  it — the page unfolds that record's movement and scrolls it into view. A record of whole
+  it — the page scrolls that record into view. A record of whole
   workouts carries `seance` for its movement. The anchor names the record, not one step of it:
   a set whose record was beaten since leads to the record as it stands, its own step folded under.
 

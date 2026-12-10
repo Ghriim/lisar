@@ -231,7 +231,7 @@ Both front ends keep everything they draw with in `src/components/`, re-exported
 | `List/` | a list of things, and what filters it | `DataList`, `ListItem`, `DefinitionList`, `FoldGroup` | `DataTable`, `ItemList`, `DescriptionList`, `ListToolbar`, `ActiveFilter`, `FilterSelect`, `useActiveFilter` |
 | `Modal/` | what opens over the screen | `Modal`, `ConfirmDialog` | `FormModal` (a `Form` shown in a window), `DetailDrawer` |
 | `Navigation/` | what leads somewhere else | `SideNav`, `Tabs`, `LinkChip`, `IconLink` | `SideMenu`, `LinkText` |
-| root | what fits none of these | chips, feedback, layout, shells, panels, section titles (`SectionHeading`), progress bars (`ProgressBar`, `SegmentedBar`) | shells, badges, feedback, layout, text, icons |
+| root | what fits none of these | chips, feedback, layout, shells, panels, cards of a section (`TitledCard`), section titles (`SectionHeading`), progress bars (`ProgressBar`, `SegmentedBar`) | shells, badges, feedback, layout, text, icons |
 
 **A titled card is a section of its screen** (website): `SystemPanel` with a `title` draws the
 title above the card, `[ PLANNING ]`, with its `actions` on the right — the same line as

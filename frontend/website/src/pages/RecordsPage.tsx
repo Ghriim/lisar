@@ -1,15 +1,14 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { MovementPersonalBests } from '../api/types'
-import { Alert, Chip, DataList, EmptyState, ListItem, Loader, Stack, SystemPanel, type ListGroup } from '../components'
-import { personalBestAnchor } from '../features/records/personalBestFormat'
+import { Alert, Chip, DataList, EmptyState, Loader, SectionHeading, Stack, SystemPanel, TitledCard, type ListGroup } from '../components'
 import { PersonalBestRecordItem } from '../features/records/PersonalBestRecordItem'
 import { usePersonalBests } from '../features/workouts/queries'
 
 /**
  * The account's records: those of whole workouts first, then every movement on offer, by family,
- * with its records — or none yet. Each record unfolds on its progression. Reached on one record —
- * from a set that beat it — the page opens its movement and brings it into view.
+ * one card per movement with its records — or none yet. Each record unfolds on its progression.
+ * Reached on one record — from a set that beat it — the page brings it into view.
  */
 export function RecordsPage() {
     const board = usePersonalBests()
@@ -41,36 +40,30 @@ export function RecordsPage() {
                 )}
             </SystemPanel>
 
-            <SystemPanel title="Records par mouvement">
+            <section className="board-section" aria-labelledby="movement-records-title">
+                <SectionHeading id="movement-records-title" title="Records par mouvement" />
                 <DataList<MovementPersonalBests>
                     groups={byFamily(board.data.movements)}
                     keyOf={(movement) => movement.movementId}
                     emptyText="Aucun mouvement proposé."
-                    renderItem={(movement) => <MovementItem movement={movement} target={target} />}
+                    renderItem={(movement) => <MovementCard movement={movement} />}
                 />
-            </SystemPanel>
+            </section>
         </Stack>
     )
 }
 
-function MovementItem({ movement, target }: { movement: MovementPersonalBests; target: string }) {
-    const count = movement.records.length
-    const holdsTarget = movement.records.some(
-        (record) => personalBestAnchor({ ...record, movementId: movement.movementId }) === target,
-    )
-
+function MovementCard({ movement }: { movement: MovementPersonalBests }) {
     return (
-        <ListItem
-            title={movement.movementName}
-            note={count === 0 ? 'Aucun record' : `${count} record${count > 1 ? 's' : ''}`}
-            meta={movement.isOffered ? undefined : <Chip>Retiré</Chip>}
-            defaultUnfolded={holdsTarget}
-        >
-            {count > 0 &&
+        <TitledCard title={movement.movementName} meta={movement.isOffered ? undefined : <Chip>Retiré</Chip>}>
+            {movement.records.length === 0 ? (
+                <EmptyState>Aucun record</EmptyState>
+            ) : (
                 movement.records.map((record) => (
                     <PersonalBestRecordItem key={`${record.kind}-${record.tier ?? ''}`} record={record} />
-                ))}
-        </ListItem>
+                ))
+            )}
+        </TitledCard>
     )
 }
 

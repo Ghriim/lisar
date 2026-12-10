@@ -128,3 +128,46 @@
 .list-item-footer {
     flex-basis: 100%;
 }
+
+/* One card per thing in a section — a movement's records: its name, then a line to the right. */
+.titled-card {
+    margin-bottom: calc(var(--step) * 2);
+    padding: calc(var(--step) * 2) calc(var(--step) * 2.5);
+}
+
+.titled-card-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--step);
+    margin-bottom: calc(var(--step) * 1.5);
+}
+
+.titled-card-heading::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-line), transparent);
+}
+
+.titled-card-heading > :not(.titled-card-title) {
+    order: 2;
+}
+
+.titled-card-title {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-system);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.titled-card > .list-item:last-child {
+    margin-bottom: 0;
+}
+
+/* A card with nothing in it yet says so in one quiet line, not in an empty page's blank. */
+.titled-card > .empty {
+    padding: 0;
+    text-align: left;
+}
