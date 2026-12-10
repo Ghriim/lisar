@@ -51,7 +51,6 @@ class TaskDataModel implements DataModelInterface
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     public ?DateTimeImmutable $dueDate = null;
 
-    /** One of TaskPriorityRegistry: a task always has one, Normale by default. */
     #[ORM\Column(length: 16)]
     public string $priority = TaskPriorityRegistry::DEFAULT;
 

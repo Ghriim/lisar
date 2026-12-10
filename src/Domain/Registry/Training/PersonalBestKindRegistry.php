@@ -47,11 +47,11 @@ interface PersonalBestKindRegistry
 
     /** The order records are listed in. */
     public const array ALL = [
-        self::MAX_WEIGHT,
-        self::MAX_WEIGHT_FOR_REPS,
-        self::ESTIMATED_ONE_REP_MAX,
         self::MAX_SET_VOLUME,
         self::MAX_WORKOUT_VOLUME,
+        self::MAX_WEIGHT,
+        self::ESTIMATED_ONE_REP_MAX,
+        self::MAX_WEIGHT_FOR_REPS,
         self::MAX_REPS,
         self::MAX_WORKOUT_REPS,
         self::MAX_DURATION,
