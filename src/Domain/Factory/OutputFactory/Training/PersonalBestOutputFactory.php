@@ -11,6 +11,7 @@ use App\Domain\DTO\Output\Training\PersonalBestBoardDataOutput;
 use App\Domain\DTO\Output\Training\PersonalBestDataOutput;
 use App\Domain\DTO\Output\Training\PersonalBestRecordDataOutput;
 use App\Domain\Registry\Training\PersonalBestKindRegistry;
+use App\Domain\Training\PossiblePersonalBests;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 use function array_search;
@@ -19,8 +20,10 @@ use function usort;
 
 final readonly class PersonalBestOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
+    public function __construct(
+        private ObjectMapperInterface $mapper,
+        private PossiblePersonalBests $possiblePersonalBests,
+    ) {
     }
 
     /**
@@ -82,7 +85,7 @@ final readonly class PersonalBestOutputFactory
         }
 
         $board = new PersonalBestBoardDataOutput();
-        $board->sessions = $this->buildRecords($sessionRecords);
+        $board->sessions = $this->buildRecords($sessionRecords, $this->possiblePersonalBests->forSessions());
 
         foreach ($movements as $id => $movement) {
             $output = new MovementPersonalBestsDataOutput();
@@ -91,7 +94,7 @@ final readonly class PersonalBestOutputFactory
             $output->movementFamilyId = (int) $movement->movementFamily->id;
             $output->movementFamilyName = $movement->movementFamily->name;
             $output->isOffered = $movement->isOffered();
-            $output->records = $this->buildRecords($movementRecords[$id] ?? []);
+            $output->records = $this->buildRecords($movementRecords[$id] ?? [], $this->possiblePersonalBests->forMovement($movement));
             $board->movements[] = $output;
         }
 
@@ -101,11 +104,15 @@ final readonly class PersonalBestOutputFactory
     }
 
     /**
+     * Every record there is to win, those not beaten yet without a value, then any beaten beyond
+     * those — the distance for each load carried, or a kind the movement tracked once.
+     *
      * @param array<string, list<PersonalBestDataModel>> $progressions each record's rows, oldest first
+     * @param list<array{string, float|null}>            $possible     every kind and tier there is to win
      *
      * @return list<PersonalBestRecordDataOutput>
      */
-    private function buildRecords(array $progressions): array
+    private function buildRecords(array $progressions, array $possible): array
     {
         $records = [];
         foreach ($progressions as $rows) {
@@ -113,11 +120,25 @@ final readonly class PersonalBestOutputFactory
             foreach ($rows as $row) {
                 $record->progression[] = $this->buildOne($row);
             }
-            $record->current = $record->progression[count($record->progression) - 1];
-            $record->kind = $record->current->kind;
-            $record->tier = $record->current->tier;
-            $records[] = $record;
+            $current = $record->progression[count($record->progression) - 1];
+            $record->current = $current;
+            $record->kind = $current->kind;
+            $record->tier = $current->tier;
+            $records[$record->kind.'|'.($record->tier ?? '')] = $record;
         }
+
+        foreach ($possible as [$kind, $tier]) {
+            if (true === isset($records[$kind.'|'.($tier ?? '')])) {
+                continue;
+            }
+
+            $record = new PersonalBestRecordDataOutput();
+            $record->kind = $kind;
+            $record->tier = $tier;
+            $records[$kind.'|'.($tier ?? '')] = $record;
+        }
+
+        $records = array_values($records);
 
         usort($records, fn (PersonalBestRecordDataOutput $a, PersonalBestRecordDataOutput $b): int => $this->compare($a->kind, $a->tier, $b->kind, $b->tier));
 

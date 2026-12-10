@@ -280,10 +280,13 @@ export interface PersonalBest {
 }
 
 /** One record and every time it was beaten, oldest first: the last is `current`. */
+/** One record there is to win: beaten, with how it got there, or not yet. */
 export interface PersonalBestRecord {
     kind: string
     tier: number | null
-    current: PersonalBest
+    /** Null while it is not beaten yet. */
+    current: PersonalBest | null
+    /** Oldest first, the last being `current`; empty while it is not beaten yet. */
     progression: PersonalBest[]
 }
 
@@ -300,7 +303,7 @@ export interface MovementPersonalBests {
 /** Every record of the account: those of whole workouts, then movement by movement. */
 export interface PersonalBestBoard {
     sessions: PersonalBestRecord[]
-    /** Every movement on offer, records or not, by family then by name. */
+    /** Every movement on offer, by family then by name, each with every record it can win. */
     movements: MovementPersonalBests[]
 }
 

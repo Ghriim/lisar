@@ -7,7 +7,8 @@ import { usePersonalBests } from '../features/workouts/queries'
 
 /**
  * The account's records: those of whole workouts first, then every movement on offer, by family,
- * one card per movement with its records — or none yet. Each record unfolds on its progression.
+ * one card per movement — every record there is to win, its value once beaten, « Pas encore
+ * obtenu » until then. Each record unfolds on its progression.
  * Reached on one record — from a set that beat it — the page brings it into view.
  */
 export function RecordsPage() {
@@ -35,7 +36,7 @@ export function RecordsPage() {
                     <EmptyState>Aucun record pour l’instant : termine une séance.</EmptyState>
                 ) : (
                     board.data.sessions.map((record) => (
-                        <PersonalBestRecordItem key={`${record.kind}-${record.tier ?? ''}`} record={record} />
+                        <PersonalBestRecordItem key={`${record.kind}-${record.tier ?? ''}`} record={record} movementId={null} />
                     ))
                 )}
             </SystemPanel>
@@ -60,7 +61,11 @@ function MovementCard({ movement }: { movement: MovementPersonalBests }) {
                 <EmptyState>Aucun record</EmptyState>
             ) : (
                 movement.records.map((record) => (
-                    <PersonalBestRecordItem key={`${record.kind}-${record.tier ?? ''}`} record={record} />
+                    <PersonalBestRecordItem
+                        key={`${record.kind}-${record.tier ?? ''}`}
+                        record={record}
+                        movementId={movement.movementId}
+                    />
                 ))
             )}
         </TitledCard>

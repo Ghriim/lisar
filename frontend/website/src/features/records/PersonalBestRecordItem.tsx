@@ -6,14 +6,28 @@ import { formatPersonalBestValue, personalBestAnchor, personalBestLabel } from '
 
 /**
  * One record: what it is, where it stands, when it got there — and, folded under it, every time
- * it was beaten before, the latest first.
+ * it was beaten before, the latest first. One not beaten yet says so, quietly, in place of its value.
  */
-export function PersonalBestRecordItem({ record }: { record: PersonalBestRecord }) {
+export function PersonalBestRecordItem({ record, movementId }: { record: PersonalBestRecord; movementId: number | null }) {
+    const anchor = personalBestAnchor({ ...record, movementId })
+
+    if (record.current === null) {
+        return (
+            <ListItem
+                id={anchor}
+                icon={<Trophy size={15} strokeWidth={2} aria-hidden />}
+                title={personalBestLabel(record)}
+                note="Pas encore obtenu"
+                accent="var(--row-border)"
+            />
+        )
+    }
+
     const earlier = record.progression.slice(0, -1).reverse()
 
     return (
         <ListItem
-            id={personalBestAnchor({ ...record, movementId: record.current.movementId })}
+            id={anchor}
             icon={<Trophy size={15} strokeWidth={2} aria-hidden />}
             title={personalBestLabel(record)}
             note={formatPersonalBestValue(record.current)}

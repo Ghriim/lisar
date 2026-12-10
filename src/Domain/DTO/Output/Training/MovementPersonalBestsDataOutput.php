@@ -19,7 +19,8 @@ final class MovementPersonalBestsDataOutput
     public bool $isOffered;
 
     /**
-     * In PersonalBestKindRegistry's order, then by tier.
+     * Every one there is to win, beaten or not — and any it holds beyond those — in
+     * PersonalBestKindRegistry's order, then by tier.
      *
      * @var list<PersonalBestRecordDataOutput>
      */

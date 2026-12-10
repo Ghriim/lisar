@@ -11,11 +11,11 @@ final class PersonalBestRecordDataOutput
 
     public ?float $tier = null;
 
-    /** The record itself: the latest time it was beaten. */
-    public PersonalBestDataOutput $current;
+    /** The record itself: the latest time it was beaten. Null: there to win, not beaten yet. */
+    public ?PersonalBestDataOutput $current = null;
 
     /**
-     * Every time it was beaten, oldest first; the last is `current`.
+     * Every time it was beaten, oldest first; the last is `current`. Empty while it is not.
      *
      * @var list<PersonalBestDataOutput>
      */

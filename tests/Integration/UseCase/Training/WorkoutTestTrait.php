@@ -161,7 +161,7 @@ trait WorkoutTestTrait
 
     private function current(PersonalBestBoardDataOutput $board, string $movementReference, string $kind, ?float $tier = null): ?float
     {
-        return $this->record($board, $movementReference, $kind, $tier)?->current->value;
+        return $this->record($board, $movementReference, $kind, $tier)?->current?->value;
     }
 
     private function session(PersonalBestBoardDataOutput $board, string $kind): ?PersonalBestRecordDataOutput

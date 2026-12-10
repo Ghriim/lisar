@@ -57,7 +57,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
 
         self::assertContains(Kind::MAX_WEIGHT, array_map(static fn ($record) => $record->kind, $event->set->personalBests->toArray()));
         $record = $this->record($this->board(), MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT);
-        self::assertSame(70.0, $record?->current->value);
+        self::assertSame(70.0, $record?->current?->value);
         // The seeded warm-up's 40 kg first, then its working sets' 60 kg.
         self::assertSame([40.0, 60.0, 70.0], array_map(static fn ($row) => $row->value, $record?->progression ?? []));
     }
@@ -163,7 +163,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
 
         $board = $this->board();
         self::assertSame(60.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT));
-        self::assertSame(8.0, $this->session($board, Kind::MAX_SESSION_SETS)?->current->value);
+        self::assertSame(8.0, $this->session($board, Kind::MAX_SESSION_SETS)?->current?->value);
     }
 
     /** Finishing gives a workout its length, and the length can be a record. */
@@ -175,7 +175,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
 
         // Started and finished in the same second: no longer than the seeded hour.
         $longest = $this->session($this->board(), Kind::LONGEST_SESSION);
-        self::assertSame(3600.0, $longest?->current->value);
+        self::assertSame(3600.0, $longest?->current?->value);
         self::assertCount(1, $longest?->progression ?? []);
     }
 

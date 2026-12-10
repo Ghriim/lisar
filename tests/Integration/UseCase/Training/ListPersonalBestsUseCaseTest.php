@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\UseCase\Training;
 
+use App\Domain\DTO\DataModel\Training\MovementDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddWorkoutSetDataInput;
 use App\Domain\DTO\Output\Training\PersonalBestBoardDataOutput;
@@ -46,8 +47,31 @@ final class ListPersonalBestsUseCaseTest extends KernelTestCase
         // The warm-up's ten reps make the 10-rep record.
         self::assertSame(40.0, $this->current($board, MovementFixtures::BENCH_PRESS_BARBELL, Kind::MAX_WEIGHT_FOR_REPS, 10.0));
 
-        self::assertSame(8.0, $this->session($board, Kind::MAX_SESSION_SETS)?->current->value);
-        self::assertSame(3600.0, $this->session($board, Kind::LONGEST_SESSION)?->current->value);
+        self::assertSame(8.0, $this->session($board, Kind::MAX_SESSION_SETS)?->current?->value);
+        self::assertSame(3600.0, $this->session($board, Kind::LONGEST_SESSION)?->current?->value);
+    }
+
+    /** A record there is to win but not beaten yet is listed all the same, without a value. */
+    public function testARecordNotBeatenYetIsListedWithoutAValue(): void
+    {
+        $board = $this->board();
+        $record = $this->record($board, MovementFixtures::BENCH_PRESS_DUMBBELL, Kind::MAX_WEIGHT_FOR_REPS, 5.0);
+
+        self::assertNotNull($record);
+        self::assertNull($record->current);
+        self::assertSame([], $record->progression);
+    }
+
+    /** Beaten or not, a movement lists every one: the bench, tracking reps and a load, has its ten. */
+    public function testAMovementListsEveryRecordItCanWin(): void
+    {
+        $bench = $this->getReference(MovementFixtures::BENCH_PRESS_BARBELL, MovementDataModel::class)->id;
+        $counts = [];
+        foreach ($this->board()->movements as $movement) {
+            $counts[$movement->movementId] = count($movement->records);
+        }
+
+        self::assertSame(10, $counts[$bench] ?? null);
     }
 
     /** Every movement on offer is listed, with its records or none. */

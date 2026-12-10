@@ -51,12 +51,15 @@ the record itself, dated by the start of the workout that beat it.
 
 ## The page
 
-- **« Records de séance »** first: the records of whole workouts, or « Aucun record pour
-  l’instant » while there are none.
+- **Every record there is to win is listed, beaten or not**, in the order of the table above: a
+  beaten one with its value and the day it was beaten, one not beaten yet with « Pas encore
+  obtenu » in place of its value, its edge left dim. Which ones a movement has follows from what
+  it tracks (`PossiblePersonalBests`). The distance for each load carried is the exception: its
+  tiers are the loads carried, so it shows only once a load was.
+- **« Records de séance »** first: the three records of whole workouts.
 - **« Records par mouvement »** then: every movement on offer, grouped by family, **one card per
-  movement**, its name on top trailed by a line to the right. The card lists its records — what
-  each is, its value, the day it was beaten — or says « Aucun record ». A movement retired since
-  still shows while it holds some, chipped « Retiré » beside its name.
+  movement**, its name on top trailed by a line to the right, its records under it. A movement
+  retired since still shows while it holds some, chipped « Retiré » beside its name.
 - A record unfolds on the times it was beaten before, the latest first.
 - **Reached on one record** — `/records#record-<movement>-<kind>-<tier>`, from a set that beat
   it — the page scrolls that record into view. A record of whole

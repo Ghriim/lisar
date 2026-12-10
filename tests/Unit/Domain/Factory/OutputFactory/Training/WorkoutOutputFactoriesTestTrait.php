@@ -13,6 +13,7 @@ use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\Factory\OutputFactory\Training\PersonalBestOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\SetTypeOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutSetOutputFactory;
+use App\Domain\Training\PossiblePersonalBests;
 use DateTimeImmutable;
 use Symfony\Component\ObjectMapper\ObjectMapper;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
@@ -28,7 +29,7 @@ trait WorkoutOutputFactoriesTestTrait
 
     private function setFactory(): WorkoutSetOutputFactory
     {
-        return new WorkoutSetOutputFactory($this->mapper(), new SetTypeOutputFactory($this->mapper()), new PersonalBestOutputFactory($this->mapper()));
+        return new WorkoutSetOutputFactory($this->mapper(), new SetTypeOutputFactory($this->mapper()), new PersonalBestOutputFactory($this->mapper(), new PossiblePersonalBests()));
     }
 
     private function workout(int $id = 1): WorkoutDataModel
