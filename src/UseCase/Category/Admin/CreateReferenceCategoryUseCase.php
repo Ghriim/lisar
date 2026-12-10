@@ -38,6 +38,7 @@ final readonly class CreateReferenceCategoryUseCase implements UseCaseInterface
 
         $category = new CategoryDataModel();
         $category->label = $input->label;
+        $category->stat = $input->stat;
         $category->icon = $input->icon;
         // No owner: that is what makes it a reference category.
         $category->owner = null;

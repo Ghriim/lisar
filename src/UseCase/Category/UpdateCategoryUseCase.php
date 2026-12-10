@@ -52,6 +52,7 @@ final readonly class UpdateCategoryUseCase implements UseCaseInterface
         );
 
         $category->label = $input->label;
+        $category->stat = $input->stat;
         $this->categoryPersisterGateway->update($category);
 
         return $this->outputFactory->buildOne($category);

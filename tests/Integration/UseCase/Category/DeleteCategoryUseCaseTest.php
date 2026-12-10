@@ -10,6 +10,7 @@ use App\Domain\DTO\Input\Category\CreateCategoryDataInput;
 use App\Domain\DTO\Input\Todo\CreateTaskDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Gateway\Provider\Category\CategoryProviderGateway;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryEditableConstraint;
 use App\Domain\Validation\Constraint\Category\CategoryUnusedConstraint;
 use App\Domain\Validation\Validator\Category\DeleteCategoryValidator;
@@ -50,7 +51,7 @@ final class DeleteCategoryUseCaseTest extends KernelTestCase
     public function testItDeletesAnEmptyPersonalCategory(): void
     {
         $category = self::getContainer()->get(CreateCategoryUseCase::class)
-            ->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport'));
+            ->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
 
         $this->useCase->execute($this->currentUser($this->aliceId()), $category->id);
 
@@ -60,7 +61,7 @@ final class DeleteCategoryUseCaseTest extends KernelTestCase
     public function testItRefusesACategoryATaskStillSitsIn(): void
     {
         $category = self::getContainer()->get(CreateCategoryUseCase::class)
-            ->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport'));
+            ->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
 
         self::getContainer()->get(CreateTaskUseCase::class)->execute(
             $this->currentUser($this->aliceId()),
@@ -104,7 +105,7 @@ final class DeleteCategoryUseCaseTest extends KernelTestCase
     {
         $aliceId = $this->aliceId();
         $categoryId = self::getContainer()->get(CreateCategoryUseCase::class)
-            ->execute($this->currentUser($aliceId), new CreateCategoryDataInput('Sport'))->id;
+            ->execute($this->currentUser($aliceId), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT))->id;
 
         $this->assertQueryCountAtMost(
             fn () => $this->currentUser($aliceId),

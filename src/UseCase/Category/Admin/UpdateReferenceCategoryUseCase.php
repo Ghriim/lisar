@@ -48,6 +48,7 @@ final readonly class UpdateReferenceCategoryUseCase implements UseCaseInterface
         );
 
         $category->label = $input->label;
+        $category->stat = $input->stat;
         $category->icon = $input->icon;
         $this->categoryPersisterGateway->update($category);
 

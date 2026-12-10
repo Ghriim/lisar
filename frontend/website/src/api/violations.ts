@@ -23,6 +23,7 @@ const MESSAGES: Record<string, string> = {
     description_too_long: 'Description trop longue.',
     due_date_invalid: 'Date attendue au format AAAA-MM-JJ.',
     priority_unknown: 'Ce rang n’existe pas.',
+    stat_unknown: 'Choisis la stat que nourrit cette catégorie.',
     category_not_found: 'Cette catégorie n’existe pas.',
     parent_task_not_found: 'La tâche parente est introuvable.',
     parent_task_is_a_subtask: 'Une sous-tâche ne peut pas en porter d’autres.',

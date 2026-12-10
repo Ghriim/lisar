@@ -41,6 +41,7 @@ final readonly class CreateCategoryUseCase implements UseCaseInterface
 
         $category = new CategoryDataModel();
         $category->label = $input->label;
+        $category->stat = $input->stat;
         $category->owner = $currentUser;
 
         $this->categoryPersisterGateway->create($category);

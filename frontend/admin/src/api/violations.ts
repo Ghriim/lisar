@@ -17,6 +17,7 @@ const MESSAGES: Record<string, string> = {
     email_invalid: 'Adresse invalide.',
     password_required: 'Un mot de passe est requis.',
     icon_unknown: 'Cette icône n’existe pas.',
+    stat_unknown: 'Cette stat n’existe pas.',
     volume_invalid: 'Volume attendu entre 1 et 5000 mL.',
     name_required: 'Un nom est requis.',
     name_too_long: '128 caractères maximum.',

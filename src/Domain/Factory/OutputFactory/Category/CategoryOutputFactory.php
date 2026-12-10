@@ -34,6 +34,7 @@ final readonly class CategoryOutputFactory
         $output->label = $category->label;
         $output->isPersonal = $category->isPersonal();
         $output->icon = $category->icon;
+        $output->stat = $category->stat;
 
         return $output;
     }

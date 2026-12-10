@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Domain\Factory\OutputFactory\Category;
 use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
+use App\Domain\Registry\Gamification\StatRegistry;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,7 @@ final class CategoryOutputFactoryTest extends TestCase
 
         self::assertSame('Home', $output->label);
         self::assertFalse($output->isPersonal);
+        self::assertSame(StatRegistry::INTELLIGENCE, $output->stat);
     }
 
     public function testItBuildsAPersonalCategory(): void
@@ -63,6 +65,7 @@ final class CategoryOutputFactoryTest extends TestCase
         $category->id = $id;
         $category->label = $label;
         $category->owner = $owner;
+        $category->stat = StatRegistry::INTELLIGENCE;
 
         return $category;
     }

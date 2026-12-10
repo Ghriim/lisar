@@ -42,11 +42,14 @@ export interface Category {
     isPersonal: boolean
     /** Set on every common category: the icon of everything filed in it. */
     icon: string | null
+    /** The stat what is done in the category feeds: one of STATS. */
+    stat: string
 }
 
 export interface CategoryPayload {
     label: string
     icon: string
+    stat: string
 }
 
 /** The icons a common category wears, mirroring CategoryIconRegistry. Kept in sync by hand. */
@@ -200,6 +203,18 @@ export const PHYSICAL_STATS = [
     { value: 'endurance', label: 'Endurance' },
     { value: 'agility', label: 'Agilité' },
 ] as const
+
+/** All six stats, physical then mental — any of them is what a category can feed. */
+export const STATS = [
+    ...PHYSICAL_STATS,
+    { value: 'intelligence', label: 'Intelligence' },
+    { value: 'spirit', label: 'Esprit' },
+    { value: 'willpower', label: 'Volonté' },
+] as const
+
+export function statLabel(stat: string): string {
+    return STATS.find((one) => one.value === stat)?.label ?? stat
+}
 
 export type Violations = Record<string, string[]>
 

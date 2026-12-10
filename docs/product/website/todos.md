@@ -215,8 +215,10 @@ Two origins, one single list to choose from:
 - **personal categories**, created here and visible to this account only. Each names **the stat
   it feeds**, required, chosen by the person ([what earns experience](status.md#a-categorys-stat)).
 
-The person manages their own — create, rename, delete — from a modal that lists the common ones
-alongside, greyed out. The list they choose from is the list they manage.
+The person manages their own — create, change its name and its stat, delete — from a modal that
+lists the common ones alongside, greyed out. Each line says the stat it feeds. The list they
+choose from is the list they manage. Creating one asks its name and its stat, neither filled in
+beforehand.
 
 - A common category answers **not editable** rather than not found: it is on their screen, and
   pretending otherwise would puzzle them.

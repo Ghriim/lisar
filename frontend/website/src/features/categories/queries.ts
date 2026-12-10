@@ -32,11 +32,11 @@ function useCategoryMutation<TVariables, TResult>(mutationFn: (variables: TVaria
 }
 
 export function useCreateCategory() {
-    return useCategoryMutation((label: string) => api.createCategory(label))
+    return useCategoryMutation(({ label, stat }: { label: string; stat: string }) => api.createCategory(label, stat))
 }
 
 export function useUpdateCategory() {
-    return useCategoryMutation(({ id, label }: { id: number; label: string }) => api.updateCategory(id, label))
+    return useCategoryMutation(({ id, label, stat }: { id: number; label: string; stat: string }) => api.updateCategory(id, label, stat))
 }
 
 export function useDeleteCategory() {

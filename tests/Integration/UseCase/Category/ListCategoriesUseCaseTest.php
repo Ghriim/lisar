@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\Admin\CreateReferenceCategoryDataInput;
 use App\Domain\DTO\Input\Category\CreateCategoryDataInput;
 use App\Domain\Registry\Category\CategoryIconRegistry;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Fixtures\Category\CategoryFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -82,9 +83,9 @@ final class ListCategoriesUseCaseTest extends KernelTestCase
             fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser),
             function () use ($aliceId, $createCategory, $createReferenceCategory): void {
                 foreach (['Sport', 'Reading', 'Garden'] as $label) {
-                    $createCategory->execute($this->currentUser($aliceId), new CreateCategoryDataInput($label));
+                    $createCategory->execute($this->currentUser($aliceId), new CreateCategoryDataInput($label, StatRegistry::SPIRIT));
                 }
-                $createReferenceCategory->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput('Health', CategoryIconRegistry::HOME));
+                $createReferenceCategory->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput('Health', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER));
             },
         );
 

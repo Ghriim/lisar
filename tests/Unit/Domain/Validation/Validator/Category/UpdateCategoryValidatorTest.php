@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\UpdateCategoryDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryEditableConstraint;
 use App\Domain\Validation\Validator\Category\UpdateCategoryValidator;
 use App\Tests\CurrentUserTrait;
@@ -31,7 +32,7 @@ final class UpdateCategoryValidatorTest extends TestCase
 
     public function testItAcceptsRenamingAPersonalCategory(): void
     {
-        $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('Sport'), $this->buildPersonal(1), null, null);
+        $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('Sport', StatRegistry::SPIRIT), $this->buildPersonal(1), null, null);
 
         $this->expectNotToPerformAssertions();
     }
@@ -40,7 +41,7 @@ final class UpdateCategoryValidatorTest extends TestCase
     {
         $category = $this->buildPersonal(7);
 
-        $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('Sport'), $category, null, $category);
+        $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('Sport', StatRegistry::SPIRIT), $category, null, $category);
 
         $this->expectNotToPerformAssertions();
     }
@@ -52,7 +53,7 @@ final class UpdateCategoryValidatorTest extends TestCase
         $category->owner = null;
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('Maison'), $category, null, null);
+            $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('Maison', StatRegistry::SPIRIT), $category, null, null);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateCategoryValidator::ERROR_CODE, $exception->errorCode);
@@ -67,7 +68,7 @@ final class UpdateCategoryValidatorTest extends TestCase
         $reference->owner = null;
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput(''), $reference, $reference, null);
+            $this->validator->validate($this->anyCurrentUser(), new UpdateCategoryDataInput('', StatRegistry::SPIRIT), $reference, $reference, null);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertArrayHasKey('label', $exception->violations);

@@ -10,6 +10,7 @@ use App\Domain\DTO\DataModel\Todo\TodoDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
 use App\Domain\Factory\OutputFactory\Todo\TaskOutputFactory;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Todo\TaskPriorityRegistry;
 use App\Domain\Registry\Todo\TaskStateRegistry;
 use App\Domain\Todo\TaskState;
@@ -71,6 +72,7 @@ final class TaskOutputFactoryTest extends TestCase
         $category = new CategoryDataModel();
         $category->id = 3;
         $category->label = 'Home';
+        $category->stat = StatRegistry::WILLPOWER;
         $category->owner = null;
         $task->category = $category;
 
@@ -90,6 +92,7 @@ final class TaskOutputFactoryTest extends TestCase
         $category = new CategoryDataModel();
         $category->id = 3;
         $category->label = 'Side project';
+        $category->stat = StatRegistry::SPIRIT;
         $category->owner = $task->owner;
         $task->category = $category;
 

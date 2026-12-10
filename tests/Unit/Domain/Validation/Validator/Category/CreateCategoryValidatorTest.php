@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Domain\Validation\Validator\Category;
 use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\Input\Category\CreateCategoryDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryLabelAvailableConstraint;
 use App\Domain\Validation\Validator\Category\CreateCategoryValidator;
 use App\Tests\CurrentUserTrait;
@@ -30,7 +31,7 @@ final class CreateCategoryValidatorTest extends TestCase
 
     public function testItAcceptsAFreeLabel(): void
     {
-        $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput('Sport'), null, null);
+        $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT), null, null);
 
         $this->expectNotToPerformAssertions();
     }
@@ -38,7 +39,7 @@ final class CreateCategoryValidatorTest extends TestCase
     public function testItRejectsABlankLabel(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput(''), null, null);
+            $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput('', StatRegistry::SPIRIT), null, null);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(CreateCategoryValidator::ERROR_CODE, $exception->errorCode);
@@ -46,10 +47,21 @@ final class CreateCategoryValidatorTest extends TestCase
         }
     }
 
+    /** The stat is what the category's tasks feed: only one of the six. */
+    public function testItRejectsAnUnknownStat(): void
+    {
+        try {
+            $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput('Sport', 'charisma'), null, null);
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(['stat' => ['stat_unknown']], $exception->violations);
+        }
+    }
+
     public function testItRejectsALabelAlreadyUsed(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput('Home'), new CategoryDataModel(), null);
+            $this->validator->validate($this->anyCurrentUser(), new CreateCategoryDataInput('Home', StatRegistry::SPIRIT), new CategoryDataModel(), null);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertContains(

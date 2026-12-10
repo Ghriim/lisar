@@ -9,6 +9,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\UpdateCategoryDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Gateway\Provider\Category\CategoryProviderGateway;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryEditableConstraint;
 use App\Domain\Validation\Constraint\Category\CategoryLabelAvailableConstraint;
 use App\Fixtures\Category\CategoryFixtures;
@@ -50,7 +51,7 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
         $output = $this->useCase->execute(
             $this->currentUser($this->aliceId()),
             $category->id ?? 0,
-            new UpdateCategoryDataInput('Projet perso'),
+            new UpdateCategoryDataInput('Projet perso', StatRegistry::INTELLIGENCE),
         );
 
         self::assertSame('Projet perso', $output->label);
@@ -59,6 +60,8 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
         $reread = $this->categoryProviderGateway->findOneById($category->id ?? 0);
         self::assertNotNull($reread);
         self::assertSame('Projet perso', $reread->label);
+        // Its fixture feeds Esprit: the update moves it.
+        self::assertSame(StatRegistry::INTELLIGENCE, $reread->stat);
     }
 
     public function testACategoryMayKeepItsOwnLabel(): void
@@ -68,7 +71,7 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
         $output = $this->useCase->execute(
             $this->currentUser($this->aliceId()),
             $category->id ?? 0,
-            new UpdateCategoryDataInput('Side project'),
+            new UpdateCategoryDataInput('Side project', StatRegistry::SPIRIT),
         );
 
         self::assertSame('Side project', $output->label);
@@ -79,7 +82,7 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
         $home = $this->getReference(CategoryFixtures::HOME, CategoryDataModel::class);
 
         try {
-            $this->useCase->execute($this->currentUser($this->aliceId()), $home->id ?? 0, new UpdateCategoryDataInput('Maison'));
+            $this->useCase->execute($this->currentUser($this->aliceId()), $home->id ?? 0, new UpdateCategoryDataInput('Maison', StatRegistry::SPIRIT));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertContains(CategoryEditableConstraint::CATEGORY_NOT_EDITABLE, $exception->violations['id']);
@@ -91,7 +94,7 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
         $category = $this->getReference(CategoryFixtures::ALICE_SIDE_PROJECT, CategoryDataModel::class);
 
         try {
-            $this->useCase->execute($this->currentUser($this->aliceId()), $category->id ?? 0, new UpdateCategoryDataInput('Home'));
+            $this->useCase->execute($this->currentUser($this->aliceId()), $category->id ?? 0, new UpdateCategoryDataInput('Home', StatRegistry::SPIRIT));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertContains(
@@ -108,7 +111,7 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
 
         $this->expectException(DataModelNotFoundException::class);
 
-        $this->useCase->execute($this->currentUser($admin->id ?? 0), $category->id ?? 0, new UpdateCategoryDataInput('À moi'));
+        $this->useCase->execute($this->currentUser($admin->id ?? 0), $category->id ?? 0, new UpdateCategoryDataInput('À moi', StatRegistry::SPIRIT));
     }
 
     public function testRenamingACategoryStaysWithinItsQueryBudget(): void
@@ -118,7 +121,7 @@ final class UpdateCategoryUseCaseTest extends KernelTestCase
 
         $this->assertQueryCountAtMost(
             fn () => $this->currentUser($aliceId),
-            fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser, $categoryId, new UpdateCategoryDataInput('Startup')),
+            fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser, $categoryId, new UpdateCategoryDataInput('Startup', StatRegistry::SPIRIT)),
         );
     }
 

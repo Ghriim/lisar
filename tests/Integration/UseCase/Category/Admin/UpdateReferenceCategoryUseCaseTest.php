@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\Admin\UpdateReferenceCategoryDataInput;
 use App\Domain\Registry\Category\CategoryIconRegistry;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Fixtures\Category\CategoryFixtures;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -41,7 +42,7 @@ final class UpdateReferenceCategoryUseCaseTest extends KernelTestCase
         $output = $this->update->execute(
             $this->currentAdmin(),
             $home->id ?? 0,
-            new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::LEAF),
+            new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::LEAF, StatRegistry::WILLPOWER),
         );
 
         self::assertSame('Maison', $output->label);
@@ -57,7 +58,7 @@ final class UpdateReferenceCategoryUseCaseTest extends KernelTestCase
 
         $this->expectException(DataModelNotFoundException::class);
 
-        $this->update->execute($this->currentAdmin(), $personal->id ?? 0, new UpdateReferenceCategoryDataInput('Volée', CategoryIconRegistry::HOME));
+        $this->update->execute($this->currentAdmin(), $personal->id ?? 0, new UpdateReferenceCategoryDataInput('Volée', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER));
     }
 
     public function testRenamingACommonCategoryStaysWithinItsQueryBudget(): void
@@ -67,7 +68,7 @@ final class UpdateReferenceCategoryUseCaseTest extends KernelTestCase
 
         $this->assertQueryCountAtMost(
             fn () => $this->currentAdmin(),
-            fn (UserDataModel $currentAdmin) => $this->update->execute($currentAdmin, $homeId, new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::HOME)),
+            fn (UserDataModel $currentAdmin) => $this->update->execute($currentAdmin, $homeId, new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER)),
         );
     }
 }

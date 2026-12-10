@@ -15,4 +15,7 @@ final class CategoryDataOutput
 
     /** One of CategoryIconRegistry's codes; null on a personal category. */
     public ?string $icon = null;
+
+    /** One of StatRegistry::ALL: the stat what is done in the category feeds. */
+    public string $stat;
 }

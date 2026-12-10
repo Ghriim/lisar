@@ -35,6 +35,11 @@ class CategoryDataModel implements DataModelInterface
     #[ORM\Column(length: 32, nullable: true)]
     public ?string $icon = null;
 
+    // One of StatRegistry::ALL — the stat what is done in the category feeds. Set by the back-office
+    // on a reference category, by its owner on a personal one.
+    #[ORM\Column(length: 16)]
+    public string $stat;
+
     // Null marks a reference category. MySQL treats NULLs as distinct in a unique index, so
     // label uniqueness is enforced by the validators rather than by the schema.
     #[ORM\ManyToOne(targetEntity: UserDataModel::class)]

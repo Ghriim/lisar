@@ -31,6 +31,8 @@ export interface Category {
     isPersonal: boolean
     /** A common category's icon code — the icon of what is filed in it; null on a personal one. */
     icon: string | null
+    /** The stat what is done in it feeds: one of the six. */
+    stat: string
 }
 
 export type TaskState = 'to_do' | 'in_progress' | 'ready_to_close' | 'done'

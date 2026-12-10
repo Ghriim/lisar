@@ -7,6 +7,7 @@ namespace App\Tests\Integration\UseCase\Category\Admin;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\Admin\CreateReferenceCategoryDataInput;
 use App\Domain\Registry\Category\CategoryIconRegistry;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Fixtures\Category\CategoryFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -62,7 +63,7 @@ final class ListReferenceCategoriesUseCaseTest extends KernelTestCase
             fn (UserDataModel $currentAdmin) => $this->list->execute($currentAdmin),
             function (): void {
                 foreach (['Health', 'Money', 'Family'] as $label) {
-                    $this->create->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput($label, CategoryIconRegistry::HOME));
+                    $this->create->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput($label, CategoryIconRegistry::HOME, StatRegistry::WILLPOWER));
                 }
             },
         );

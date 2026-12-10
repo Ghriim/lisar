@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\CreateCategoryDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Gateway\Provider\Category\CategoryProviderGateway;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryLabelAvailableConstraint;
 use App\Fixtures\Category\CategoryFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -43,10 +44,11 @@ final class CreateCategoryUseCaseTest extends KernelTestCase
 
     public function testItCreatesAPersonalCategory(): void
     {
-        $output = $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport'));
+        $output = $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
 
         self::assertSame('Sport', $output->label);
         self::assertTrue($output->isPersonal);
+        self::assertSame(StatRegistry::SPIRIT, $output->stat);
 
         // Re-read through the gateway: assert it was really persisted, and to the right account.
         $category = $this->categoryProviderGateway->findOneById($output->id);
@@ -56,7 +58,7 @@ final class CreateCategoryUseCaseTest extends KernelTestCase
 
     public function testItAppearsInTheAccountsListAndNowhereElse(): void
     {
-        $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport'));
+        $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
 
         $list = self::getContainer()->get(ListCategoriesUseCase::class);
         $admin = $this->getReference(UserFixtures::ADMIN, UserDataModel::class);
@@ -78,7 +80,7 @@ final class CreateCategoryUseCaseTest extends KernelTestCase
 
     public function testItRefusesALabelTheAccountAlreadyHas(): void
     {
-        $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport'));
+        $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
 
         $this->assertRejects('Sport');
     }
@@ -90,8 +92,8 @@ final class CreateCategoryUseCaseTest extends KernelTestCase
     {
         $admin = $this->getReference(UserFixtures::ADMIN, UserDataModel::class);
 
-        $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport'));
-        $output = $this->useCase->execute($this->currentUser($admin->id ?? 0), new CreateCategoryDataInput('Sport'));
+        $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
+        $output = $this->useCase->execute($this->currentUser($admin->id ?? 0), new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT));
 
         self::assertSame('Sport', $output->label);
     }
@@ -107,14 +109,14 @@ final class CreateCategoryUseCaseTest extends KernelTestCase
 
         $this->assertQueryCountAtMost(
             fn () => $this->currentUser($aliceId),
-            fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser, new CreateCategoryDataInput('Sport')),
+            fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser, new CreateCategoryDataInput('Sport', StatRegistry::SPIRIT)),
         );
     }
 
     private function assertRejects(string $label, string $errorCode = CategoryLabelAvailableConstraint::LABEL_ALREADY_USED): void
     {
         try {
-            $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput($label));
+            $this->useCase->execute($this->currentUser($this->aliceId()), new CreateCategoryDataInput($label, StatRegistry::SPIRIT));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertContains($errorCode, $exception->violations['label']);

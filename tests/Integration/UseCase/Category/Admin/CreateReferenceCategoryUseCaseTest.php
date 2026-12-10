@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Category\Admin\CreateReferenceCategoryDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Category\CategoryIconRegistry;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryLabelAvailableConstraint;
 use App\Fixtures\Category\CategoryFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -37,11 +38,12 @@ final class CreateReferenceCategoryUseCaseTest extends KernelTestCase
     {
         $this->loadFixtures(CategoryFixtures::class);
 
-        $output = $this->create->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput('Santé', CategoryIconRegistry::HOME));
+        $output = $this->create->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput('Santé', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER));
 
         self::assertSame('Santé', $output->label);
         self::assertFalse($output->isPersonal);
         self::assertSame(CategoryIconRegistry::HOME, $output->icon);
+        self::assertSame(StatRegistry::WILLPOWER, $output->stat);
 
         // It shows up in what an account may use, without that account doing anything.
         $alice = $this->getReference(UserFixtures::ALICE, UserDataModel::class);
@@ -56,7 +58,7 @@ final class CreateReferenceCategoryUseCaseTest extends KernelTestCase
         $this->loadFixtures(CategoryFixtures::class);
 
         try {
-            $this->create->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput('Home', CategoryIconRegistry::HOME));
+            $this->create->execute($this->currentAdmin(), new CreateReferenceCategoryDataInput('Home', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertContains(
@@ -76,7 +78,7 @@ final class CreateReferenceCategoryUseCaseTest extends KernelTestCase
 
         self::assertSame('Side project', $this->create->execute(
             $this->currentAdmin(),
-            new CreateReferenceCategoryDataInput('Side project', CategoryIconRegistry::HOME),
+            new CreateReferenceCategoryDataInput('Side project', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER),
         )->label);
     }
 
@@ -86,7 +88,7 @@ final class CreateReferenceCategoryUseCaseTest extends KernelTestCase
 
         $this->assertQueryCountAtMost(
             fn () => $this->currentAdmin(),
-            fn (UserDataModel $currentAdmin) => $this->create->execute($currentAdmin, new CreateReferenceCategoryDataInput('Santé', CategoryIconRegistry::HOME)),
+            fn (UserDataModel $currentAdmin) => $this->create->execute($currentAdmin, new CreateReferenceCategoryDataInput('Santé', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER)),
         );
     }
 }

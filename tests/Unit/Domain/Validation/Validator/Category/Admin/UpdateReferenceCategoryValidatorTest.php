@@ -8,6 +8,7 @@ use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\Input\Category\Admin\UpdateReferenceCategoryDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Category\CategoryIconRegistry;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Validation\Constraint\Category\CategoryLabelAvailableConstraint;
 use App\Domain\Validation\Constraint\Common\IsAdminConstraint;
 use App\Domain\Validation\Validator\Category\Admin\UpdateReferenceCategoryValidator;
@@ -34,7 +35,7 @@ final class UpdateReferenceCategoryValidatorTest extends TestCase
     {
         $this->validator->validate(
             $this->currentAdmin(),
-            new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::HOME),
+            new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER),
             $this->buildCategory(1),
             null,
         );
@@ -48,7 +49,7 @@ final class UpdateReferenceCategoryValidatorTest extends TestCase
         try {
             $this->validator->validate(
                 $this->anyCurrentUser(),
-                new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::HOME),
+                new UpdateReferenceCategoryDataInput('Maison', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER),
                 $this->buildCategory(1),
                 null,
             );
@@ -63,7 +64,7 @@ final class UpdateReferenceCategoryValidatorTest extends TestCase
     {
         $category = $this->buildCategory(7);
 
-        $this->validator->validate($this->currentAdmin(), new UpdateReferenceCategoryDataInput('Home', CategoryIconRegistry::HOME), $category, $category);
+        $this->validator->validate($this->currentAdmin(), new UpdateReferenceCategoryDataInput('Home', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER), $category, $category);
 
         $this->expectNotToPerformAssertions();
     }
@@ -73,7 +74,7 @@ final class UpdateReferenceCategoryValidatorTest extends TestCase
         try {
             $this->validator->validate(
                 $this->currentAdmin(),
-                new UpdateReferenceCategoryDataInput('Work', CategoryIconRegistry::HOME),
+                new UpdateReferenceCategoryDataInput('Work', CategoryIconRegistry::HOME, StatRegistry::WILLPOWER),
                 $this->buildCategory(1),
                 $this->buildCategory(2),
             );

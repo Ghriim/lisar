@@ -1,4 +1,4 @@
-import { Pencil, X } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ApiError } from '../../api/client'
 import type { Category } from '../../api/types'
@@ -11,16 +11,22 @@ import {
     FormActions,
     IconButton,
     ListItem,
+    SelectField,
     Stack,
     TextField,
     useViolations,
 } from '../../components'
+import { STAT_ORDER, statLabel } from '../status/statFormat'
 import { CategoryGlyph } from './CategoryGlyph'
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from './queries'
 
+/** The six stats, in the status card's order: what a category can feed. */
+const STAT_OPTIONS = STAT_ORDER.map(({ stat }) => ({ value: stat, label: statLabel(stat) }))
+
 /**
- * The person's own categories: create, rename, drop. The common ones are shown alongside so that
- * the list they see here is the list they choose from — but they are not theirs to touch.
+ * The person's own categories: create, change — its name and the stat it feeds — drop. The common
+ * ones are shown alongside, with their stat, so that the list they see here is the list they choose
+ * from — but they are not theirs to touch.
  */
 export function CategoryManager() {
     const categories = useCategories()
@@ -29,7 +35,9 @@ export function CategoryManager() {
     const remove = useDeleteCategory()
 
     const [newLabel, setNewLabel] = useState('')
-    const [editing, setEditing] = useState<{ id: number; label: string } | null>(null)
+    // No stat is chosen for the person: the field starts empty.
+    const [newStat, setNewStat] = useState('')
+    const [editing, setEditing] = useState<{ id: number; label: string; stat: string } | null>(null)
     const [confirming, setConfirming] = useState<Category | null>(null)
     // Which row a refused deletion belongs to: the mutation only knows that one failed.
     const [refusedDeletion, setRefusedDeletion] = useState<{ id: number; code: string } | null>(null)
@@ -43,8 +51,9 @@ export function CategoryManager() {
 
     const submitNew = async () => {
         try {
-            await create.mutateAsync(newLabel)
+            await create.mutateAsync({ label: newLabel, stat: newStat })
             setNewLabel('')
+            setNewStat('')
         } catch {
             // The violations are on the mutation, and the field below reads them.
         }
@@ -56,7 +65,7 @@ export function CategoryManager() {
         }
 
         try {
-            await update.mutateAsync({ id: editing.id, label: editing.label })
+            await update.mutateAsync({ id: editing.id, label: editing.label, stat: editing.stat })
             setEditing(null)
         } catch {
             // Same: the field reads them.
@@ -94,8 +103,18 @@ export function CategoryManager() {
                                 isMandatory
                                 errors={[...rename.for('label'), ...rename.for('id')]}
                                 value={editing.label}
-                                onChange={(label) => setEditing({ id: category.id, label })}
+                                onChange={(label) => setEditing({ ...editing, label })}
                                 autoFocus
+                            />
+
+                            <SelectField
+                                label="Stat"
+                                isMandatory
+                                errors={rename.for('stat')}
+                                value={editing.stat}
+                                onChange={(stat) => setEditing({ ...editing, stat })}
+                                placeholder="Choisir une stat"
+                                options={STAT_OPTIONS}
                             />
 
                             <FormActions>
@@ -103,13 +122,14 @@ export function CategoryManager() {
                                     Annuler
                                 </Button>
                                 <Button variant="primary" submit disabled={update.isPending}>
-                                    Renommer
+                                    Modifier
                                 </Button>
                             </FormActions>
                         </Form>
                     ) : (
                         <ListItem
                             title={category.label}
+                            note={statLabel(category.stat)}
                             error={
                                 refusedDeletion?.id === category.id
                                     ? humanise(refusedDeletion.code)
@@ -119,13 +139,13 @@ export function CategoryManager() {
                                 <>
                                     <IconButton
                                         icon={Pencil}
-                                        label="Renommer"
+                                        label="Modifier"
                                         subject={category.label}
                                         disabled={remove.isPending}
-                                        onClick={() => setEditing({ id: category.id, label: category.label })}
+                                        onClick={() => setEditing({ id: category.id, label: category.label, stat: category.stat })}
                                     />
                                     <IconButton
-                                        icon={X}
+                                        icon={Trash2}
                                         variant="danger"
                                         label="Supprimer"
                                         subject={category.label}
@@ -144,7 +164,9 @@ export function CategoryManager() {
                     groups={[{ label: 'Communes', items: reference }]}
                     keyOf={(category) => category.id}
                     emptyText="Aucune catégorie commune."
-                    renderItem={(category) => <ListItem title={category.label} icon={<CategoryGlyph category={category} size={22} />} />}
+                    renderItem={(category) => (
+                        <ListItem title={category.label} note={statLabel(category.stat)} icon={<CategoryGlyph category={category} size={22} />} />
+                    )}
                 />
             )}
 
@@ -156,6 +178,16 @@ export function CategoryManager() {
                     value={newLabel}
                     onChange={setNewLabel}
                     placeholder="Sport, Lecture…"
+                />
+
+                <SelectField
+                    label="Stat"
+                    isMandatory
+                    errors={creation.for('stat')}
+                    value={newStat}
+                    onChange={setNewStat}
+                    placeholder="Choisir une stat"
+                    options={STAT_OPTIONS}
                 />
 
                 <FormActions>

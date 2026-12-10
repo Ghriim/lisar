@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '../api/endpoints'
 import { categoryIconWord } from '../api/categoryWords'
-import { CATEGORY_ICONS, type Category, type CategoryPayload } from '../api/types'
+import { CATEGORY_ICONS, STATS, statLabel, type Category, type CategoryPayload } from '../api/types'
 import {
     Button,
     CategoryIcon,
@@ -81,6 +81,11 @@ export function CategoriesPage() {
                         ),
                     },
                     {
+                        key: 'stat',
+                        title: 'Stat',
+                        render: (category) => statLabel(category.stat),
+                    },
+                    {
                         key: 'actions',
                         title: '',
                         align: 'right',
@@ -108,8 +113,8 @@ export function CategoriesPage() {
                     submitLabel="Enregistrer"
                     pending={save.isPending}
                     onCancel={() => setEditing(undefined)}
-                    onSubmit={({ label, icon }) => save.mutate({ id: editing?.id ?? null, payload: { label, icon } })}
-                    initialValues={{ label: editing?.label ?? '', icon: editing?.icon ?? undefined }}
+                    onSubmit={({ label, icon, stat }) => save.mutate({ id: editing?.id ?? null, payload: { label, icon, stat } })}
+                    initialValues={{ label: editing?.label ?? '', icon: editing?.icon ?? undefined, stat: editing?.stat ?? undefined }}
                 >
                     <TextField name="label" label="Libellé" isMandatory autoFocus />
 
@@ -128,6 +133,15 @@ export function CategoriesPage() {
                                 </Row>
                             ),
                         }))}
+                    />
+
+                    <SelectField
+                        name="stat"
+                        label="Stat"
+                        isMandatory
+                        hint="Celle que nourrit ce qui est fait dans cette catégorie : tâches et habitudes."
+                        placeholder="Choisir une stat"
+                        options={STATS.map((one) => ({ value: one.value, label: one.label }))}
                     />
                 </FormModal>
             )}

@@ -151,12 +151,12 @@ export function fetchCategories(): Promise<Category[]> {
     return request<Category[]>('/api/me/categories')
 }
 
-export function createCategory(label: string): Promise<Category> {
-    return request<Category>('/api/me/categories', { method: 'POST', body: { label } })
+export function createCategory(label: string, stat: string): Promise<Category> {
+    return request<Category>('/api/me/categories', { method: 'POST', body: { label, stat } })
 }
 
-export function updateCategory(id: number, label: string): Promise<Category> {
-    return request<Category>(`/api/me/categories/${id}`, { method: 'PUT', body: { label } })
+export function updateCategory(id: number, label: string, stat: string): Promise<Category> {
+    return request<Category>(`/api/me/categories/${id}`, { method: 'PUT', body: { label, stat } })
 }
 
 export function deleteCategory(id: number): Promise<void> {

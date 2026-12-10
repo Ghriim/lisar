@@ -6,6 +6,7 @@ namespace App\Domain\DTO\Input\Category\Admin;
 
 use App\Domain\DTO\Input\DataInputInterface;
 use App\Domain\Registry\Category\CategoryIconRegistry;
+use App\Domain\Registry\Gamification\StatRegistry;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -22,6 +23,9 @@ final readonly class CreateReferenceCategoryDataInput implements DataInputInterf
         // Required on a common category: it is the icon of everything filed in it.
         #[Assert\Choice(choices: CategoryIconRegistry::ALL, message: 'icon_unknown')]
         public string $icon,
+        // The stat what is done in the category feeds: any of the six.
+        #[Assert\Choice(choices: StatRegistry::ALL, message: 'stat_unknown')]
+        public string $stat,
     ) {
     }
 }
