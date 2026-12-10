@@ -92,9 +92,7 @@ tracker rather than by a tap. Deleting the day's only finished workout unkeeps t
 - "N times a week" habits (which days a habit counts is set on the [planning](planning.md#a-habit-entry),
   every day by default);
 - typing a manual count toward a target;
-- the experience a kept habit will earn, and the streak bonus that rewards a long run — a separate
-  gamification domain will read what is being recorded now: each kept day, the moment it was kept,
-  and how many days it has run.
+- what a kept day earns and the bonus of a long run are the [Statut](status.md#a-habit)'s.
 
 ## Midnight, with the page still open
 

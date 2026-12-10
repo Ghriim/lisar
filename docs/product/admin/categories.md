@@ -16,6 +16,8 @@ asking for one answers *not found*, like everything belonging to an account.
   lecture, sport…), each front end drawing its own glyph and word for it. **It is the icon of
   everything filed in the category**: a task and a habit have none of their own. A personal
   category has no icon, so what sits in one is drawn without.
+- **the stat it feeds**, required — one of the six (`StatRegistry`): what is done in the category
+  earns experience there ([what earns experience](../website/status.md#a-categorys-stat)).
 
 ## The rules
 
