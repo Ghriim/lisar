@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\Todo;
 
+use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\Output\Todo\TaskDataOutput;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
-use App\Domain\Gamification\TaskExperience;
+use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
 use App\Domain\Todo\TaskState;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
@@ -17,7 +18,7 @@ final readonly class TaskOutputFactory
         private ObjectMapperInterface $mapper,
         private TaskState $taskState,
         private CategoryOutputFactory $categoryOutputFactory,
-        private TaskExperience $taskExperience,
+        private TaskXpEvaluator $taskXpEvaluator,
     ) {
     }
 
@@ -43,7 +44,7 @@ final readonly class TaskOutputFactory
         $output->state = $this->taskState->resolve($task);
         $output->parentId = $task->parent?->id;
         $output->todoId = (int) $task->todo->id;
-        $output->experience = $this->taskExperience->amountFor($task);
+        $output->experience = $this->experienceOf($task);
 
         if (null !== $task->category) {
             $output->category = $this->categoryOutputFactory->buildOne($task->category);
@@ -56,5 +57,13 @@ final readonly class TaskOutputFactory
         }
 
         return $output;
+    }
+
+    /** What the task earns once done, or null for a subtask, which earns nothing. */
+    private function experienceOf(TaskDataModel $task): ?int
+    {
+        $gains = $this->taskXpEvaluator->evaluate($task);
+
+        return [] === $gains ? null : array_sum(array_map(static fn (ExperienceGainDataModel $gain): int => $gain->amount, $gains));
     }
 }

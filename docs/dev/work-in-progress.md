@@ -43,14 +43,17 @@ Updated on 2026-12-10.
   2. **Done**: tasks and habits earn (spec in `status.md`, settled on 2026-12-10). A category names
      its stat; a gain points at its source (`experience_gain.task_id` / `habit_entry_id`);
      `EarnTaskExperienceEventHandler` and `EarnHabitExperienceEventHandler` write and take back the
-     gains (`TaskExperience`, `HabitExperience`, `HabitRun`). Task lines show `+N XP`, habit lines
+     gains; how much is worked out by `TaskXpEvaluator` and `HabitXpEvaluator` (backend-architecture
+     §6.20, settled with the user on 2026-12-13: every XP computation lives in a
+     `<Source>XpEvaluator`). Task lines show `+N XP`, habit lines
      their run. Not yet tried by hand in a browser.
   3. **Done**: every write under `/api/me/` answers with an `X-Experience` header, the global
      progress after it (`XpGainListener`, settled with the user on 2026-12-10, replacing the
      `X-Level-Ups` idea); the website re-reads the status when it moved (`useExperienceSync`).
      Each level gained, global or a stat's, is announced by a `SystemNotices` message, from the
      status before and after (`levelUpsBetween`). Not yet tried by hand in a browser.
-  4. **Next**: what a workout earns, to settle with the user.
+  4. **Next**: what a workout earns, to settle with the user — then `WorkoutXpEvaluator`, which
+     will use `MovementExperienceSplit`.
 - The schedule fields are repeated on each entry data model (no Embeddable: that would be a new
   kind of component, not approved). `PlanningScheduleDataInput` / `PlanningScheduleDataOutput`
   are the shared shapes; `PlanningEntryDataModelFactory::applySchedule`,

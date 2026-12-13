@@ -81,8 +81,8 @@ budget; one test checks the table below against the container. The how is in
 
 `TaskPersister::update` says whether the write is the one marking the task done (`completes`) or
 the one reopening it (`reopens`), both read from `completedAt`'s original value. On `completes`,
-`EarnTaskExperienceEventHandler` writes the gain a root task earns (`TaskExperience`: by its
-priority, to its category's stat), linked to the task; on `reopens`, it deletes that task's gains in
+`EarnTaskExperienceEventHandler` writes the gains `TaskXpEvaluator` gives it (a root task: by
+its priority, to its category's stat; a subtask: none), linked to the task; on `reopens`, it deletes that task's gains in
 one statement. Any other write of the task moves nothing: what was earned stays as it was earned.
 Deleting a done task keeps its gain — the link alone is cleared (`ON DELETE SET NULL`).
 
@@ -91,12 +91,14 @@ Deleting a done task keeps its gain — the link alone is cleared (`ON DELETE SE
 `HabitEntryPersister` raises `HabitEntryCreatedEvent` on a new day, and `HabitEntryUpdatedEvent`
 saying whether the write keeps the day (`keeps`) or unkeeps it (`unkeeps`), read from
 `isCompleted`'s original value. A day kept — on creation or by `keeps` — makes
-`EarnHabitExperienceEventHandler` write its gain, linked to the day: `HabitExperience` gives it,
-from the run in progress (`HabitRun`), read off the habit's days back to where its planning starts
-(`HabitPlanningCalendar::historyStart`). On `unkeeps`, it deletes that day's gains in one statement.
+`EarnHabitExperienceEventHandler` write its gain, linked to the day: `HabitXpEvaluator` gives it,
+from the run in progress (`HabitRun`), which it reads off the habit's days back to where its
+planning starts (`HabitPlanningCalendar::historyStart`). On `unkeeps`, it deletes that day's gains in one statement.
 
 What was earned reaches the person through the `X-Experience` header on the write's answer
-(`XpGainListener`, backend-architecture §6.13), never through the use case's output.
+(`XpGainListener`, backend-architecture §6.13), never through the use case's output. How much is
+earned is the evaluators' alone (backend-architecture §6.20): a handler decides when, never how
+much.
 
 It is the same whoever keeps the day: by hand, through `CompleteHabitUseCase`, or by a tracker,
 through `AbstractTrackerHabitsEventHandler::keep()` — the one chain allowed (§ the rules).

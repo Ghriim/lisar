@@ -4,23 +4,22 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\EventHandler\Gamification;
 
-use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Todo\TaskUpdatedEvent;
-use App\Domain\Gamification\TaskExperience;
+use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
 use App\Domain\Gateway\Persister\Gamification\ExperienceGainPersisterGateway;
 use App\Infrastructure\EventHandler\EventHandlerInterface;
 use LogicException;
 
 /**
- * A root task done earns its experience (TaskExperience); reopened, it takes back exactly what it
- * earned. An edit that neither completes nor reopens it moves nothing: what was earned stays as it
- * was earned.
+ * A task done earns what TaskXpEvaluator gives it; reopened, it takes back exactly what it earned.
+ * An edit that neither completes nor reopens it moves nothing: what was earned stays as it was
+ * earned.
  */
 final readonly class EarnTaskExperienceEventHandler implements EventHandlerInterface
 {
     public function __construct(
-        private TaskExperience $taskExperience,
+        private TaskXpEvaluator $taskXpEvaluator,
         private ExperienceGainPersisterGateway $experienceGainPersisterGateway,
     ) {
     }
@@ -44,18 +43,12 @@ final readonly class EarnTaskExperienceEventHandler implements EventHandlerInter
             return;
         }
 
-        $amount = $this->taskExperience->amountFor($task);
-        if (false === $event->completes || null === $amount || null === $task->completedAt) {
+        if (false === $event->completes || null === $task->completedAt) {
             return;
         }
 
-        $gain = new ExperienceGainDataModel();
-        $gain->owner = $task->owner;
-        $gain->stat = $this->taskExperience->statFor($task);
-        $gain->amount = $amount;
-        $gain->earnedAt = $task->completedAt;
-        $gain->task = $task;
-
-        $this->experienceGainPersisterGateway->create($gain);
+        foreach ($this->taskXpEvaluator->evaluate($task) as $gain) {
+            $this->experienceGainPersisterGateway->create($gain);
+        }
     }
 }

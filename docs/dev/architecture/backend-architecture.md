@@ -230,6 +230,7 @@ src/
 │   │   ├── Validator/<Perimeter>/[Admin/]<Verb><Thing>Validator.php
 │   │   └── Constraint/<Perimeter>/<Rule>Constraint.php
 │   ├── DataTransformer/<Name>DataTransformer.php  # PURE formatters, usable by DataOutputs
+│   ├── Gamification/XpEvaluator/<Source>XpEvaluator.php  # what a source earns — the only XP arithmetic
 │   ├── Exception/ValidationException.php
 │   └── <Perimeter>/<DomainService>.php            # stateless domain services
 │
@@ -339,6 +340,7 @@ classes.
 | Output factory | `<Thing>OutputFactory` | `SubscriptionOutputFactory` |
 | Constants holder | `<Name>Registry` (an **interface**) | `SubscriptionStatusRegistry` |
 | Domain service | `<Concept>` — **no suffix**, in `Domain/<Aggregate>/` | `SubscriptionEligibility` |
+| Experience evaluator | `<Source>XpEvaluator`, in `Domain/Gamification/XpEvaluator/` | `TaskXpEvaluator` |
 | Controller | `<Aggregate>Controller` | `SubscriptionController` |
 | Console command | `<Verb><Thing>Command` | `ExpireSubscriptionsCommand` |
 | Outbound client | `<Vendor>HttpClient` | `StripeHttpClient` |
@@ -1713,6 +1715,49 @@ Rules:
   demands an object of its own (`PasswordAuthenticatedUserInterface`, `UserInterface`), the
   adapter is an Infrastructure class built from the data model (`SecurityUser::fromDataModel()`),
   never the data model itself.
+
+### 6.20 Experience evaluators
+
+**Every experience computation lives in an evaluator, and nowhere else.** Each kind of thing that
+earns experience — a task, a habit day, a workout — has its own
+`Domain/Gamification/XpEvaluator/<Source>XpEvaluator.php`, `final readonly`, implementing
+`XpEvaluatorInterface`. Its one method, `evaluate()`, takes the source and answers the
+experience gains it earns, built but not persisted; `[]` when it earns nothing.
+
+```php
+/** @template T of DataModelInterface */
+interface XpEvaluatorInterface
+{
+    /**
+     * @param T $source
+     *
+     * @return list<ExperienceGainDataModel>
+     */
+    public function evaluate(DataModelInterface $source): array;
+}
+
+/** @implements XpEvaluatorInterface<TaskDataModel> */
+final readonly class TaskXpEvaluator implements XpEvaluatorInterface { /* … */ }
+```
+
+Rules:
+
+- **The evaluator decides how much and where; it never decides when.** Whether a write earns
+  (a task completed, a habit day kept) or takes back (reopened, unticked) is the event handler's
+  call, from the event; the evaluator is asked once the answer is yes. That is why it answers
+  even for a task not done yet — what it *would* earn, which the task's line shows.
+- It does the whole computation, whatever it needs to read: a habit day's run is counted inside
+  `HabitXpEvaluator`, from its gateways, not by the handler before calling it.
+- The amounts, bonuses and stat rules are private constants of the evaluator. No other class
+  holds an experience figure; one that needs it — an OutputFactory showing `+N XP` — asks the
+  evaluator and sums the gains.
+- Building the gain data model is not its job: it hands owner, stat, amount and instant to
+  `ExperienceGainDataModelFactory`, one `buildFor<Source>()` per source, which links the gain to
+  what earned it.
+- One evaluator per source type, never one evaluator switching on the source's class. The
+  `@template` keeps PHPStan narrowing `$source` to the evaluator's own type; PHP's signature
+  stays on `DataModelInterface`, which the interface requires.
+- Tested like a domain service: unit tests, gateways stubbed when it reads any.
 
 ---
 
