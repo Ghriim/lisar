@@ -18,7 +18,7 @@ final class WorkoutOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutOutputFactory($this->mapper(), $this->setFactory());
+        $this->factory = new WorkoutOutputFactory($this->mapper(), $this->setFactory(), $this->freeze());
     }
 
     public function testItBuildsAWorkoutInProgress(): void
@@ -47,6 +47,30 @@ final class WorkoutOutputFactoryTest extends TestCase
 
         self::assertFalse($output->isInProgress);
         self::assertSame('2026-09-30T17:00:00+00:00', $output->finishedAt);
+    }
+
+    public function testAWorkoutFinishedTodayIsNotFrozen(): void
+    {
+        $workout = $this->workout();
+        $workout->finishedAt = new DateTimeImmutable('2026-09-30T17:00:00+00:00');
+
+        self::assertFalse($this->factory->buildOne($workout)->isFrozen);
+    }
+
+    public function testAWorkoutFinishedBeforeTodayIsFrozen(): void
+    {
+        $workout = $this->workout();
+        $workout->finishedAt = new DateTimeImmutable('2026-09-29T17:00:00+00:00');
+
+        self::assertTrue($this->factory->buildOne($workout)->isFrozen);
+    }
+
+    public function testAWorkoutInProgressIsNeverFrozen(): void
+    {
+        $workout = $this->workout();
+        $workout->startedAt = new DateTimeImmutable('2026-09-20T17:00:00+00:00');
+
+        self::assertFalse($this->factory->buildOne($workout)->isFrozen);
     }
 
     /** By position, whatever order the collections hold them in — a reorder leaves them stale. */

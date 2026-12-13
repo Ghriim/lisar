@@ -16,6 +16,7 @@ use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutExercisePersisterGateway;
 use App\Domain\Gateway\Provider\Training\MovementProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
+use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\AddWorkoutBlockValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -27,6 +28,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class AddWorkoutBlockUseCase implements UseCaseInterface
 {
     public function __construct(
+        private WorkoutFreeze $workoutFreeze,
         private AddWorkoutBlockValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private MovementProviderGateway $movementProviderGateway,
@@ -49,7 +51,7 @@ final readonly class AddWorkoutBlockUseCase implements UseCaseInterface
 
         $offered = $this->movementProviderGateway->findAllOfferedByIds($input->movementIds());
 
-        $this->validator->validate($currentUser, $workout, $input, $offered);
+        $this->validator->validate($currentUser, $workout, $input, $offered, $this->workoutFreeze->isFrozen($workout));
 
         $block = new WorkoutBlockDataModel();
         $block->workout = $workout;

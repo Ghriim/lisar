@@ -93,6 +93,12 @@ class MovementDataModel implements DataModelInterface
     #[ORM\Column(type: Types::JSON)]
     public array $secondaryStats = [];
 
+    // What a set earns per unit of what it measures: a set earns this base multiplied by every
+    // measure the movement tracks — see WorkoutXpEvaluator. Rounded to two decimals by the use
+    // case, not by the column.
+    #[ORM\Column(type: Types::FLOAT, options: ['default' => 1.0])]
+    public float $experienceBase = 1.0;
+
     #[ORM\ManyToOne(targetEntity: UserDataModel::class)]
     #[ORM\JoinColumn(name: 'owner_id', nullable: true, onDelete: 'CASCADE')]
     public ?UserDataModel $owner = null;

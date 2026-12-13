@@ -85,6 +85,8 @@ final readonly class CreateMovementUseCase implements UseCaseInterface
         $movement->isUnilateral = $input->isUnilateral;
         $movement->primaryStat = $input->primaryStat;
         $movement->secondaryStats = $input->getSecondaryStats();
+        // Refused by the validator when absent; the fallback only types it.
+        $movement->experienceBase = round($input->experienceBase ?? 1.0, CreateMovementDataInput::DECIMALS);
 
         $this->movementPersisterGateway->create($movement);
 

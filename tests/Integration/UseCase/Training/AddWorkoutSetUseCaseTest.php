@@ -9,6 +9,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\Training\WorkoutSetCreatedEvent;
 use App\Domain\DTO\Input\Training\AddWorkoutSetDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetMeasuresConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetTypeUsableConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetWeightPresentConstraint;
@@ -94,6 +95,7 @@ final class AddWorkoutSetUseCaseTest extends KernelTestCase
     /** A set added to a finished workout comes ticked: it needs its load at once. */
     public function testAFinishedWorkoutTakesNoSetWithoutItsLoad(): void
     {
+        $this->finishTheSeededWorkoutToday();
         $workout = $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class);
         $output = $this->useCase(GetWorkoutUseCase::class)->execute($this->currentUser($this->idOf($this->alice)), $workout->id ?? 0);
 
@@ -119,9 +121,10 @@ final class AddWorkoutSetUseCaseTest extends KernelTestCase
         }
     }
 
-    /** Everything stays editable once finished: a forgotten set is added afterwards. */
+    /** Everything stays editable the day it was finished: a forgotten set is added afterwards. */
     public function testAFinishedWorkoutStillTakesASet(): void
     {
+        $this->finishTheSeededWorkoutToday();
         $workout = $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class);
         $output = $this->useCase(GetWorkoutUseCase::class)->execute($this->currentUser($this->idOf($this->alice)), $workout->id ?? 0);
 
@@ -150,5 +153,20 @@ final class AddWorkoutSetUseCaseTest extends KernelTestCase
             fn () => $this->currentUser($this->idOf($this->alice)),
             fn (UserDataModel $currentUser) => $this->useCase(AddWorkoutSetUseCase::class)->execute($currentUser, $workout->id, $exerciseId, new AddWorkoutSetDataInput(reps: 5, weightInKilograms: 70.0)),
         );
+    }
+
+    /** Finished days ago, the seeded workout is frozen: refused on that alone. */
+    public function testItRefusesAFrozenWorkout(): void
+    {
+        $workoutId = $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class)->id ?? 0;
+        $workout = $this->useCase(GetWorkoutUseCase::class)->execute($this->currentUser($this->aliceId), $workoutId);
+
+        try {
+            $this->useCase(AddWorkoutSetUseCase::class)->execute($this->currentUser($this->aliceId), $workout->id, $workout->blocks[0]->exercises[0]->id, new AddWorkoutSetDataInput(reps: 6, weightInKilograms: 60.0));
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(AddWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['workout' => [WorkoutNotFrozenConstraint::FROZEN]], $exception->violations);
+        }
     }
 }

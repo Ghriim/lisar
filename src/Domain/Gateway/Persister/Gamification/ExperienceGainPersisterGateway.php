@@ -7,6 +7,7 @@ namespace App\Domain\Gateway\Persister\Gamification;
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
+use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 
 interface ExperienceGainPersisterGateway
 {
@@ -17,4 +18,7 @@ interface ExperienceGainPersisterGateway
 
     /** Takes back what a kept habit day earned: its gains, in one statement. */
     public function deleteAllForHabitEntry(HabitEntryDataModel $entry): void;
+
+    /** Takes back what a finished workout earned: its gains, in one statement. */
+    public function deleteAllForWorkout(WorkoutDataModel $workout): void;
 }

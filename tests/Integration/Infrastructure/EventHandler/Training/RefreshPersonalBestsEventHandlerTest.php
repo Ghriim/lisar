@@ -130,6 +130,7 @@ final class RefreshPersonalBestsEventHandlerTest extends KernelTestCase
      */
     public function testARecordTakenBackByAnotherWorkoutLeavesTheCount(): void
     {
+        $this->finishTheSeededWorkoutToday();
         $workout = $this->withHandlers(fn () => $this->addDoneSet($this->benchWorkout(), new AddWorkoutSetDataInput(reps: 8, weightInKilograms: 70.0)));
         $before = $this->summaryOf($workout->id)->personalBestCount;
         self::assertGreaterThan(0, $before);

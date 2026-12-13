@@ -177,6 +177,8 @@ export interface Movement {
     primaryStat: string
     /** None, one or two, never the primary one. */
     secondaryStats: string[]
+    /** What a set earns per unit of what it measures: base × every tracked measure. */
+    experienceBase: number
     isActive: boolean
 }
 
@@ -195,6 +197,7 @@ export interface MovementPayload {
     isUnilateral: boolean
     primaryStat: string
     secondaryStats: string[]
+    experienceBase: number | null
 }
 
 /** The physical stats a movement can feed, as the back-office words them. */

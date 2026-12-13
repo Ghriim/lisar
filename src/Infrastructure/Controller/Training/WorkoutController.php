@@ -159,7 +159,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: UpdateWorkoutDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'Updated; every field is replaced.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Name or note too long, or feeling out of 1–5.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Name or note too long, or feeling out of 1–5. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function updateWorkout(
         int $id,
         #[MapDataInput] UpdateWorkoutDataInput $input,
@@ -232,7 +232,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: AddWorkoutBlockDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'The workout, with the block added at the end.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'No movement, too many, duplicated, or one not offered.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'No movement, too many, duplicated, or one not offered. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function addWorkoutBlock(
         int $id,
         #[MapDataInput] AddWorkoutBlockDataInput $input,
@@ -246,7 +246,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: ReorderWorkoutBlocksDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, its blocks in the new order.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The list is not exactly the workout\'s blocks.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The list is not exactly the workout\'s blocks. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function reorderWorkoutBlocks(
         int $id,
         #[MapDataInput] ReorderWorkoutBlocksDataInput $input,
@@ -260,6 +260,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\Parameter(name: 'blockId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, without the block.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The workout is frozen: finished before today (`workout_frozen`).')]
     public function deleteWorkoutBlock(
         int $id,
         int $blockId,
@@ -274,7 +275,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: AddWorkoutExerciseDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'The workout, the movement added at the end of the block.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The movement is not offered.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The movement is not offered. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function addWorkoutExercise(
         int $id,
         int $blockId,
@@ -290,7 +291,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: UpdateWorkoutExerciseDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, with the note.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Note too long.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Note too long. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function updateWorkoutExercise(
         int $id,
         int $exerciseId,
@@ -305,6 +306,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\Parameter(name: 'exerciseId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, without the movement — and without its block, if it was the last one in it.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The workout is frozen: finished before today (`workout_frozen`).')]
     public function deleteWorkoutExercise(
         int $id,
         int $exerciseId,
@@ -319,7 +321,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: AddWorkoutSetDataInput::class))]
     #[OA\Response(response: Response::HTTP_CREATED, description: 'The workout, with the set added.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A measure missing or not tracked, out of bounds, or a set type unknown or retired.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A measure missing or not tracked, out of bounds, or a set type unknown or retired. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function addWorkoutSet(
         int $id,
         int $exerciseId,
@@ -335,7 +337,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: UpdateWorkoutSetDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, with the set corrected.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A measure missing or not tracked, out of bounds, or a set type unknown or retired.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A measure missing or not tracked, out of bounds, or a set type unknown or retired. Or the workout is frozen: finished before today (`workout_frozen`).')]
     public function updateWorkoutSet(
         int $id,
         int $setId,
@@ -350,6 +352,7 @@ final class WorkoutController extends AbstractBaseController
     #[OA\Parameter(name: 'setId', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The workout, without the set.', content: new OA\JsonContent(ref: new Model(type: WorkoutDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such workout on this account, or nothing with that id in it.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'The workout is frozen: finished before today (`workout_frozen`).')]
     public function deleteWorkoutSet(
         int $id,
         int $setId,

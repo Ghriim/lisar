@@ -13,8 +13,11 @@ use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\Factory\OutputFactory\Training\PersonalBestOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\SetTypeOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutSetOutputFactory;
+use App\Domain\Tracking\DayClock;
 use App\Domain\Training\PossiblePersonalBests;
+use App\Domain\Training\WorkoutFreeze;
 use DateTimeImmutable;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\ObjectMapper\ObjectMapper;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\PropertyAccess\PropertyAccess;
@@ -25,6 +28,12 @@ trait WorkoutOutputFactoriesTestTrait
     private function mapper(): ObjectMapperInterface
     {
         return new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor());
+    }
+
+    /** Today is 2026-09-30, in Paris: a workout finished that day can still be corrected. */
+    private function freeze(): WorkoutFreeze
+    {
+        return new WorkoutFreeze(new DayClock(new MockClock(new DateTimeImmutable('2026-09-30T20:00:00+00:00')), 'Europe/Paris'));
     }
 
     private function setFactory(): WorkoutSetOutputFactory

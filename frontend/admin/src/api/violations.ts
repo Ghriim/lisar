@@ -44,6 +44,8 @@ const MESSAGES: Record<string, string> = {
     secondary_stat_invalid: 'Stat secondaire inconnue.',
     secondary_stats_too_many: 'Deux stats secondaires au plus.',
     primary_stat_also_secondary: 'La stat principale ne peut pas être aussi secondaire.',
+    experience_base_required: 'Base d’expérience requise.',
+    experience_base_invalid: 'La base d’expérience va de 0,01 à 1000.',
     muscle_id_invalid: 'Muscle invalide.',
     equipment_not_found: 'Un équipement n’existe pas.',
     equipment_inactive: 'Un équipement est désactivé.',

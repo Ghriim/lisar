@@ -14,6 +14,7 @@ use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutExercisePersisterGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutExerciseProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
+use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\DeleteWorkoutExerciseValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -25,6 +26,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class DeleteWorkoutExerciseUseCase implements UseCaseInterface
 {
     public function __construct(
+        private WorkoutFreeze $workoutFreeze,
         private DeleteWorkoutExerciseValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutExerciseProviderGateway $workoutExerciseProviderGateway,
@@ -50,7 +52,7 @@ final readonly class DeleteWorkoutExerciseUseCase implements UseCaseInterface
             throw new DataModelNotFoundException(WorkoutExerciseDataModel::class);
         }
 
-        $this->validator->validate($currentUser, $workout, $exercise);
+        $this->validator->validate($currentUser, $workout, $exercise, $this->workoutFreeze->isFrozen($workout));
 
         $block = $exercise->block;
 

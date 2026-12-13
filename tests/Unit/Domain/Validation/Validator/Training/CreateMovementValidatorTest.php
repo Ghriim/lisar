@@ -191,6 +191,27 @@ final class CreateMovementValidatorTest extends TestCase
         }
     }
 
+    /** Required, from 0.01 to 1000. */
+    public function testItRejectsAnExperienceBaseMissingOrOutOfRange(): void
+    {
+        foreach ([[null, 'experience_base_required'], [0.0, 'experience_base_invalid'], [1000.5, 'experience_base_invalid']] as [$base, $violation]) {
+            try {
+                $this->validator->validate(
+                    $this->currentAdmin(),
+                    $this->input(experienceBase: $base),
+                    null,
+                    $this->family(1, true),
+                    $this->muscle(1),
+                    [$this->muscle(2)],
+                    [$this->equipment(1)],
+                );
+                self::fail('Expected ValidationException');
+            } catch (ValidationException $exception) {
+                self::assertSame(['experienceBase' => [$violation]], $exception->violations);
+            }
+        }
+    }
+
     public function testItAccumulatesEveryViolation(): void
     {
         $other = new MovementDataModel();
@@ -235,6 +256,7 @@ final class CreateMovementValidatorTest extends TestCase
         bool $tracksWeight = true,
         string $primaryStat = StatRegistry::STRENGTH,
         array $secondaryStats = [StatRegistry::ENDURANCE],
+        ?float $experienceBase = 0.05,
     ): CreateMovementDataInput {
         return new CreateMovementDataInput(
             $name,
@@ -248,6 +270,7 @@ final class CreateMovementValidatorTest extends TestCase
             $tracksWeight,
             primaryStat: $primaryStat,
             secondaryStats: $secondaryStats,
+            experienceBase: $experienceBase,
         );
     }
 

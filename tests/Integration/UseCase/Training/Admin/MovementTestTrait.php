@@ -40,6 +40,7 @@ trait MovementTestTrait
             tracksWeight: true,
             primaryStat: StatRegistry::STRENGTH,
             secondaryStats: [StatRegistry::ENDURANCE],
+            experienceBase: 0.05,
         );
     }
 

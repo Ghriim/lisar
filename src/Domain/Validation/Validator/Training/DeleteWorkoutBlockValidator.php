@@ -10,6 +10,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutBlockInWorkoutConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 
 /**
  * What `DeleteWorkoutBlockUseCase` checks before it acts: that the workout is the caller's.
@@ -19,9 +20,11 @@ final readonly class DeleteWorkoutBlockValidator
     public const string ERROR_CODE = 'delete_workout_block_invalid';
 
     /**
+     * @param bool $isFrozen whether the workout is past the day it was finished (WorkoutFreeze)
+     *
      * @throws ValidationException
      */
-    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, WorkoutBlockDataModel $block): void
+    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, WorkoutBlockDataModel $block, bool $isFrozen): void
     {
         $access = IsOwnerConstraint::validate($currentUser, $workout->owner);
         if ([] !== $access) {
@@ -32,6 +35,12 @@ final readonly class DeleteWorkoutBlockValidator
         $part = WorkoutBlockInWorkoutConstraint::validate($block, $workout);
         if ([] !== $part) {
             throw new ValidationException(self::ERROR_CODE, $part);
+        }
+
+        // Alone as well: once the workout is frozen, nothing about the request matters.
+        $frozen = WorkoutNotFrozenConstraint::validate($isFrozen);
+        if ([] !== $frozen) {
+            throw new ValidationException(self::ERROR_CODE, $frozen);
         }
     }
 }

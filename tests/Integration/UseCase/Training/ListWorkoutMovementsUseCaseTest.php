@@ -84,6 +84,7 @@ final class ListWorkoutMovementsUseCaseTest extends KernelTestCase
             tracksReps: true,
             tracksWeight: true,
             primaryStat: StatRegistry::STRENGTH,
+            experienceBase: 0.05,
         );
     }
 }

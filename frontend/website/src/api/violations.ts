@@ -51,6 +51,7 @@ const MESSAGES: Record<string, string> = {
     workout_empty: 'Une séance se termine avec au moins une série.',
     workout_has_incomplete_sets: 'Une série n’est pas encore validée : valide-la ou supprime-la.',
     workout_finished: 'La séance est terminée : ses séries sont toutes faites.',
+    workout_frozen: 'La séance est figée : elle ne se corrige que le jour où elle est terminée.',
     name_too_long: 'Ce nom est trop long.',
     note_too_long: 'Cinq mille caractères au maximum.',
     feeling_invalid: 'Ressenti attendu entre 1 et 5.',

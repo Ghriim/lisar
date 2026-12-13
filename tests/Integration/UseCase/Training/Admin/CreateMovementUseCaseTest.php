@@ -67,6 +67,7 @@ final class CreateMovementUseCaseTest extends KernelTestCase
         self::assertNull($movement->owner);
         self::assertCount(1, $movement->secondaryMuscles);
         self::assertSame([StatRegistry::STRENGTH, [StatRegistry::ENDURANCE]], [$movement->primaryStat, $movement->secondaryStats]);
+        self::assertSame(0.05, $movement->experienceBase);
     }
 
     /** No equipment at all is a bodyweight movement, and it is allowed. */

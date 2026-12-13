@@ -29,6 +29,7 @@ use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
 use App\Domain\DTO\Event\User\UserCreatedEvent;
 use App\Infrastructure\EventHandler\Gamification\EarnHabitExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnTaskExperienceEventHandler;
+use App\Infrastructure\EventHandler\Gamification\EarnWorkoutExperienceEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncHydrationHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncStepHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncWorkoutHabitsEventHandler;
@@ -65,6 +66,7 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
 
         $records = RefreshPersonalBestsEventHandler::class;
         $summary = RefreshWorkoutSummaryEventHandler::class;
+        $xp = EarnWorkoutExperienceEventHandler::class;
         $expected = [
             HabitEntryCreatedEvent::class => [EarnHabitExperienceEventHandler::class],
             HabitEntryUpdatedEvent::class => [EarnHabitExperienceEventHandler::class],
@@ -81,14 +83,14 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
             TaskUpdatedEvent::class => [EarnTaskExperienceEventHandler::class],
             TodoUpdatedEvent::class => [DeleteTodoPlanningEntriesEventHandler::class],
             UserCreatedEvent::class => [CreateDefaultTodoEventHandler::class],
-            WorkoutBlockDeletedEvent::class => [$records, $summary],
+            WorkoutBlockDeletedEvent::class => [$xp, $records, $summary],
             WorkoutCreatedEvent::class => [$summary],
             WorkoutDeletedEvent::class => [SyncWorkoutHabitsEventHandler::class, $records],
-            WorkoutExerciseDeletedEvent::class => [$records, $summary],
-            WorkoutSetCreatedEvent::class => [$records, $summary],
-            WorkoutSetDeletedEvent::class => [$records, $summary],
-            WorkoutSetUpdatedEvent::class => [$records, $summary],
-            WorkoutUpdatedEvent::class => [SyncWorkoutHabitsEventHandler::class, $records],
+            WorkoutExerciseDeletedEvent::class => [$xp, $records, $summary],
+            WorkoutSetCreatedEvent::class => [$xp, $records, $summary],
+            WorkoutSetDeletedEvent::class => [$xp, $records, $summary],
+            WorkoutSetUpdatedEvent::class => [$xp, $records, $summary],
+            WorkoutUpdatedEvent::class => [$xp, SyncWorkoutHabitsEventHandler::class, $records],
         ];
         foreach ($expected as &$handlerClasses) {
             sort($handlerClasses);

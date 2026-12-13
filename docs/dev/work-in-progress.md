@@ -52,8 +52,14 @@ Updated on 2026-12-10.
      `X-Level-Ups` idea); the website re-reads the status when it moved (`useExperienceSync`).
      Each level gained, global or a stat's, is announced by a `SystemNotices` message, from the
      status before and after (`levelUpsBetween`). Not yet tried by hand in a browser.
-  4. **Next**: what a workout earns, to settle with the user — then `WorkoutXpEvaluator`, which
-     will use `MovementExperienceSplit`.
+  4. **Done**: workouts earn (spec in `status.md` « A workout », settled with the user on
+     2026-12-13). Each movement carries an `experienceBase` (back-office); a done set earns it ×
+     every tracked measure (kg, km, minutes; distance × speed for distance and duration), each
+     movement entry rounded down, then split 70/30 (`MovementExperienceSplit`); +50 Volonté on
+     finishing. `WorkoutXpEvaluator`, `EarnWorkoutExperienceEventHandler`. A finished workout is
+     frozen from the next day (`WorkoutFreeze`, `workout_frozen`, `isFrozen` on its output): until
+     then a correction earns again; deleting it takes back its gains (`ON DELETE CASCADE`). Every
+     movement's base is 1 until the catalogue is tuned. Not yet tried by hand in a browser.
 - The schedule fields are repeated on each entry data model (no Embeddable: that would be a new
   kind of component, not approved). `PlanningScheduleDataInput` / `PlanningScheduleDataOutput`
   are the shared shapes; `PlanningEntryDataModelFactory::applySchedule`,

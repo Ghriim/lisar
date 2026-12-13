@@ -12,6 +12,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
 use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
+use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\ReorderWorkoutBlocksValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -22,6 +23,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class ReorderWorkoutBlocksUseCase implements UseCaseInterface
 {
     public function __construct(
+        private WorkoutFreeze $workoutFreeze,
         private ReorderWorkoutBlocksValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutBlockPersisterGateway $workoutBlockPersisterGateway,
@@ -40,7 +42,7 @@ final readonly class ReorderWorkoutBlocksUseCase implements UseCaseInterface
             throw new DataModelNotFoundException(WorkoutDataModel::class);
         }
 
-        $this->validator->validate($currentUser, $input, $workout);
+        $this->validator->validate($currentUser, $input, $workout, $this->workoutFreeze->isFrozen($workout));
 
         // The validator saw to it that the list names every block of the workout, each once.
         $positions = array_flip($input->blockIds);

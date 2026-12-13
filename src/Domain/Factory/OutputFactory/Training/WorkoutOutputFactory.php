@@ -12,6 +12,7 @@ use App\Domain\DTO\Output\Training\WorkoutBlockDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutExerciseDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutMovementDataOutput;
+use App\Domain\Training\WorkoutFreeze;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 /**
@@ -22,6 +23,7 @@ final readonly class WorkoutOutputFactory
     public function __construct(
         private ObjectMapperInterface $mapper,
         private WorkoutSetOutputFactory $workoutSetOutputFactory,
+        private WorkoutFreeze $workoutFreeze,
     ) {
     }
 
@@ -29,6 +31,7 @@ final readonly class WorkoutOutputFactory
     {
         $output = $this->mapper->map($workout, WorkoutDataOutput::class);
         $output->isInProgress = $workout->isInProgress();
+        $output->isFrozen = $this->workoutFreeze->isFrozen($workout);
         // Its id is on the workout's row: reading it loads nothing.
         $output->routineId = $workout->routine?->id;
 

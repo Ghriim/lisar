@@ -17,6 +17,9 @@ use function in_array;
  */
 final readonly class CreateMovementDataInput implements DataInputInterface
 {
+    /** How many decimals of the experience base are kept: the use case rounds to it. */
+    public const int DECIMALS = 2;
+
     /**
      * @param list<int>    $secondaryMuscleIds
      * @param list<int>    $equipmentIds       none at all: done with the body's own weight
@@ -62,6 +65,12 @@ final readonly class CreateMovementDataInput implements DataInputInterface
         #[Assert\Count(max: StatRegistry::MAX_SECONDARY_STATS, maxMessage: 'secondary_stats_too_many')]
         #[Assert\All([new Assert\Choice(choices: StatRegistry::PHYSICAL, message: 'secondary_stat_invalid')])]
         public array $secondaryStats = [],
+
+        // What a set earns per unit of what it measures. Defaulted only so the field can come
+        // last: absent is refused.
+        #[Assert\NotNull(message: 'experience_base_required')]
+        #[Assert\Range(notInRangeMessage: 'experience_base_invalid', min: 0.01, max: 1000)]
+        public ?float $experienceBase = null,
     ) {
     }
 

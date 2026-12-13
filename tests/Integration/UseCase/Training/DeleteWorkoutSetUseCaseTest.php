@@ -9,7 +9,9 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\Training\WorkoutSetDeletedEvent;
 use App\Domain\DTO\Input\Training\AddWorkoutSetDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetInWorkoutConstraint;
+use App\Domain\Validation\Validator\Training\DeleteWorkoutSetValidator;
 use App\Fixtures\Training\MovementFixtures;
 use App\Fixtures\Training\WorkoutFixtures;
 use App\Infrastructure\Exception\DataModelNotFoundException;
@@ -95,5 +97,20 @@ final class DeleteWorkoutSetUseCaseTest extends KernelTestCase
             fn () => $this->currentUser($this->idOf($this->alice)),
             fn (UserDataModel $currentUser) => $this->useCase(DeleteWorkoutSetUseCase::class)->execute($currentUser, $workout->id, $setId),
         );
+    }
+
+    /** Finished days ago, the seeded workout is frozen: refused on that alone. */
+    public function testItRefusesAFrozenWorkout(): void
+    {
+        $workoutId = $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class)->id ?? 0;
+        $workout = $this->useCase(GetWorkoutUseCase::class)->execute($this->currentUser($this->aliceId), $workoutId);
+
+        try {
+            $this->useCase(DeleteWorkoutSetUseCase::class)->execute($this->currentUser($this->aliceId), $workout->id, $workout->blocks[0]->exercises[0]->sets[0]->id);
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(DeleteWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['workout' => [WorkoutNotFrozenConstraint::FROZEN]], $exception->violations);
+        }
     }
 }

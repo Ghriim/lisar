@@ -17,6 +17,7 @@ use App\Domain\Gateway\Persister\Training\WorkoutSetPersisterGateway;
 use App\Domain\Gateway\Provider\Training\SetTypeProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutExerciseProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
+use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\AddWorkoutSetValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -31,6 +32,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class AddWorkoutSetUseCase implements UseCaseInterface
 {
     public function __construct(
+        private WorkoutFreeze $workoutFreeze,
         private AddWorkoutSetValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutExerciseProviderGateway $workoutExerciseProviderGateway,
@@ -57,7 +59,7 @@ final readonly class AddWorkoutSetUseCase implements UseCaseInterface
         }
 
         $setType = null === $input->setTypeId ? null : $this->setTypeProviderGateway->findOneById($input->setTypeId);
-        $this->validator->validate($currentUser, $workout, $exercise, $input, $setType);
+        $this->validator->validate($currentUser, $workout, $exercise, $input, $setType, $this->workoutFreeze->isFrozen($workout));
 
         $set = new WorkoutSetDataModel();
         $set->exercise = $exercise;

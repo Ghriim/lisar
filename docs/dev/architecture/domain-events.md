@@ -65,10 +65,11 @@ budget; one test checks the table below against the container. The how is in
 | Event | Raised by | Handled by |
 | --- | --- | --- |
 | `WorkoutCreatedEvent` | `WorkoutPersister::create` | `RefreshWorkoutSummaryEventHandler` |
-| `WorkoutSetCreatedEvent` · `WorkoutSetUpdatedEvent` · `WorkoutSetDeletedEvent` | `WorkoutSetPersister` | `RefreshPersonalBestsEventHandler`, `RefreshWorkoutSummaryEventHandler` |
-| `WorkoutExerciseDeletedEvent` | `WorkoutExercisePersister::delete` | `RefreshPersonalBestsEventHandler`, `RefreshWorkoutSummaryEventHandler` |
-| `WorkoutBlockDeletedEvent` | `WorkoutBlockPersister::delete` | `RefreshPersonalBestsEventHandler`, `RefreshWorkoutSummaryEventHandler` |
-| `WorkoutUpdatedEvent` · `WorkoutDeletedEvent` | `WorkoutPersister` | `RefreshPersonalBestsEventHandler`, `SyncWorkoutHabitsEventHandler` |
+| `WorkoutSetCreatedEvent` · `WorkoutSetUpdatedEvent` · `WorkoutSetDeletedEvent` | `WorkoutSetPersister` | `RefreshPersonalBestsEventHandler`, `RefreshWorkoutSummaryEventHandler`, `EarnWorkoutExperienceEventHandler` |
+| `WorkoutExerciseDeletedEvent` | `WorkoutExercisePersister::delete` | `RefreshPersonalBestsEventHandler`, `RefreshWorkoutSummaryEventHandler`, `EarnWorkoutExperienceEventHandler` |
+| `WorkoutBlockDeletedEvent` | `WorkoutBlockPersister::delete` | `RefreshPersonalBestsEventHandler`, `RefreshWorkoutSummaryEventHandler`, `EarnWorkoutExperienceEventHandler` |
+| `WorkoutUpdatedEvent` | `WorkoutPersister::update` | `RefreshPersonalBestsEventHandler`, `SyncWorkoutHabitsEventHandler`, `EarnWorkoutExperienceEventHandler` |
+| `WorkoutDeletedEvent` | `WorkoutPersister::delete` | `RefreshPersonalBestsEventHandler`, `SyncWorkoutHabitsEventHandler` |
 | `HydrationEntryCreatedEvent` · `HydrationEntryUpdatedEvent` · `HydrationEntryDeletedEvent` | `HydrationEntryPersister` | `SyncHydrationHabitsEventHandler` |
 | `StepDayCreatedEvent` · `StepDayUpdatedEvent` | `StepDayPersister` | `SyncStepHabitsEventHandler` |
 | `HabitSubscriptionCreatedEvent` | `HabitSubscriptionPersister::create` | `CreateDefaultHabitPlanningEntryEventHandler` |
@@ -94,6 +95,20 @@ saying whether the write keeps the day (`keeps`) or unkeeps it (`unkeeps`), read
 `EarnHabitExperienceEventHandler` write its gain, linked to the day: `HabitXpEvaluator` gives it,
 from the run in progress (`HabitRun`), which it reads off the habit's days back to where its
 planning starts (`HabitPlanningCalendar::historyStart`). On `unkeeps`, it deletes that day's gains in one statement.
+
+### What a workout earns
+
+A workout earns once, when it is finished: on `WorkoutUpdatedEvent` with `finishes`,
+`EarnWorkoutExperienceEventHandler` writes the gains `WorkoutXpEvaluator` gives it — one per stat,
+each movement's share through `MovementExperienceSplit`, plus Volonté's bonus — linked to the
+workout. A finished workout can still be corrected the day it was finished (`WorkoutFreeze`; the
+use cases refuse it after with `workout_frozen`), so its experience follows it that long: a set
+created, updated or deleted, a movement or a block deleted, on a finished workout, deletes its
+gains in one statement and writes them again from what the tree now holds. On a workout in
+progress, those events move nothing.
+
+Deleting a workout takes back what it earned, unlike a task: `experience_gain.workout_id` is
+`ON DELETE CASCADE`, and no handler is involved.
 
 What was earned reaches the person through the `X-Experience` header on the write's answer
 (`XpGainListener`, backend-architecture §6.13), never through the use case's output. How much is

@@ -30,6 +30,10 @@ final class WorkoutDataOutput
     #[Map(if: false)]
     public bool $isInProgress;
 
+    /** Finished before today: it can no longer be corrected, only done again or deleted. */
+    #[Map(if: false)]
+    public bool $isFrozen;
+
     /** The routine it was started from, while that routine exists; null otherwise. */
     #[Map(if: false)]
     public ?int $routineId = null;

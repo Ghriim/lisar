@@ -69,5 +69,8 @@ final class MovementDataOutput
      */
     public array $secondaryStats = [];
 
+    /** What a set earns per unit of what it measures, two decimals at most. */
+    public float $experienceBase;
+
     public bool $isActive;
 }

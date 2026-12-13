@@ -7,6 +7,7 @@ namespace App\Domain\Factory\DataModelFactory\Gamification;
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
+use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use DateTimeImmutable;
 
 /**
@@ -29,6 +30,15 @@ final readonly class ExperienceGainDataModelFactory
         $gain = $this->build($stat, $amount, $earnedAt);
         $gain->owner = $entry->subscription->owner;
         $gain->habitEntry = $entry;
+
+        return $gain;
+    }
+
+    public function buildForWorkout(WorkoutDataModel $workout, string $stat, int $amount, DateTimeImmutable $earnedAt): ExperienceGainDataModel
+    {
+        $gain = $this->build($stat, $amount, $earnedAt);
+        $gain->owner = $workout->owner;
+        $gain->workout = $workout;
 
         return $gain;
     }

@@ -60,6 +60,7 @@ final class UpdateMovementUseCaseTest extends KernelTestCase
             tracksWeight: true,
             primaryStat: StatRegistry::STRENGTH,
             secondaryStats: [StatRegistry::AGILITY, StatRegistry::ENDURANCE],
+            experienceBase: 2.456,
         ));
 
         self::assertSame('Push-up (weighted vest)', $output->name);
@@ -67,6 +68,8 @@ final class UpdateMovementUseCaseTest extends KernelTestCase
         self::assertSame(['Weighted vest'], array_map(static fn ($equipment) => $equipment->name, $output->equipments));
         self::assertTrue($output->tracksWeight);
         self::assertSame([StatRegistry::STRENGTH, [StatRegistry::AGILITY, StatRegistry::ENDURANCE]], [$output->primaryStat, $output->secondaryStats]);
+        // Kept to two decimals.
+        self::assertSame(2.46, $output->experienceBase);
 
         // Read back from the database, not from what the use case held: the links are changed in
         // place, and only what moved is written.
@@ -106,6 +109,7 @@ final class UpdateMovementUseCaseTest extends KernelTestCase
                 equipmentIds: [$vest->id ?? 0],
                 tracksReps: true,
                 primaryStat: StatRegistry::STRENGTH,
+                experienceBase: 2.0,
             ));
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
@@ -142,6 +146,7 @@ final class UpdateMovementUseCaseTest extends KernelTestCase
             tracksWeight: $reread->tracksWeight,
             primaryStat: $reread->primaryStat,
             secondaryStats: $reread->secondaryStats,
+            experienceBase: $reread->experienceBase,
         );
     }
 }

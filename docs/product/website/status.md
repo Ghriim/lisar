@@ -2,8 +2,8 @@
 
 `/statut` — the « Statut » window, as the System shows a hunter theirs: **a global level, and six
 stats in two groups**, each with its level and how far it is from the next. It is the first
-brick of the gamification — the *RPG* of *Life Is A RPG*. Tasks and habits earn experience
-([below](#what-earns-experience)); workouts are to be settled next.
+brick of the gamification — the *RPG* of *Life Is A RPG*. Tasks, habits and workouts earn
+experience ([below](#what-earns-experience)).
 
 ## The stats
 
@@ -35,7 +35,7 @@ The physical experience a movement earns is shared out:
 Experience is a whole number: a secondary's share is rounded down, and what rounding leaves goes
 to the primary, so that nothing is lost nor made up.
 
-How much a workout earns, and from what — sets, volume, duration — is for the gains to come.
+How much a movement earns in a workout is [below](#a-workout).
 
 ## What earns experience
 
@@ -82,12 +82,61 @@ the day kept — whatever the habit's rhythm:
   grows.
 - The run is the one the [habits panel](habits.md#the-panel) shows on each line, « série 12 j ».
 
+### A workout
+
+**A workout earns when it is finished**: what each of its movements earns, to that movement's
+stats, and **50 to Volonté** — going to train is doing what one said one would do. Nothing is
+earned while it runs; a workout abandoned earns nothing.
+
+**Each movement of the catalogue carries an experience base**, set in the
+[back-office](../admin/movements.md#a-movement). **A set earns its movement's base multiplied by
+every measure the movement tracks**, read in these units:
+
+| Measure | Read as |
+| --- | --- |
+| reps | reps, as typed — per side for a unilateral movement, which counts nothing twice: its base says what it is worth |
+| weight | kg |
+| distance | km |
+| duration | minutes |
+
+- **Distance and duration together count as distance × speed**, in km and km/h: the pace earns,
+  so 10 km in 50 minutes (10 × 12 = 120) earns more than 10 km in an hour (10 × 10 = 100).
+  Duration alone counts in minutes; distance alone, in km.
+- **A measure at zero leaves the product rather than cancelling it**: a dip with no added load
+  earns base × reps, the same dip with 10 kg earns base × reps × 10. Only the weight can be zero.
+- **A set's type changes nothing**: a warm-up set earns like any other, by its measures.
+
+A few examples:
+
+| Movement | Base | Set | Earns |
+| --- | --- | --- | --- |
+| Push-up (reps) | 2 | 20 reps | 2 × 20 = 40 |
+| Bench press (reps, weight) | 0.05 | 10 × 80 kg | 0.05 × 10 × 80 = 40 |
+| Plank (duration) | 20 | 1:30 | 20 × 1.5 = 30 |
+| Running (distance, duration) | 1 | 5 km in 30 min | 1 × 5 × 10 = 50 |
+
+**What a movement earns in a workout is the sum of its sets, rounded down** to a whole number,
+then [shared out between its stats](#a-movements-stats). The same movement twice in a workout is
+two entries, each rounded on its own.
+
+The base is the only lever: balancing one movement against another is set there, movement by
+movement, and a heavy lifter earns more than a beginner on the same movement — that is the point.
+
+**A workout's experience follows it while it can be corrected**, that is
+[the day it was finished](workouts.md#a-workout) only. Every correction that day — a set added,
+corrected or removed, a movement removed — takes back what the workout earned and earns it again
+by what it now holds, with the bases the movements have then. From the next day on it cannot be
+corrected any more, and what it earned stays. **Deleting a finished workout takes back all it
+earned**, the 50 of Volonté included, whatever its day.
+
 ### What was earned stays as it was earned
 
 **Experience is fixed when it is earned.** Changing a done task's priority or category, or a
-category's stat, moves nothing already earned. Taking the action back takes back exactly what it
+category's stat, or a movement's base or stats, moves nothing already earned — but for
+[a workout still being corrected](#a-workout), which earns again. Taking the action back takes back exactly what it
 earned; doing it again earns by what holds then. **Deleting is not taking back**: a done task
-deleted, or a TODO deleted with its tasks, keeps what it earned.
+deleted, or a TODO deleted with its tasks, keeps what it earned. A workout is the exception:
+deleting it takes back what it earned.
 
 ## Levels
 
@@ -98,8 +147,8 @@ level 10. The pace slows as one climbs.
 **The same curve holds for every stat and for the global level.** The global level adds up six
 stats' experience, so it climbs higher than any one of them: that is expected.
 
-**Experience follows what earned it.** An action taken back — a task reopened, a habit unticked —
-takes its experience back with it, levels included: a level can come down that way, and only that
+**Experience follows what earned it.** An action taken back — a task reopened, a habit unticked, a
+workout corrected or deleted — takes its experience back with it, levels included: a level can come down that way, and only that
 way. There is no penalty: a slot missed or a task overdue costs nothing.
 
 ## The window
@@ -135,6 +184,6 @@ opens `/statut`: that card is the window's only entry.
 
 ## Not here yet
 
-What a workout earns (to be settled once tasks and habits are done), penalties, a stat for the
+Penalties, a stat for the
 trackers, levels per group, titles, ranks or rewards attached to a level, and any history of
 what was earned.

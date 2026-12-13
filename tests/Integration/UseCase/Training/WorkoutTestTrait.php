@@ -19,6 +19,7 @@ use App\Domain\DTO\Output\Training\WorkoutCopyDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutSetDataOutput;
 use App\Domain\Gateway\Provider\Training\WorkoutSummaryProviderGateway;
+use App\Domain\Tracking\DayClock;
 use App\Fixtures\Training\MovementFixtures;
 use App\Fixtures\Training\WorkoutFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -59,6 +60,23 @@ trait WorkoutTestTrait
     }
 
     /** The seeded « Push » started again: a bench block, a push-up and farmer walk superset, every set still to do. */
+    /**
+     * The seeded workout, finished days ago, is frozen today. A test that corrects it moves its
+     * end to now, straight in the table: it was started days ago all the same.
+     */
+    private function finishTheSeededWorkoutToday(): void
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getConnection()->executeStatement(
+            'UPDATE workout SET finished_at = :now WHERE id = :id',
+            [
+                'now' => self::getContainer()->get(DayClock::class)->now()->format('Y-m-d H:i:s'),
+                'id' => $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class)->id,
+            ],
+        );
+        $entityManager->clear();
+    }
+
     private function inProgressPush(): WorkoutDataOutput
     {
         return $this->copy(WorkoutFixtures::ALICE_FINISHED)->workout;

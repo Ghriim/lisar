@@ -11,6 +11,7 @@ use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\Input\Training\UpdateWorkoutSetDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetInWorkoutConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetMeasuresConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetTypeUsableConstraint;
@@ -43,12 +44,24 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
+    /** Past the day it was finished: refused on that alone, whatever the call carries. */
+    public function testItRefusesAFrozenWorkout(): void
+    {
+        try {
+            $this->validate(new UpdateWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true), true);
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(UpdateWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['workout' => [WorkoutNotFrozenConstraint::FROZEN]], $exception->violations);
+        }
+    }
+
     /** Someone else's workout: refused on that alone, whatever else the call carries. */
     public function testItRefusesSomeoneElsesWorkout(): void
     {
         try {
             $workout = $this->workoutOf($this->anyCurrentUser());
-            $this->validator->validate($this->currentUser(99), $workout, $this->set($workout), new UpdateWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true));
+            $this->validator->validate($this->currentUser(99), $workout, $this->set($workout), new UpdateWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true), false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -63,7 +76,7 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
         $other = $this->workoutOf($this->anyCurrentUser());
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($other), new UpdateWorkoutSetDataInput(reps: 0), null);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($other), new UpdateWorkoutSetDataInput(reps: 0), null, false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -114,7 +127,7 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
         $set->isComplete = true;
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $set, new UpdateWorkoutSetDataInput(reps: 8), null);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $set, new UpdateWorkoutSetDataInput(reps: 8), null, false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['weightInKilograms' => [WorkoutSetWeightPresentConstraint::WEIGHT_REQUIRED]], $exception->violations);
@@ -143,10 +156,10 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
         }
     }
 
-    private function validate(UpdateWorkoutSetDataInput $input, ?SetTypeDataModel $setType): void
+    private function validate(UpdateWorkoutSetDataInput $input, ?SetTypeDataModel $setType, bool $isFrozen = false): void
     {
         $workout = $this->workoutOf($this->anyCurrentUser());
-        $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($workout), $input, $setType);
+        $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($workout), $input, $setType, $isFrozen);
     }
 
     private function bench(): MovementDataModel

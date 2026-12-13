@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Domain\Validation\Validator\Training;
 
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetInWorkoutConstraint;
 use App\Domain\Validation\Validator\Training\DeleteWorkoutSetValidator;
 use App\Tests\CurrentUserTrait;
@@ -22,14 +23,27 @@ final class DeleteWorkoutSetValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $workout = $this->workoutOf($this->currentUser(1));
-        (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($workout));
+        (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($workout), false);
+    }
+
+    /** Past the day it was finished: refused on that alone, whatever the call carries. */
+    public function testItRefusesAFrozenWorkout(): void
+    {
+        $workout = $this->workoutOf($this->currentUser(1));
+        try {
+            (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($workout), true);
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(DeleteWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['workout' => [WorkoutNotFrozenConstraint::FROZEN]], $exception->violations);
+        }
     }
 
     public function testItRefusesSomeoneElsesWorkout(): void
     {
         try {
             $workout = $this->workoutOf($this->currentUser(2));
-            (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($workout));
+            (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($workout), false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(DeleteWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -44,7 +58,7 @@ final class DeleteWorkoutSetValidatorTest extends TestCase
         $other = $this->workoutOf($this->currentUser(1));
 
         try {
-            (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($other));
+            (new DeleteWorkoutSetValidator())->validate($this->currentUser(1), $workout, $this->setIn($other), false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(DeleteWorkoutSetValidator::ERROR_CODE, $exception->errorCode);

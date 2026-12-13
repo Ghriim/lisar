@@ -343,6 +343,8 @@ export interface Workout {
     startedAt: string
     finishedAt: string | null
     isInProgress: boolean
+    /** Finished before today: it can no longer be corrected, only done again or deleted. */
+    isFrozen: boolean
     /** The routine it was started from, while that routine exists. */
     routineId: number | null
     blocks: WorkoutBlock[]

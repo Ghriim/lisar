@@ -22,6 +22,7 @@ only**, the ones every account is offered.
 | unilateral | done one side at a time |
 | primary stat | exactly one of Force, Endurance, Agilité; required, **nothing preselected** on a creation |
 | secondary stats | none, one or two, **never the primary one** — picking a stat as primary takes it out of the secondaries |
+| experience base | required, a decimal number with two digits at most, from 0.01 to 1000 (`experience_base_invalid`); **empty on a creation**, like every field; **1** on the movements that existed before it |
 | active | inactive: no longer offered to new workouts |
 
 The name is unique among common movements only, and the check is the application's, not a database
@@ -36,7 +37,13 @@ group, and both lists can be searched.
 The physical experience a workout earns goes to its movements' stats: all of it to the primary
 when there is no secondary, otherwise 70 % to the primary and 30 % split evenly between the
 secondaries — see [Statut](../website/status.md#a-movements-stats). The list shows the primary
-stat beside the family.
+stat and the experience base beside the family.
+
+How much a set earns is **the experience base multiplied by every measure the movement tracks**,
+in kg, km, km/h and minutes — see [Statut](../website/status.md#a-workout). The base is what
+balances movements against each other: about 2 for a push-up's reps, 0.05 for a bench press's
+reps × kg. Changing it moves nothing already earned, but for a workout still being corrected
+that day.
 
 ### What a set records
 

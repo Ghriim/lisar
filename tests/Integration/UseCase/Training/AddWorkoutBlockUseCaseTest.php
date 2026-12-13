@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\UseCase\Training;
 
+use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddWorkoutBlockDataInput;
 use App\Domain\DTO\Input\Training\AddWorkoutBlockExerciseDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Training\WorkoutMovementsOfferedConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\Training\AddWorkoutBlockValidator;
 use App\Fixtures\Training\MovementFixtures;
+use App\Fixtures\Training\WorkoutFixtures;
 use App\Infrastructure\HttpKernel\ArgumentResolver\DataInputValueResolver;
 use App\Tests\Integration\QueryCountTrait;
 use App\UseCase\Training\AddWorkoutBlockUseCase;
 use App\UseCase\Training\Admin\DeactivateMovementUseCase;
+use App\UseCase\Training\GetWorkoutUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
@@ -113,5 +117,20 @@ final class AddWorkoutBlockUseCaseTest extends KernelTestCase
                 new AddWorkoutBlockExerciseDataInput($this->movementId(MovementFixtures::FARMER_WALK_DUMBBELL)),
             ])),
         );
+    }
+
+    /** Finished days ago, the seeded workout is frozen: refused on that alone. */
+    public function testItRefusesAFrozenWorkout(): void
+    {
+        $workoutId = $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class)->id ?? 0;
+        $workout = $this->useCase(GetWorkoutUseCase::class)->execute($this->currentUser($this->aliceId), $workoutId);
+
+        try {
+            $this->useCase(AddWorkoutBlockUseCase::class)->execute($this->currentUser($this->aliceId), $workout->id, new AddWorkoutBlockDataInput([new AddWorkoutBlockExerciseDataInput($this->movementId(MovementFixtures::PUSH_UP))]));
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(AddWorkoutBlockValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['workout' => [WorkoutNotFrozenConstraint::FROZEN]], $exception->violations);
+        }
     }
 }

@@ -10,6 +10,7 @@ use App\Domain\DTO\Input\Training\AddWorkoutSetDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutExerciseInWorkoutConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetMeasuresConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetTypeUsableConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetWeightPresentConstraint;
@@ -42,12 +43,24 @@ final class AddWorkoutSetValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
+    /** Past the day it was finished: refused on that alone, whatever the call carries. */
+    public function testItRefusesAFrozenWorkout(): void
+    {
+        try {
+            $this->validate(new AddWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true), true);
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(AddWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['workout' => [WorkoutNotFrozenConstraint::FROZEN]], $exception->violations);
+        }
+    }
+
     /** Someone else's workout: refused on that alone, whatever else the call carries. */
     public function testItRefusesSomeoneElsesWorkout(): void
     {
         try {
             $workout = $this->workoutOf($this->anyCurrentUser());
-            $this->validator->validate($this->currentUser(99), $workout, $this->exerciseIn($workout, $this->bench()), new AddWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true));
+            $this->validator->validate($this->currentUser(99), $workout, $this->exerciseIn($workout, $this->bench()), new AddWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true), false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(AddWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -62,7 +75,7 @@ final class AddWorkoutSetValidatorTest extends TestCase
         $other = $this->workoutOf($this->anyCurrentUser());
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($other, $this->bench()), new AddWorkoutSetDataInput(reps: 0), null);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($other, $this->bench()), new AddWorkoutSetDataInput(reps: 0), null, false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(AddWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -112,7 +125,7 @@ final class AddWorkoutSetValidatorTest extends TestCase
         $workout->finishedAt = new DateTimeImmutable('2026-09-30T17:00:00+00:00');
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout, $this->bench()), new AddWorkoutSetDataInput(reps: 8), null);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout, $this->bench()), new AddWorkoutSetDataInput(reps: 8), null, false);
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['weightInKilograms' => [WorkoutSetWeightPresentConstraint::WEIGHT_REQUIRED]], $exception->violations);
@@ -141,10 +154,10 @@ final class AddWorkoutSetValidatorTest extends TestCase
         }
     }
 
-    private function validate(AddWorkoutSetDataInput $input, ?SetTypeDataModel $setType): void
+    private function validate(AddWorkoutSetDataInput $input, ?SetTypeDataModel $setType, bool $isFrozen = false): void
     {
         $workout = $this->workoutOf($this->anyCurrentUser());
-        $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout, $this->bench()), $input, $setType);
+        $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout, $this->bench()), $input, $setType, $isFrozen);
     }
 
     private function bench(): MovementDataModel

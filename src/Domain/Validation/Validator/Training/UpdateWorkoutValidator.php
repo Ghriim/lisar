@@ -9,6 +9,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\UpdateWorkoutDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\AbstractBaseValidator;
 
 /**
@@ -21,13 +22,21 @@ final readonly class UpdateWorkoutValidator extends AbstractBaseValidator
     public const string ERROR_CODE = 'update_workout_invalid';
 
     /**
+     * @param bool $isFrozen whether the workout is past the day it was finished (WorkoutFreeze)
+     *
      * @throws ValidationException
      */
-    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, UpdateWorkoutDataInput $input): void
+    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, UpdateWorkoutDataInput $input, bool $isFrozen): void
     {
         $access = IsOwnerConstraint::validate($currentUser, $workout->owner);
         if ([] !== $access) {
             throw new ValidationException(self::ERROR_CODE, $access);
+        }
+
+        // Alone as well: once the workout is frozen, nothing about the request matters.
+        $frozen = WorkoutNotFrozenConstraint::validate($isFrozen);
+        if ([] !== $frozen) {
+            throw new ValidationException(self::ERROR_CODE, $frozen);
         }
 
         $violations = $this->getViolations($input);

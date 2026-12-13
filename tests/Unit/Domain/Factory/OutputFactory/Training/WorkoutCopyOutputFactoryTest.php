@@ -18,7 +18,7 @@ final class WorkoutCopyOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutCopyOutputFactory(new WorkoutOutputFactory($this->mapper(), $this->setFactory()));
+        $this->factory = new WorkoutCopyOutputFactory(new WorkoutOutputFactory($this->mapper(), $this->setFactory(), $this->freeze()));
     }
 
     public function testItBuildsTheCopyAndNamesWhatWasLeftOut(): void

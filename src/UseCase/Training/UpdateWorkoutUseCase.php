@@ -12,6 +12,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
 use App\Domain\Gateway\Persister\Training\WorkoutPersisterGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
+use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\UpdateWorkoutValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -23,6 +24,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class UpdateWorkoutUseCase implements UseCaseInterface
 {
     public function __construct(
+        private WorkoutFreeze $workoutFreeze,
         private UpdateWorkoutValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutPersisterGateway $workoutPersisterGateway,
@@ -41,7 +43,7 @@ final readonly class UpdateWorkoutUseCase implements UseCaseInterface
             throw new DataModelNotFoundException(WorkoutDataModel::class);
         }
 
-        $this->validator->validate($currentUser, $workout, $input);
+        $this->validator->validate($currentUser, $workout, $input, $this->workoutFreeze->isFrozen($workout));
 
         $workout->name = $input->getName();
         $workout->note = $input->getNote();

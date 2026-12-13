@@ -2566,6 +2566,7 @@ Use case: `ListMovementsForAdminUseCase`.
         "secondaryStats": [
             "endurance"
         ],
+        "experienceBase": 1,
         "isActive": false
     }
 ]
@@ -2595,6 +2596,7 @@ Use case: `CreateMovementUseCase`.
 | `isUnilateral` | body | boolean | no | default `false` |
 | `primaryStat` | body | string (`strength` \| `endurance` \| `agility`) | no | default `""` |
 | `secondaryStats` | body | list<string> | no |  |
+| `experienceBase` | body | number | yes | min 0.01, max 1000; two decimals kept |
 
 **`201`** — Created, and active.
 
@@ -2643,6 +2645,7 @@ Use case: `CreateMovementUseCase`.
     "secondaryStats": [
         "endurance"
     ],
+    "experienceBase": 1,
     "isActive": false
 }
 ```
@@ -2674,6 +2677,7 @@ Use case: `UpdateMovementUseCase`.
 | `isUnilateral` | body | boolean | no | default `false` |
 | `primaryStat` | body | string (`strength` \| `endurance` \| `agility`) | no | default `""` |
 | `secondaryStats` | body | list<string> | no |  |
+| `experienceBase` | body | number | yes | min 0.01, max 1000; two decimals kept |
 
 **`200`** — Updated.
 
@@ -2722,6 +2726,7 @@ Use case: `UpdateMovementUseCase`.
     "secondaryStats": [
         "endurance"
     ],
+    "experienceBase": 1,
     "isActive": false
 }
 ```
@@ -2787,6 +2792,7 @@ Use case: `DeactivateMovementUseCase`.
     "secondaryStats": [
         "endurance"
     ],
+    "experienceBase": 1,
     "isActive": false
 }
 ```
@@ -2852,6 +2858,7 @@ Use case: `ActivateMovementUseCase`.
     "secondaryStats": [
         "endurance"
     ],
+    "experienceBase": 1,
     "isActive": false
 }
 ```
@@ -3681,6 +3688,7 @@ Use case: `StartWorkoutFromRoutineUseCase`.
         "startedAt": "2026-12-13T09:30:00+01:00",
         "finishedAt": "2026-12-13T09:30:00+01:00",
         "isInProgress": false,
+        "isFrozen": false,
         "routineId": 1,
         "blocks": [
             {
@@ -4134,6 +4142,7 @@ Use case: `StartWorkoutUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4180,6 +4189,7 @@ Use case: `CopyWorkoutUseCase`.
         "startedAt": "2026-12-13T09:30:00+01:00",
         "finishedAt": "2026-12-13T09:30:00+01:00",
         "isInProgress": false,
+        "isFrozen": false,
         "routineId": 1,
         "blocks": [
             {
@@ -4219,6 +4229,7 @@ No parameter.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4297,6 +4308,7 @@ No parameter.
         "secondaryStats": [
             "endurance"
         ],
+        "experienceBase": 1,
         "isActive": false
     }
 ]
@@ -4349,6 +4361,7 @@ Use case: `GetWorkoutUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4397,6 +4410,7 @@ Use case: `UpdateWorkoutUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4417,7 +4431,7 @@ Use case: `UpdateWorkoutUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` Name or note too long, or feeling out of 1–5.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` Name or note too long, or feeling out of 1–5. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `POST /api/me/workouts/{id}/finish`
 
@@ -4442,6 +4456,7 @@ Use case: `FinishWorkoutUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4668,6 +4683,7 @@ Use case: `AddWorkoutBlockUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4688,7 +4704,7 @@ Use case: `AddWorkoutBlockUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` No movement, too many, duplicated, or one not offered.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` No movement, too many, duplicated, or one not offered. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `PUT /api/me/workouts/{id}/blocks/order`
 
@@ -4714,6 +4730,7 @@ Use case: `ReorderWorkoutBlocksUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4734,7 +4751,7 @@ Use case: `ReorderWorkoutBlocksUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The list is not exactly the workout's blocks.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The list is not exactly the workout's blocks. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `DELETE /api/me/workouts/{id}/blocks/{blockId}`
 
@@ -4760,6 +4777,7 @@ Use case: `DeleteWorkoutBlockUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4780,7 +4798,7 @@ Use case: `DeleteWorkoutBlockUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The workout is frozen: finished before today (`workout_frozen`).
 
 ### `POST /api/me/workouts/{id}/blocks/{blockId}/exercises`
 
@@ -4808,6 +4826,7 @@ Use case: `AddWorkoutExerciseUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4828,7 +4847,7 @@ Use case: `AddWorkoutExerciseUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The movement is not offered.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The movement is not offered. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `PUT /api/me/workouts/{id}/exercises/{exerciseId}`
 
@@ -4856,6 +4875,7 @@ Use case: `UpdateWorkoutExerciseUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4876,7 +4896,7 @@ Use case: `UpdateWorkoutExerciseUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` Note too long.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` Note too long. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `DELETE /api/me/workouts/{id}/exercises/{exerciseId}`
 
@@ -4902,6 +4922,7 @@ Use case: `DeleteWorkoutExerciseUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4922,7 +4943,7 @@ Use case: `DeleteWorkoutExerciseUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The workout is frozen: finished before today (`workout_frozen`).
 
 ### `POST /api/me/workouts/{id}/exercises/{exerciseId}/sets`
 
@@ -4954,6 +4975,7 @@ Use case: `AddWorkoutSetUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -4974,7 +4996,7 @@ Use case: `AddWorkoutSetUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` A measure missing or not tracked, out of bounds, or a set type unknown or retired.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` A measure missing or not tracked, out of bounds, or a set type unknown or retired. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `PUT /api/me/workouts/{id}/sets/{setId}`
 
@@ -5006,6 +5028,7 @@ Use case: `UpdateWorkoutSetUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -5026,7 +5049,7 @@ Use case: `UpdateWorkoutSetUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it. · `422` A measure missing or not tracked, out of bounds, or a set type unknown or retired.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` A measure missing or not tracked, out of bounds, or a set type unknown or retired. Or the workout is frozen: finished before today (`workout_frozen`).
 
 ### `DELETE /api/me/workouts/{id}/sets/{setId}`
 
@@ -5052,6 +5075,7 @@ Use case: `DeleteWorkoutSetUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -5072,7 +5096,7 @@ Use case: `DeleteWorkoutSetUseCase`.
 }
 ```
 
-Errors: `404` No such workout on this account, or nothing with that id in it.
+Errors: `404` No such workout on this account, or nothing with that id in it. · `422` The workout is frozen: finished before today (`workout_frozen`).
 
 ### `POST /api/me/workouts/{id}/sets/{setId}/complete`
 
@@ -5098,6 +5122,7 @@ Use case: `CompleteWorkoutSetUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {
@@ -5144,6 +5169,7 @@ Use case: `UncompleteWorkoutSetUseCase`.
     "startedAt": "2026-12-13T09:30:00+01:00",
     "finishedAt": "2026-12-13T09:30:00+01:00",
     "isInProgress": false,
+    "isFrozen": false,
     "routineId": 1,
     "blocks": [
         {

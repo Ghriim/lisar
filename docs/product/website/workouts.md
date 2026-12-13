@@ -29,7 +29,9 @@ A workout in progress is not part of the history yet. It joins it when it is fin
 ## The workout, on screen
 
 On `/workouts/:id`, the one in progress and a past one are **the same sheet**: everything stays
-editable once finished.
+editable once finished, **until the end of the day it was finished**
+([below](#a-workout)). From the next day on, the sheet is read only: no pencil, no plus, no
+arrows, no bin on blocks, movements or sets — the workout itself can still be deleted.
 
 - **Its panel** carries its name, and lists every field: start, end (« En cours » while it runs),
   duration — **ticking every half minute** while it runs — feeling and note, and, for a workout
@@ -133,8 +135,16 @@ as a stopwatch reads (« 1:30 »).
 | finished | set when it is finished, **never rewritten** |
 
 It is **logged live**: started now — empty, [from a past workout](#starting-from-a-past-workout),
-or [from a routine](routines.md#starting-a-workout-from-a-routine) — filled set by set, then finished. Nothing is entered after the fact as a form. Everything stays editable once it is finished (sets,
-movements, notes, feeling); only the two moments are fixed.
+or [from a routine](routines.md#starting-a-workout-from-a-routine) — filled set by set, then finished. Nothing is entered after the fact as a form. Everything stays editable once it is
+finished (sets, movements, notes, feeling) **for the rest of the day it was finished**; only the
+two moments are fixed.
+
+- **From the next day on, a finished workout is frozen**: every correction — its name, note or
+  feeling, a block, a movement, a set — is refused (`workout_frozen`). It can still be done again
+  and deleted. A workout in progress is never frozen, however long ago it was started: it is
+  frozen from the day after it is finished.
+- **What it earns** follows it while it can be corrected: see
+  [Statut](status.md#a-workout).
 
 - **One workout in progress at a time.** Starting a second is refused
   (`workout_already_in_progress`); the first is finished or abandoned first.
@@ -144,7 +154,8 @@ movements, notes, feeling); only the two moments are fixed.
   (`workout_has_incomplete_sets`): one not done is done or removed first. Finishing one already
   finished changes nothing.
 - **Abandoning** the one in progress deletes it, with everything logged in it. A finished
-  workout can be deleted the same way.
+  workout can be deleted the same way, frozen or not, and **takes back the experience it
+  earned**.
 
 ## Blocks and supersets
 
@@ -195,8 +206,8 @@ On top of the measures, and both optional:
 **A unilateral movement's set covers both sides**, and its reps count per side: the front reads
 it « 10 reps / côté ». No side is recorded.
 
-Sets come in the order they were logged. A set can be corrected or removed at any time, during
-the workout or after. Correcting one replaces its measures, RPE and type whole — not whether it
+Sets come in the order they were logged. A set can be corrected or removed during the workout or
+after, [until it is frozen](#a-workout). Correcting one replaces its measures, RPE and type whole — not whether it
 was done.
 
 **A set is logged before it is done, and ticked once it is** — its measures are what is about to

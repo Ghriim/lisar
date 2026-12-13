@@ -13,6 +13,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutBlockInWorkoutConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutMovementsOfferedConstraint;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\AbstractBaseValidator;
 
 /**
@@ -25,9 +26,11 @@ final readonly class AddWorkoutExerciseValidator extends AbstractBaseValidator
     public const string ERROR_CODE = 'add_workout_exercise_invalid';
 
     /**
+     * @param bool $isFrozen whether the workout is past the day it was finished (WorkoutFreeze)
+     *
      * @throws ValidationException
      */
-    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, WorkoutBlockDataModel $block, AddWorkoutExerciseDataInput $input, ?MovementDataModel $offered): void
+    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, WorkoutBlockDataModel $block, AddWorkoutExerciseDataInput $input, ?MovementDataModel $offered, bool $isFrozen): void
     {
         $access = IsOwnerConstraint::validate($currentUser, $workout->owner);
         if ([] !== $access) {
@@ -38,6 +41,12 @@ final readonly class AddWorkoutExerciseValidator extends AbstractBaseValidator
         $part = WorkoutBlockInWorkoutConstraint::validate($block, $workout);
         if ([] !== $part) {
             throw new ValidationException(self::ERROR_CODE, $part);
+        }
+
+        // Alone as well: once the workout is frozen, nothing about the request matters.
+        $frozen = WorkoutNotFrozenConstraint::validate($isFrozen);
+        if ([] !== $frozen) {
+            throw new ValidationException(self::ERROR_CODE, $frozen);
         }
 
         $violations = $this->getViolations($input);
