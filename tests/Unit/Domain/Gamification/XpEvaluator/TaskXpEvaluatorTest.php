@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
-/** 20 low, 30 normal, 50 high, to the category's stat — Volonté in none; a subtask earns nothing. */
+/** 20 low, 30 normal, 50 high, to the category's stat — Volonté in none; a subtask as much as a task. */
 final class TaskXpEvaluatorTest extends TestCase
 {
     private const string NOW = '2026-12-13T10:00:00+00:00';
@@ -52,12 +52,26 @@ final class TaskXpEvaluatorTest extends TestCase
         self::assertSame($amount, $gains[0]->amount);
     }
 
-    public function testASubtaskEarnsNothing(): void
+    public function testASubtaskEarnsByItsOwnPriorityInItsOwnCategorysStat(): void
     {
-        $task = $this->task();
-        $task->parent = new TaskDataModel();
+        $parentCategory = new CategoryDataModel();
+        $parentCategory->stat = StatRegistry::STRENGTH;
+        $parent = $this->task();
+        $parent->priority = TaskPriorityRegistry::HIGH;
+        $parent->category = $parentCategory;
 
-        self::assertSame([], $this->evaluator->evaluate($task));
+        $category = new CategoryDataModel();
+        $category->stat = StatRegistry::SPIRIT;
+        $task = $this->task();
+        $task->parent = $parent;
+        $task->priority = TaskPriorityRegistry::LOW;
+        $task->category = $category;
+
+        $gains = $this->evaluator->evaluate($task);
+
+        self::assertCount(1, $gains);
+        self::assertSame(20, $gains[0]->amount);
+        self::assertSame(StatRegistry::SPIRIT, $gains[0]->stat);
     }
 
     public function testItFeedsItsCategorysStat(): void

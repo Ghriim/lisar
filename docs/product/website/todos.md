@@ -182,7 +182,8 @@ sous-tâche**, **supprimer**. Editing does not open a second window:
 the same one becomes the form. Deleting asks first, and says what it takes with it.
 
 **Each subtask carries its own actions there too** — terminer, modifier, supprimer — so working
-through a task's subtasks does not mean closing and reopening windows. The list behind updates
+through a task's subtasks does not mean closing and reopening windows. Next to its state, each
+subtask shows what it earns, as a task's line does: `+20 XP` ([what a task earns](status.md#a-task)). The list behind updates
 as they are ticked off, and so does the window: it re-reads the task rather than showing what it
 was when it opened.
 

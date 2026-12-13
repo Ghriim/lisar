@@ -18,6 +18,7 @@ import {
 } from '../../components'
 import { useTodos } from '../todos/queries'
 import { useCompleteTask, useDeleteTask, useFavoriteTask, useReopenTask, useTask, useUnfavoriteTask } from './queries'
+import { formatExperience, taskExperience } from './taskExperience'
 import { formatDay, isOverdue, priorityDisplay, stateDisplay } from './taskDisplay'
 
 interface TaskDetailProps {
@@ -218,7 +219,12 @@ function SubtaskRow({ subtask, onEdit, onDelete }: SubtaskRowProps) {
             title={subtask.title}
             muted={subtask.state === 'done'}
             accent={priorityDisplay(subtask.priority).colour}
-            meta={<StateChip colour={state.colour}>{state.label}</StateChip>}
+            meta={
+                <>
+                    <StateChip colour={state.colour}>{state.label}</StateChip>
+                    <span className="task-row-xp">{formatExperience(taskExperience(subtask))}</span>
+                </>
+            }
             actions={
                 <>
                     {subtask.state === 'done' ? (

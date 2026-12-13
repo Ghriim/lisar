@@ -24,8 +24,9 @@ final class TaskDataOutput
     #[Map(if: false)]
     public string $state;
 
-    /** What it earns once done, by its priority; null on a subtask, which earns nothing. */
-    public ?int $experience = null;
+    /** What it earns once done, by its priority — a subtask as much as a task. */
+    #[Map(if: false)]
+    public int $experience;
 
     /** One of TaskPriorityRegistry: always one. */
     public string $priority;

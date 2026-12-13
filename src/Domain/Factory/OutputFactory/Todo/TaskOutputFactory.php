@@ -59,11 +59,12 @@ final readonly class TaskOutputFactory
         return $output;
     }
 
-    /** What the task earns once done, or null for a subtask, which earns nothing. */
-    private function experienceOf(TaskDataModel $task): ?int
+    /** What the task earns once done. */
+    private function experienceOf(TaskDataModel $task): int
     {
-        $gains = $this->taskXpEvaluator->evaluate($task);
-
-        return [] === $gains ? null : array_sum(array_map(static fn (ExperienceGainDataModel $gain): int => $gain->amount, $gains));
+        return array_sum(array_map(
+            static fn (ExperienceGainDataModel $gain): int => $gain->amount,
+            $this->taskXpEvaluator->evaluate($task),
+        ));
     }
 }

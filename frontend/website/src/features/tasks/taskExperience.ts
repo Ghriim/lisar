@@ -1,7 +1,7 @@
 import type { Task } from '../../api/types'
 
-/** What ticking a task off earns, as the API says: by its priority. Null on a subtask, which earns nothing. */
-export function taskExperience(task: Task): number | null {
+/** What ticking a task off earns, as the API says: by its priority, a subtask as much as a task. */
+export function taskExperience(task: Task): number {
     return task.experience
 }
 

@@ -81,8 +81,8 @@ budget; one test checks the table below against the container. The how is in
 
 `TaskPersister::update` says whether the write is the one marking the task done (`completes`) or
 the one reopening it (`reopens`), both read from `completedAt`'s original value. On `completes`,
-`EarnTaskExperienceEventHandler` writes the gains `TaskXpEvaluator` gives it (a root task: by
-its priority, to its category's stat; a subtask: none), linked to the task; on `reopens`, it deletes that task's gains in
+`EarnTaskExperienceEventHandler` writes the gains `TaskXpEvaluator` gives it (by its priority,
+to its category's stat, a subtask as much as a task), linked to the task; on `reopens`, it deletes that task's gains in
 one statement. Any other write of the task moves nothing: what was earned stays as it was earned.
 Deleting a done task keeps its gain — the link alone is cleared (`ON DELETE SET NULL`).
 

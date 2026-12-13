@@ -54,7 +54,8 @@ How much a workout earns, and from what — sets, volume, duration — is for th
 **A task earns when it is done, by its priority** — which it always has: **20** low, **30**
 normal, **50** high. All of it goes to its category's stat.
 
-- **Only a root task earns.** Its subtasks only break it down: ticking them earns nothing.
+- **A subtask earns too, like any task**: by its own priority, to its own category's stat. Its
+  parent still earns in full when it is closed.
 - A task made by a [planning entry](planning.md) earns like any other.
 - What it earns is shown on its line before it is done: `+30 XP`.
 

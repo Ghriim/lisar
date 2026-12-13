@@ -27,8 +27,10 @@ use LogicException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * A done root task earns by its priority, to its category's stat: Alice's present is high
- * priority, filed in Home (Volonté) — 50; her invoice, done already, is normal, filed in Work.
+ * A done task earns by its priority, to its category's stat, a subtask as much as a task: Alice's
+ * present is high priority, filed in Home (Volonté) — 50; her invoice, done already, is normal,
+ * filed in Work. Packing the kitchen, a subtask of moving the flat (high, Home), is low and filed
+ * in nothing — 20 to Volonté.
  */
 final class EarnTaskExperienceEventHandlerTest extends KernelTestCase
 {
@@ -54,13 +56,21 @@ final class EarnTaskExperienceEventHandlerTest extends KernelTestCase
         self::assertSame([StatRegistry::WILLPOWER => 50], $this->experience());
     }
 
-    public function testASubtaskDoneEarnsNothing(): void
+    public function testASubtaskDoneEarnsByItsOwnPriorityInItsOwnCategorysStat(): void
     {
         $event = $this->eventRaisedBy(TaskUpdatedEvent::class, fn () => $this->complete(TaskFixtures::ALICE_SUBTASK_OPEN));
 
         self::assertTrue($event->completes);
         $this->handle($event);
-        self::assertSame([], $this->experience());
+        self::assertSame([StatRegistry::WILLPOWER => 20], $this->experience());
+    }
+
+    public function testTheParentOfSubtasksStillEarnsInFull(): void
+    {
+        $this->handle($this->eventRaisedBy(TaskUpdatedEvent::class, fn () => $this->complete(TaskFixtures::ALICE_SUBTASK_OPEN)));
+        $this->handle($this->eventRaisedBy(TaskUpdatedEvent::class, fn () => $this->complete(TaskFixtures::ALICE_WITH_SUBTASKS)));
+
+        self::assertSame([StatRegistry::WILLPOWER => 20 + 50], $this->experience());
     }
 
     public function testReopeningTakesBackWhatItEarned(): void

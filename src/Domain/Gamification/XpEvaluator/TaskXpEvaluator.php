@@ -13,9 +13,9 @@ use App\Domain\Tracking\DayClock;
 
 /**
  * What a done task earns, and where: by its priority — 20 low, 30 normal, 50 high — to its
- * category's stat, Volonté when it is filed in none. Only a root task earns: its subtasks only
- * break it down. A task not done yet is answered too — what it would earn, which its line shows —
- * as earned now.
+ * category's stat, Volonté when it is filed in none. A subtask earns the same way, by its own
+ * priority and category, and its parent still earns in full when closed. A task not done yet is
+ * answered too — what it would earn, which its line shows — as earned now.
  *
  * @implements XpEvaluatorInterface<TaskDataModel>
  */
@@ -35,10 +35,6 @@ final readonly class TaskXpEvaluator implements XpEvaluatorInterface
 
     public function evaluate(DataModelInterface $source): array
     {
-        if (true === $source->isSubtask()) {
-            return [];
-        }
-
         return [
             $this->experienceGainDataModelFactory->buildForTask(
                 $source,

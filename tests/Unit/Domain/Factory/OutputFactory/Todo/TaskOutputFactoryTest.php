@@ -131,6 +131,17 @@ final class TaskOutputFactoryTest extends TestCase
         self::assertSame([], $output->subtasks[0]->subtasks);
     }
 
+    public function testASubtaskShowsWhatItEarns(): void
+    {
+        $task = $this->buildTask('Move the flat');
+        $subtask = $this->buildTask('Pack the kitchen', id: 2);
+        $subtask->parent = $task;
+        $subtask->priority = TaskPriorityRegistry::LOW;
+        $task->subtasks->add($subtask);
+
+        self::assertSame(20, $this->factory->buildOne($task)->subtasks[0]->experience);
+    }
+
     public function testItBuildsManyOutputs(): void
     {
         $outputs = $this->factory->buildMany([
