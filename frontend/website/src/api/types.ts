@@ -198,9 +198,13 @@ export interface HabitSubscription {
     trackerKind: string | null
     trackerThreshold: number | null
     category: Category | null
+    /** The stat it feeds: its category's, Volonté without one. */
+    stat: string
     isSubscribed: boolean
     /** Each of its planning entries' schedule, for display; empty when it is not kept. */
     schedules: PlanningSchedule[]
+    /** A kept habit's line, as the dashboard draws it — its week, its run, today; null when it is not kept. */
+    kept: Habit | null
 }
 
 /** A set type from the back-office list: a name, and a colour code this front end paints. */

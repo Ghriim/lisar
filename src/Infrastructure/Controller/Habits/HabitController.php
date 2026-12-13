@@ -54,7 +54,7 @@ final class HabitController extends AbstractBaseController
     #[Route('/api/me/habits/subscriptions', methods: Request::METHOD_GET)]
     #[OA\Response(
         response: Response::HTTP_OK,
-        description: 'The catalogue to subscribe from, each habit flagged as kept or not, a kept one with its schedules.',
+        description: 'The catalogue, each habit with the stat it feeds, flagged as kept or not, a kept one with its schedules and its line (its week, its run, today).',
         content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: HabitSubscriptionDataOutput::class))),
     )]
     public function listHabitSubscriptions(ListHabitSubscriptionsUseCase $useCase): JsonResponse

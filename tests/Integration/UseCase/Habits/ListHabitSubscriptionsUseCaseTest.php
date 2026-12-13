@@ -6,8 +6,11 @@ namespace App\Tests\Integration\UseCase\Habits;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Habits\CreateHabitDataInput;
+use App\Domain\Factory\OutputFactory\Habits\HabitOutputFactory;
+use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Habits\HabitSourceRegistry;
 use App\Domain\Registry\Planning\PlanningRuleRegistry;
+use App\Fixtures\Habits\HabitFixtures;
 use App\Fixtures\Habits\HabitSubscriptionFixtures;
 use App\Fixtures\Planning\HabitPlanningEntryFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -15,10 +18,11 @@ use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Habits\Admin\CreateHabitUseCase;
+use App\UseCase\Habits\CompleteHabitUseCase;
 use App\UseCase\Habits\ListHabitSubscriptionsUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** The habits on offer, each flagged with whether one already keeps it, a kept one with its schedules. */
+/** The habits on offer, each flagged with whether one already keeps it, a kept one with its schedules and its line. */
 final class ListHabitSubscriptionsUseCaseTest extends KernelTestCase
 {
     use HabitTestTrait;
@@ -69,6 +73,36 @@ final class ListHabitSubscriptionsUseCaseTest extends KernelTestCase
         self::assertSame(PlanningRuleRegistry::WEEKLY, $items['Lire']->schedules[0]->rule);
         self::assertSame([1, 3, 5], $items['Lire']->schedules[0]->weekdays);
         self::assertSame([], $items['Méditer']->schedules);
+    }
+
+    /**
+     * Reading is planned on Mondays, Wednesdays and Fridays, and is in the catalogue with its week
+     * whatever the day: the window shows every kept habit, not only today's. Meditating, not kept,
+     * has no line.
+     */
+    public function testAKeptHabitCarriesItsLineWhateverTheDay(): void
+    {
+        $this->loadFixtures(HabitPlanningEntryFixtures::class);
+        $aliceId = $this->idOf($this->getReference(UserFixtures::ALICE, UserDataModel::class));
+        self::getContainer()->get(CompleteHabitUseCase::class)->execute($this->currentUser($aliceId), $this->habitId(HabitFixtures::READING));
+
+        $items = [];
+        foreach ($this->catalog->execute($this->currentUser($aliceId)) as $item) {
+            $items[$item->name] = $item;
+        }
+
+        self::assertNotNull($items['Lire']->kept);
+        self::assertCount(HabitOutputFactory::WINDOW_IN_DAYS, $items['Lire']->kept->days);
+        self::assertTrue($items['Lire']->kept->isCompletedToday);
+        self::assertNull($items['Méditer']->kept);
+    }
+
+    /** Reading is filed in Home, which feeds Volonté; a habit in no category feeds Volonté too. */
+    public function testEachHabitSaysTheStatItFeeds(): void
+    {
+        foreach ($this->catalog->execute($this->currentUser($this->idOf($this->alice))) as $item) {
+            self::assertSame($item->category->stat ?? StatRegistry::WILLPOWER, $item->stat, $item->name);
+        }
     }
 
     public function testListingTheCatalogStaysWithinItsQueryBudget(): void

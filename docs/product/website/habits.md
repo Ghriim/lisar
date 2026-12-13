@@ -10,22 +10,28 @@ beside it than to the list below: a per-day record against a recurring intent.
 ## Subscribing
 
 The habits themselves are a **catalogue an administrator maintains** (see the back-office page).
-The person does not create habits yet — they **subscribe** to the ones they want to keep, from a
-window opened off the panel, and unsubscribe from the ones they drop. The window groups them
-**under their category** (flat while none has one).
+The person does not create habits yet — they **subscribe** to the ones they want to keep, from the
+[habit catalogue](habit-catalog.md) page, and unsubscribe from the ones they drop.
 
-The window is tall and fixed: **a search** sits on top — by name or category, accents and case
-aside — and only the list under it scrolls. Each habit says how it is kept — **« Manuel »** or
-**« Automatique »** — and, once kept, **the days it counts** (« Lun, mer, ven »). Taking it on is
-the **plus** (« Suivre »), dropping it the **minus**, red (« Retirer »).
+### « Gérer les habitudes »
 
-**That window is also the one place a habit's planning is managed.** « Suivre » takes the habit on
-and unfolds, under its line, the form of the « tous les jours » it starts with: the person says
-there and then which days it counts — or keeps every day and leaves. A kept habit carries
-**« Planifier »** (a calendar), which unfolds the same under its line: its entries one per line,
-each to change (the pencil) or delete (the bin — absent on the last one: a kept habit always has a
-planning), and « Ajouter » for another. The form is the planning page's, the habit already
-chosen.
+The window opened off the panel (`Settings2`) lists **every habit the person keeps** — planned
+today or not, unlike the panel — **under its category** (flat while none has one). It is tall and
+fixed: **« Voir toutes les habitudes »** sits on top, a link to the catalogue page, and only the
+list under it scrolls. With nothing kept, it says « Aucune habitude suivie pour le moment. ».
+
+Each kept habit is **the same line as on the catalogue page**: its name; the stat it feeds and how
+it is kept — **« Manuel »** or **« Automatique »** — as chips; dimmed after the name, **the days it
+counts** (« Lun, mer, ven ») and **its run** (« série 12 j »); on the right, **today's tick** — the
+panel's, the same box, absent on a tracker-fed habit which wears « Validée automatiquement »
+instead — then « Planifier » and « Retirer »; and under it, across the full width, **its last seven
+days**, drawn as on the panel. Ticking it there ticks it on the panel too, and the other way round.
+
+**A habit's planning is managed from that line**, here or on the catalogue page. A kept habit
+carries **« Planifier »** (a calendar), which unfolds under its line its entries one per line, each
+to change (the pencil) or delete (the bin — absent on the last one: a kept habit always has a
+planning), and « Ajouter » for another. The form is the planning page's, the habit already chosen.
+Dropping it is the **minus**, red (« Retirer »).
 
 Unsubscribing **keeps the history**: it stops the habit appearing in the list and stops its run
 counting, but the days already kept are not erased — the day habits earn experience, a dropped-then-resumed
@@ -91,7 +97,7 @@ tracker rather than by a tap. Deleting the day's only finished workout unkeeps t
   quantity — a count toward a target — is fed by a tracker, not typed here. (Typing a count by
   hand is a later addition; the model allows it, the screen does not offer it yet.)
 - **Only what you subscribed to shows.** The list is the person's own habits, not the catalogue;
-  the catalogue is reached through the subscribe window.
+  the catalogue is its own page, [`/habitudes`](habit-catalog.md).
 
 ## Not in v1
 

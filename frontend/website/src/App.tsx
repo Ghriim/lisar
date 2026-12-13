@@ -4,6 +4,7 @@ import { Loader } from './components'
 import { SignedInLayout } from './layout/SignedInLayout'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { HabitsPage } from './pages/HabitsPage'
 import { LoginPage } from './pages/LoginPage'
 import { PlanningPage } from './pages/PlanningPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -41,6 +42,7 @@ export function App() {
                 <Route path="/todos" element={<TodosPage />} />
                 <Route path="/todos/:id" element={<TodosPage />} />
                 <Route path="/planning" element={<PlanningPage />} />
+                <Route path="/habitudes" element={<HabitsPage />} />
                 <Route path="/workouts" element={<WorkoutsPage />} />
                 <Route path="/workouts/:id" element={<WorkoutPage />} />
                 <Route path="/workouts/:id/complete" element={<WorkoutCompletePage />} />

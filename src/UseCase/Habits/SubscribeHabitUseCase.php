@@ -8,14 +8,20 @@ use App\Domain\DTO\DataModel\Habits\HabitDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitSubscriptionDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\Habits\HabitSubscriptionDataOutput;
+use App\Domain\Factory\OutputFactory\Habits\HabitOutputFactory;
 use App\Domain\Factory\OutputFactory\Habits\HabitSubscriptionOutputFactory;
 use App\Domain\Gateway\Persister\Habits\HabitSubscriptionPersisterGateway;
+use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Habits\HabitProviderGateway;
 use App\Domain\Gateway\Provider\Habits\HabitSubscriptionProviderGateway;
 use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
+use App\Domain\Planning\HabitPlanningCalendar;
+use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Habits\SubscribeHabitValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
+
+use function sprintf;
 
 /**
  * Taking a habit on. Resuming a dropped one reactivates the same subscription rather than making a
@@ -29,7 +35,11 @@ final readonly class SubscribeHabitUseCase implements UseCaseInterface
         private HabitSubscriptionProviderGateway $habitSubscriptionProviderGateway,
         private HabitSubscriptionPersisterGateway $habitSubscriptionPersisterGateway,
         private HabitPlanningEntryProviderGateway $habitPlanningEntryProviderGateway,
+        private HabitEntryProviderGateway $habitEntryProviderGateway,
+        private HabitPlanningCalendar $planningCalendar,
+        private HabitOutputFactory $habitOutputFactory,
         private HabitSubscriptionOutputFactory $outputFactory,
+        private DayClock $clock,
     ) {
     }
 
@@ -61,6 +71,18 @@ final readonly class SubscribeHabitUseCase implements UseCaseInterface
         }
 
         // The entries the subscription's event just wrote, read back.
-        return $this->outputFactory->buildOne($habit, $this->habitPlanningEntryProviderGateway->findForSubscription($subscription));
+        $planningEntries = $this->habitPlanningEntryProviderGateway->findForSubscription($subscription);
+
+        // Its line: a resumed habit picks its past back up.
+        $today = $this->clock->today();
+        $since = $this->planningCalendar->historyStart($planningEntries, $today->modify(sprintf('-%d days', HabitOutputFactory::WINDOW_IN_DAYS - 1)));
+        $kept = $this->habitOutputFactory->buildOne(
+            $subscription,
+            $this->habitEntryProviderGateway->findForSubscriptionSince($subscription, $since),
+            $this->planningCalendar->plannedDaysBetween($planningEntries, $since, $today)[$subscription->id] ?? null,
+            $today,
+        );
+
+        return $this->outputFactory->buildOne($habit, $planningEntries, $kept);
     }
 }

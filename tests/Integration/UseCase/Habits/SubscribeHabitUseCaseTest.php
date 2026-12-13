@@ -61,9 +61,10 @@ final class SubscribeHabitUseCaseTest extends KernelTestCase
         // Dropped: it no longer shows.
         self::assertCount(2, $this->list->execute($this->currentUser($this->idOf($this->alice))));
 
-        // Resumed: it is back, and today is still kept.
-        $this->subscribe->execute($this->currentUser($this->idOf($this->alice)), $meditate);
+        // Resumed: it is back, and today is still kept — the answer's line says so too.
+        $resumed = $this->subscribe->execute($this->currentUser($this->idOf($this->alice)), $meditate);
         self::assertTrue($this->habitOf($this->alice, HabitFixtures::MEDITATE)->isCompletedToday);
+        self::assertTrue($resumed->kept?->isCompletedToday);
     }
 
     /** Taken on, the habit is planned by the handler the event reaches: the write only says so. */

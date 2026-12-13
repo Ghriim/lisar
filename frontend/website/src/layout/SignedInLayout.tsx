@@ -1,4 +1,4 @@
-import { CalendarDays, ChartColumn, Dumbbell, House, ListChecks, Mail, Settings, Trophy, Users } from 'lucide-react'
+import { CalendarDays, ChartColumn, Dumbbell, House, ListChecks, Mail, Settings, Sprout, Trophy, Users } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -9,6 +9,7 @@ const PRIMARY: NavItem[] = [
     { to: '/', label: 'Tableau de bord', icon: House },
     { to: '/todos', label: 'TODOs', icon: ListChecks },
     { to: '/planning', label: 'Planning', icon: CalendarDays },
+    { to: '/habitudes', label: 'Habitudes', icon: Sprout },
     { to: '/workouts', label: 'Entraînements', icon: Dumbbell, alsoUnder: ['/routines'] },
     { to: '/records', label: 'Records', icon: Trophy },
     { to: '/statistiques', label: 'Statistiques', icon: ChartColumn },

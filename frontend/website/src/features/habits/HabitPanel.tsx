@@ -1,14 +1,15 @@
-import { RefreshCw, Settings2 } from 'lucide-react'
+import { Settings2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Habit } from '../../api/types'
-import { Alert, CheckToggle, EmptyState, IconButton, Loader, Modal, SectionHeading, SystemPanel, Tooltip } from '../../components'
+import { Alert, EmptyState, IconButton, Loader, Modal, SectionHeading, SystemPanel } from '../../components'
 import { formatHabitRhythmShort } from '../planning/planningFormat'
 import { useAllHabitPlanningEntries } from '../planning/queries'
-import { HabitCatalog } from './HabitCatalog'
+import { KeptHabits } from './KeptHabits'
 import { HabitCategoryIcon } from './HabitCategoryIcon'
 import { HabitWeek } from './HabitWeek'
 import { habitStreak } from './habitStreak'
-import { useCompleteHabit, useTodayHabits, useUncompleteHabit } from './queries'
+import { HabitTick } from './HabitTick'
+import { useTodayHabits } from './queries'
 
 const FAILURE = 'Le System ne répond pas. Réessaie dans un instant.'
 
@@ -18,7 +19,7 @@ const FAILURE = 'Le System ne répond pas. Réessaie dans un instant.'
  * their number, and scrolls beyond: one flat list, a box each — its name with its category's
  * small icon, the days it counts and its run, its tick on the right, and its
  * last seven days under it, today last. A tracker-fed habit carries no tick: it is kept on its own when its
- * tracker crosses the mark. The catalogue to subscribe from is behind « Gérer les habitudes ».
+ * tracker crosses the mark. Every kept habit, today's or not, is behind « Gérer les habitudes ».
  */
 export function HabitPanel() {
     const habits = useTodayHabits()
@@ -53,7 +54,7 @@ export function HabitPanel() {
 
             {managing && (
                 <Modal title="Gérer les habitudes" tall onClose={() => setManaging(false)}>
-                    <HabitCatalog />
+                    <KeptHabits />
                 </Modal>
             )}
         </section>
@@ -66,10 +67,6 @@ interface HabitLineProps {
 }
 
 function HabitLine({ habit, rhythm }: HabitLineProps) {
-    const complete = useCompleteHabit()
-    const uncomplete = useUncompleteHabit()
-    const pending = complete.isPending || uncomplete.isPending
-
     const streak = habitStreak(habit)
     // A run is counted in calendar days: the unit says so.
     const details = [rhythm, `série ${streak} j`].filter((part) => part !== null).join(' · ')
@@ -86,22 +83,7 @@ function HabitLine({ habit, rhythm }: HabitLineProps) {
                 </div>
 
                 <div className="habit-line-actions">
-                    {habit.sourceKind === 'manual' ? (
-                        <CheckToggle
-                            checked={habit.isCompletedToday}
-                            label="Valider aujourd’hui"
-                            subject={habit.name}
-                            small
-                            disabled={pending}
-                            onToggle={() => (habit.isCompletedToday ? uncomplete.mutate(habit.habitId) : complete.mutate(habit.habitId))}
-                        />
-                    ) : (
-                        <Tooltip label="Validée automatiquement">
-                            <span className="habit-auto" role="img" tabIndex={0} aria-label={`${habit.name} : validée automatiquement`}>
-                                <RefreshCw size={16} strokeWidth={1.6} aria-hidden />
-                            </span>
-                        </Tooltip>
-                    )}
+                    <HabitTick habit={habit} />
                 </div>
             </div>
 

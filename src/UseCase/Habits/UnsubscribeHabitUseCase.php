@@ -52,6 +52,6 @@ final readonly class UnsubscribeHabitUseCase implements UseCaseInterface
 
         $this->habitSubscriptionPersisterGateway->update($subscription);
 
-        return $this->outputFactory->buildOne($habit, null);
+        return $this->outputFactory->buildOne($habit, null, null);
     }
 }

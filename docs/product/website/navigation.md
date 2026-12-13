@@ -27,6 +27,7 @@ Below it, aligned at the top — the screens the app is for:
 | Tableau de bord | house | `/` | the [dashboard](dashboard.md) |
 | TODOs | list with a check | `/todos` | the [TODOs](todos.md), « A faire » first, the others listed beside it |
 | Planning | calendar | `/planning` | the [week](planning.md): training, tasks and habits planned |
+| Habitudes | sprout | `/habitudes` | the [habit catalogue](habit-catalog.md): every habit on offer, to take one on |
 | Entraînements | dumbbell | `/workouts` | the [workouts](workouts.md): the one in progress, the history, the [routines](routines.md) |
 | Records | trophy | `/records` | the [personal bests](records.md) |
 | Statistiques | chart | `/statistiques` | empty |
