@@ -91,6 +91,17 @@ final class ListTodayHabitsUseCaseTest extends KernelTestCase
         self::assertSame([...array_fill(0, HabitOutputFactory::WINDOW_IN_DAYS - 1, false), true], array_map(static fn ($day) => $day->isPlanned, $walks[0]->days));
     }
 
+    public function testTheHabitsStillToDoComeFirst(): void
+    {
+        $aliceId = $this->idOf($this->alice);
+        $this->complete->execute($this->currentUser($aliceId), $this->habitId(HabitFixtures::READING));
+
+        $habits = $this->list->execute($this->currentUser($aliceId));
+
+        self::assertSame(['Marcher 5000 pas', 'Lire'], array_map(static fn ($habit) => $habit->name, $habits));
+        self::assertSame([false, true], array_map(static fn ($habit) => $habit->isCompletedToday, $habits));
+    }
+
     public function testSomeoneWhoKeepsNoHabitHasAnEmptyList(): void
     {
         self::assertCount(0, $this->list->execute($this->currentUser($this->idOf($this->bob))));

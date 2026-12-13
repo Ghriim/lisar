@@ -23,7 +23,8 @@ export function useTodayHabits() {
 
 /**
  * Ticking and un-ticking both answer with the habit they changed, so its line is refreshed from
- * the answer rather than the whole list refetched. Today's date on the planning follows, re-read.
+ * the answer at once. Today's list is then re-read all the same: the habits still to do come first,
+ * and which line goes where is the API's to say. Today's date on the planning follows, re-read.
  */
 function useCompletionMutation(mutationFn: (habitId: number) => Promise<Habit>) {
     const queryClient = useQueryClient()
@@ -35,7 +36,10 @@ function useCompletionMutation(mutationFn: (habitId: number) => Promise<Habit>) 
             queryClient.setQueryData<Habit[]>([...HABITS, 'today'], (habits) =>
                 habits?.map((current) => (current.habitId === habit.habitId ? habit : current)),
             )
-            await queryClient.invalidateQueries({ queryKey: PLANNING })
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: [...HABITS, 'today'] }),
+                queryClient.invalidateQueries({ queryKey: PLANNING }),
+            ])
         },
     })
 }

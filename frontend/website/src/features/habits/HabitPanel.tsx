@@ -13,8 +13,9 @@ import { useCompleteHabit, useTodayHabits, useUncompleteHabit } from './queries'
 const FAILURE = 'Le System ne répond pas. Réessaie dans un instant.'
 
 /**
- * The kept habits today asks for, on the dashboard — which ones is the API's to say
- * (`/api/me/habits/today`): one flat list, a box each — its name with its category's
+ * The kept habits today asks for, on the dashboard — which ones, and in which order (still to do
+ * first), is the API's to say (`/api/me/habits/today`). The list is as tall as five habits, whatever
+ * their number, and scrolls beyond: one flat list, a box each — its name with its category's
  * small icon, the days it counts and its run, its tick on the right, and its
  * last seven days under it, today last. A tracker-fed habit carries no tick: it is kept on its own when its
  * tracker crosses the mark. The catalogue to subscribe from is behind « Gérer les habitudes ».
@@ -34,18 +35,20 @@ export function HabitPanel() {
             />
 
             <SystemPanel className="habit-card">
-                {habits.isPending && <Loader />}
-                {habits.isError && <Alert>{FAILURE}</Alert>}
-                {habits.isSuccess && habits.data.length === 0 && <EmptyState>Aucune habitude prévue aujourd’hui.</EmptyState>}
+                <div className="habit-list">
+                    {habits.isPending && <Loader />}
+                    {habits.isError && <Alert>{FAILURE}</Alert>}
+                    {habits.isSuccess && habits.data.length === 0 && <EmptyState>Aucune habitude prévue aujourd’hui.</EmptyState>}
 
-                {habits.isSuccess &&
-                    habits.data.map((habit) => (
-                        <HabitLine
-                            key={habit.habitId}
-                            habit={habit}
-                            rhythm={formatHabitRhythmShort(habit.habitId, planning.data ?? [])}
-                        />
-                    ))}
+                    {habits.isSuccess &&
+                        habits.data.map((habit) => (
+                            <HabitLine
+                                key={habit.habitId}
+                                habit={habit}
+                                rhythm={formatHabitRhythmShort(habit.habitId, planning.data ?? [])}
+                            />
+                        ))}
+                </div>
             </SystemPanel>
 
             {managing && (
@@ -77,7 +80,7 @@ function HabitLine({ habit, rhythm }: HabitLineProps) {
                 <div className="habit-line-body">
                     <span className="habit-line-name">
                         <HabitCategoryIcon category={habit.category} />
-                        {habit.name}
+                        <span className="habit-line-label">{habit.name}</span>
                     </span>
                     <span className="tracker-aux">{details}</span>
                 </div>

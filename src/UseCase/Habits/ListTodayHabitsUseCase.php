@@ -17,11 +17,13 @@ use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
 
 use function sprintf;
+use function usort;
 
 /**
  * The habits the day in progress asks for, as the dashboard lists them: the kept ones planned
  * today, or with no planning at all, each with its last seven days. A habit its planning skips
- * today is not in it. It writes nothing.
+ * today is not in it. The ones still to do today come first, those kept after, each group by name.
+ * It writes nothing.
  */
 final readonly class ListTodayHabitsUseCase implements UseCaseInterface
 {
@@ -54,6 +56,10 @@ final readonly class ListTodayHabitsUseCase implements UseCaseInterface
         $subscriptions = $this->planningCalendar->plannedOn($this->habitSubscriptionProviderGateway->findActiveForOwner($currentUser), $plannedDays, $today);
         $entries = $this->habitEntryProviderGateway->findForOwnerSince($currentUser, $since);
 
-        return $this->outputFactory->buildMany($subscriptions, $entries, $plannedDays, $today);
+        $habits = $this->outputFactory->buildMany($subscriptions, $entries, $plannedDays, $today);
+        // usort is stable: within each group, the gateway's order by name stays.
+        usort($habits, static fn (HabitDataOutput $a, HabitDataOutput $b): int => $a->isCompletedToday <=> $b->isCompletedToday);
+
+        return $habits;
     }
 }

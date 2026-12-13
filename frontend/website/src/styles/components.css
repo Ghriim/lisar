@@ -1435,17 +1435,35 @@ a.icon-button:hover {
 /* ------------------------------------------------------------ the habits */
 
 .habit-card {
+    /*
+     * A habit's box is always the same height — its name and what it counts on one line each,
+     * never wrapped — so that the list can be exactly five of them tall: 12 + 44 + 10 + 46 + 12
+     * plus its two borders. Change one of these sizes, change this.
+     */
+    --habit-line-height: 126px;
+    --habit-gap: 14px;
+
+    padding: 20px 22px;
+}
+
+/* As tall as five habits, however many there are; beyond five, it scrolls. */
+.habit-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 20px 22px;
+    gap: var(--habit-gap);
+    height: calc(var(--habit-line-height) * 5 + var(--habit-gap) * 4);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--btn-border) transparent;
 }
 
 /* A habit: its head line, then its week. */
 .habit-line {
     display: flex;
+    flex: none;
     flex-direction: column;
     gap: 10px;
+    height: var(--habit-line-height);
     padding: 12px 14px;
     background: var(--row-bg);
     border: 1px solid var(--row-border);
@@ -1456,6 +1474,7 @@ a.icon-button:hover {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    height: 44px;
 }
 
 .habit-line-body {
@@ -1469,8 +1488,20 @@ a.icon-button:hover {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
     font-size: 15px;
     font-weight: 500;
+    line-height: 22px;
+    white-space: nowrap;
+}
+
+/* Its name, and what it counts with its run: one line each, cut short rather than wrapped. */
+.habit-line-label,
+.habit-line-body > .tracker-aux {
+    overflow: hidden;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .habit-line-actions {
@@ -1507,6 +1538,7 @@ a.icon-button:hover {
     color: var(--text-2);
     font-family: var(--font-system);
     font-size: 12px;
+    line-height: 18px;
 }
 
 .habit-week-initial-today {

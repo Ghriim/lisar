@@ -40,6 +40,13 @@ and on the planning. Which habits these are is the API's to say: the panel reads
 `GET /api/me/habits/today`, never the whole list. When none is planned today, the panel says
 « Aucune habitude prévue aujourd’hui. ».
 
+**The ones still to do today come first**, those kept after, each group by name. Ticking a habit
+sends it below the ones still to do; unticking it brings it back up. The order is the API's too.
+
+**The list is as tall as five habits**, whatever their number — fewer leave the space empty —
+and **scrolls beyond five**, the card itself keeping its height. Every box is the same height for
+that: its name and what it counts are one line each, cut short with « … » when too long.
+
 The habits are **one flat list**, without category headings: a habit's category is the small icon
 on its line. A habit's category is the catalogue's — a common one, set in the back-office — and the
 person does not change it.
