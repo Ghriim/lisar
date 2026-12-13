@@ -2319,6 +2319,9 @@ Adding a "create X" endpoint, end to end:
     reference keys; the integration test lists the fixture classes it needs and reaches rows
     through `getReference()`, never through a hardcoded id.
 14. `make pre-commit` — cs-fix, PHPStan level 8, unit suite. Then the integration suite.
+15. **`docs/dev/api.md`** — the route's entry: URL, access tag, action and controller, summary,
+    parameters, an example answer and its errors, consistent with the route's OpenAPI attributes
+    and its use case's docblock.
 
 ---
 

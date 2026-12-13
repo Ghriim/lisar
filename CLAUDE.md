@@ -4,7 +4,8 @@
 
 `docs/` est la source de vérité, à alimenter au fil du développement :
 
-- `docs/dev/` — conventions, architecture, schéma de base de données.
+- `docs/dev/` — conventions, architecture, schéma de base de données, et `api.md`, la liste de
+  toutes les routes : à mettre à jour dès qu'une route est ajoutée, modifiée ou retirée.
 - `docs/product/` — description des fonctionnalités, **une page md par écran**, réparties en
   `website/` et `admin/`. `docs/product/README.md` explique le découpage et porte les règles
   transverses aux deux fronts.
