@@ -13,7 +13,6 @@ use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
 use App\Domain\Gateway\Persister\Training\RoutinePersisterGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\UpdateRoutineValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -26,7 +25,6 @@ final readonly class UpdateRoutineUseCase implements UseCaseInterface
         private RoutineProviderGateway $routineProviderGateway,
         private RoutinePersisterGateway $routinePersisterGateway,
         private PersonalBestProviderGateway $personalBestProviderGateway,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
     ) {
     }
@@ -47,6 +45,6 @@ final readonly class UpdateRoutineUseCase implements UseCaseInterface
         $routine->name = $input->name;
         $this->routinePersisterGateway->update($routine);
 
-        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine));
     }
 }

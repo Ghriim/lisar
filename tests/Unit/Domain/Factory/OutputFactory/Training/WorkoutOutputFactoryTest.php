@@ -18,7 +18,7 @@ final class WorkoutOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutOutputFactory($this->mapper(), $this->setFactory(), $this->freeze());
+        $this->factory = new WorkoutOutputFactory($this->mapper(), $this->setFactory(), $this->clock());
     }
 
     public function testItBuildsAWorkoutInProgress(): void

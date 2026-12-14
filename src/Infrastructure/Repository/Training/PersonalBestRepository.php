@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Infrastructure\Repository\Training;
 
 use App\Domain\DTO\DataModel\Training\PersonalBestDataModel;
+use App\Domain\DTO\DataModel\Training\RoutineDataModel;
+use App\Domain\DTO\DataModel\Training\RoutineExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
@@ -99,20 +101,23 @@ final class PersonalBestRepository extends ServiceEntityRepository implements Pe
     }
 
     /** @return array<int, float> */
-    public function findEstimatedOneRepMaxesForOwner(UserDataModel $owner, array $movements): array
+    public function findEstimatedOneRepMaxesForRoutine(UserDataModel $owner, RoutineDataModel $routine): array
     {
-        if ([] === $movements) {
-            return [];
-        }
+        // The routine's movements, read by the database rather than walked in PHP: one query.
+        $routineMovements = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(routineExercise.movement)')
+            ->from(RoutineExerciseDataModel::class, 'routineExercise')
+            ->join('routineExercise.block', 'routineBlock')
+            ->andWhere('routineBlock.routine = :routine');
 
         /** @var list<array{movementId: int|string, value: float|string}> $rows */
         $rows = $this->createQueryBuilder('personalBest')
             ->select('IDENTITY(personalBest.movement) AS movementId', 'MAX(personalBest.value) AS value')
             ->andWhere('personalBest.owner = :owner')
-            ->andWhere('personalBest.movement IN (:movements)')
+            ->andWhere('personalBest.movement IN ('.$routineMovements->getDQL().')')
             ->andWhere('personalBest.kind = :kind')
             ->setParameter('owner', $owner)
-            ->setParameter('movements', $movements)
+            ->setParameter('routine', $routine)
             ->setParameter('kind', PersonalBestKindRegistry::ESTIMATED_ONE_REP_MAX)
             ->groupBy('personalBest.movement')
             ->getQuery()

@@ -12,11 +12,11 @@ use App\Domain\DTO\Input\Training\UpdateWorkoutSetDataInput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutSetPersisterGateway;
 use App\Domain\Gateway\Provider\Training\SetTypeProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutSetProviderGateway;
-use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\UpdateWorkoutSetValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -27,7 +27,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class UpdateWorkoutSetUseCase implements UseCaseInterface
 {
     public function __construct(
-        private WorkoutFreeze $workoutFreeze,
+        private DayClockContractGateway $clock,
         private UpdateWorkoutSetValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutSetProviderGateway $workoutSetProviderGateway,
@@ -54,7 +54,7 @@ final readonly class UpdateWorkoutSetUseCase implements UseCaseInterface
         }
 
         $setType = null === $input->setTypeId ? null : $this->setTypeProviderGateway->findOneById($input->setTypeId);
-        $this->validator->validate($currentUser, $workout, $set, $input, $setType, $this->workoutFreeze->isFrozen($workout));
+        $this->validator->validate($currentUser, $workout, $set, $input, $setType, $this->clock->today());
 
         // No type named: the default one, an ordinary working set.
         $set->setType = $setType ?? $this->findDefaultSetType();

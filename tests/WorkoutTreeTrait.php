@@ -9,6 +9,8 @@ use App\Domain\DTO\DataModel\Training\WorkoutBlockDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
+use DateTimeImmutable;
+use DateTimeZone;
 
 /**
  * What a route names inside a workout — a block, a movement, a set — built by hand and hung under
@@ -44,5 +46,19 @@ trait WorkoutTreeTrait
         $exercise->sets->add($set);
 
         return $set;
+    }
+
+    /** Today, as DayClockContractGateway::today() reads it: 13 December 2026, in Paris. */
+    private function today(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('2026-12-13', new DateTimeZone('Europe/Paris'));
+    }
+
+    /** The workout, finished the day before today: frozen. */
+    private function frozen(WorkoutDataModel $workout): WorkoutDataModel
+    {
+        $workout->finishedAt = new DateTimeImmutable('2026-12-12T18:00:00+00:00');
+
+        return $workout;
     }
 }

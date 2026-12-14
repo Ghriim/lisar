@@ -17,7 +17,6 @@ use App\Domain\Gateway\Persister\Training\RoutineSetPersisterGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineExerciseProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\AddRoutineSetValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -31,7 +30,6 @@ final readonly class AddRoutineSetUseCase implements UseCaseInterface
         private RoutineExerciseProviderGateway $routineExerciseProviderGateway,
         private RoutineSetPersisterGateway $routineSetPersisterGateway,
         private PersonalBestProviderGateway $personalBestProviderGateway,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
         private NextPositionEvaluator $nextPositionEvaluator,
     ) {
@@ -62,6 +60,6 @@ final readonly class AddRoutineSetUseCase implements UseCaseInterface
         $set->percentageOfOneRepMax = $input->percentageOfOneRepMax;
         $this->routineSetPersisterGateway->create($set);
 
-        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine));
     }
 }

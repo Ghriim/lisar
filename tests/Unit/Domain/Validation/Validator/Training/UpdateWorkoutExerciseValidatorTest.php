@@ -32,7 +32,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
     public function testItAcceptsANote(): void
     {
         $workout = $this->workoutOf($this->anyCurrentUser());
-        $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput('Coudes serrés'), false);
+        $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput('Coudes serrés'), $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -42,7 +42,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
     {
         $workout = $this->workoutOf($this->anyCurrentUser());
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput('Coudes serrés'), true);
+            $this->validator->validate($this->anyCurrentUser(), $this->frozen($workout), $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput('Coudes serrés'), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);
@@ -55,7 +55,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
     {
         try {
             $workout = $this->workoutOf($this->anyCurrentUser());
-            $this->validator->validate($this->currentUser(99), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput('Coudes serrés'), false);
+            $this->validator->validate($this->currentUser(99), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput('Coudes serrés'), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);
@@ -70,7 +70,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
         $other = $this->workoutOf($this->anyCurrentUser());
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($other), new UpdateWorkoutExerciseDataInput(str_repeat('a', 5001)), false);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($other), new UpdateWorkoutExerciseDataInput(str_repeat('a', 5001)), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);
@@ -82,7 +82,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
     {
         try {
             $workout = $this->workoutOf($this->anyCurrentUser());
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput(str_repeat('a', 5001)), false);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput(str_repeat('a', 5001)), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);
@@ -93,7 +93,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
     public function testItAcceptsARest(): void
     {
         $workout = $this->workoutOf($this->anyCurrentUser());
-        $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput(restInSeconds: 90), false);
+        $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput(restInSeconds: 90), $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -103,7 +103,7 @@ final class UpdateWorkoutExerciseValidatorTest extends TestCase
         foreach ([0, 3601] as $rest) {
             try {
                 $workout = $this->workoutOf($this->anyCurrentUser());
-                $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput(restInSeconds: $rest), false);
+                $this->validator->validate($this->anyCurrentUser(), $workout, $this->exerciseIn($workout), new UpdateWorkoutExerciseDataInput(restInSeconds: $rest), $this->today());
                 self::fail('Expected ValidationException');
             } catch (ValidationException $exception) {
                 self::assertSame(['rest_invalid'], $exception->violations['restInSeconds']);

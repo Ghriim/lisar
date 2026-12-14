@@ -10,10 +10,10 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutBlockProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\DeleteWorkoutBlockValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -25,7 +25,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class DeleteWorkoutBlockUseCase implements UseCaseInterface
 {
     public function __construct(
-        private WorkoutFreeze $workoutFreeze,
+        private DayClockContractGateway $clock,
         private DeleteWorkoutBlockValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutBlockProviderGateway $workoutBlockProviderGateway,
@@ -50,7 +50,7 @@ final readonly class DeleteWorkoutBlockUseCase implements UseCaseInterface
             throw new DataModelNotFoundException(WorkoutBlockDataModel::class);
         }
 
-        $this->validator->validate($currentUser, $workout, $block, $this->workoutFreeze->isFrozen($workout));
+        $this->validator->validate($currentUser, $workout, $block, $this->clock->today());
 
         $this->workoutBlockPersisterGateway->delete($block);
 

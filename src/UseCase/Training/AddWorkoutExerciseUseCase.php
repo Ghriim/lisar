@@ -13,11 +13,11 @@ use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutExercisePersisterGateway;
 use App\Domain\Gateway\Provider\Training\MovementProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutBlockProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\AddWorkoutExerciseValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -29,7 +29,7 @@ use App\UseCase\UseCaseInterface;
 final readonly class AddWorkoutExerciseUseCase implements UseCaseInterface
 {
     public function __construct(
-        private WorkoutFreeze $workoutFreeze,
+        private DayClockContractGateway $clock,
         private AddWorkoutExerciseValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutBlockProviderGateway $workoutBlockProviderGateway,
@@ -57,7 +57,7 @@ final readonly class AddWorkoutExerciseUseCase implements UseCaseInterface
         }
 
         $movement = $this->movementProviderGateway->findOneOfferedById($input->movementId);
-        $this->validator->validate($currentUser, $workout, $block, $input, $movement, $this->workoutFreeze->isFrozen($workout));
+        $this->validator->validate($currentUser, $workout, $block, $input, $movement, $this->clock->today());
         if (null === $movement) {
             // Unreachable: the validator refuses a movement that is not offered.
             throw new DataModelNotFoundException(WorkoutExerciseDataModel::class);

@@ -18,7 +18,6 @@ use App\Domain\Gateway\Provider\Training\MovementProviderGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineBlockProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\AddRoutineExerciseValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -36,7 +35,6 @@ final readonly class AddRoutineExerciseUseCase implements UseCaseInterface
         private MovementProviderGateway $movementProviderGateway,
         private RoutineExercisePersisterGateway $routineExercisePersisterGateway,
         private PersonalBestProviderGateway $personalBestProviderGateway,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
         private NextPositionEvaluator $nextPositionEvaluator,
     ) {
@@ -72,6 +70,6 @@ final readonly class AddRoutineExerciseUseCase implements UseCaseInterface
         $exercise->restInSeconds = $input->restInSeconds;
         $this->routineExercisePersisterGateway->create($exercise);
 
-        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine));
     }
 }

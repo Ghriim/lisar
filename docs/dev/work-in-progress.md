@@ -65,6 +65,23 @@ Updated on 2026-12-10.
   are the shared shapes; `PlanningEntryDataModelFactory::applySchedule`,
   `PlanningScheduleOutputFactory` and `PlanningRule::datesOf` take any kind of entry (union type).
 
+## Current stream: cleaning up `Domain/`
+
+Started on 2026-12-14. The root of `Domain/` holds technical folders only (backend-architecture
+§4); the business folders that were there are emptied one by one, each class reviewed with the
+user and moved to a kind that already exists or to a new one they approved (`ContractGateway`,
+value objects, evaluators).
+
+- **Done**: `User/`, `Todo/`, `Tracking/`, `Training/`.
+- **Left**: `Planning/`, `Gamification/` (`LevelCurve`,
+  `MovementExperienceSplit`, the `XpEvaluator`s, to move under `Evaluator/Gamification/`).
+- **Once `Domain/` is clean, to settle with the user**:
+  - `WorkoutDataModelFactory::movementsLeftOutOfRoutine()`, and every similar case: a public
+    method on a factory that is neither `buildOne()` nor `buildMany()` (§6.9).
+  - Where a domain service lives (§6.17), now that `Domain/<Perimeter>/` is going.
+  - The methods still on DTOs (§6.0): `TaskDataModel::getOpenSubtasks()`, the workout data
+    models' `countSets()`, `movements()`…, `MovementDataModel::isOffered()`, a few DataInputs.
+
 ## Dashboard v2 — slots waiting for data
 
 The dashboard v2 (`docs/design/dashboard-v2-spec.md`) shows a few values the API does not have

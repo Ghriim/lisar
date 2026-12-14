@@ -10,12 +10,14 @@ use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\Training\UpdateWorkoutValidator;
 use App\Tests\CurrentUserTrait;
+use App\Tests\WorkoutTreeTrait;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
 final class UpdateWorkoutValidatorTest extends TestCase
 {
     use CurrentUserTrait;
+    use WorkoutTreeTrait;
 
     private UpdateWorkoutValidator $validator;
 
@@ -28,7 +30,7 @@ final class UpdateWorkoutValidatorTest extends TestCase
 
     public function testItAcceptsAFullUpdate(): void
     {
-        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput('Push', 'Bonne séance', 4), false);
+        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput('Push', 'Bonne séance', 4), $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -37,7 +39,7 @@ final class UpdateWorkoutValidatorTest extends TestCase
     public function testItRefusesAFrozenWorkout(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput('Push', 'Bonne séance', 4), true);
+            $this->validator->validate($this->anyCurrentUser(), $this->frozen($this->workoutOf($this->anyCurrentUser())), new UpdateWorkoutDataInput('Push', 'Bonne séance', 4), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutValidator::ERROR_CODE, $exception->errorCode);
@@ -49,7 +51,7 @@ final class UpdateWorkoutValidatorTest extends TestCase
     public function testItRefusesSomeoneElsesWorkout(): void
     {
         try {
-            $this->validator->validate($this->currentUser(99), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput('Push', 'Bonne séance', 4), false);
+            $this->validator->validate($this->currentUser(99), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput('Push', 'Bonne séance', 4), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutValidator::ERROR_CODE, $exception->errorCode);
@@ -59,7 +61,7 @@ final class UpdateWorkoutValidatorTest extends TestCase
 
     public function testItAcceptsAnEmptyUpdate(): void
     {
-        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput(), false);
+        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput(), $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -68,7 +70,7 @@ final class UpdateWorkoutValidatorTest extends TestCase
     {
         foreach ([0, 6] as $feeling) {
             try {
-                $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput(feeling: $feeling), false);
+                $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput(feeling: $feeling), $this->today());
                 self::fail('Expected ValidationException');
             } catch (ValidationException $exception) {
                 self::assertSame(UpdateWorkoutValidator::ERROR_CODE, $exception->errorCode);
@@ -80,7 +82,7 @@ final class UpdateWorkoutValidatorTest extends TestCase
     public function testItAccumulatesEveryViolation(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput(str_repeat('a', 129), str_repeat('a', 5001), 9), false);
+            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), new UpdateWorkoutDataInput(str_repeat('a', 129), str_repeat('a', 5001), 9), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['name_too_long'], $exception->violations['name']);

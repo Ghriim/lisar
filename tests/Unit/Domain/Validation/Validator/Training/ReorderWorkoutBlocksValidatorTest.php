@@ -13,12 +13,14 @@ use App\Domain\Validation\Constraint\Training\WorkoutBlockOrderConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\Training\ReorderWorkoutBlocksValidator;
 use App\Tests\CurrentUserTrait;
+use App\Tests\WorkoutTreeTrait;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
 final class ReorderWorkoutBlocksValidatorTest extends TestCase
 {
     use CurrentUserTrait;
+    use WorkoutTreeTrait;
 
     private ReorderWorkoutBlocksValidator $validator;
 
@@ -31,7 +33,7 @@ final class ReorderWorkoutBlocksValidatorTest extends TestCase
 
     public function testItAcceptsEveryBlockInANewOrder(): void
     {
-        $this->validator->validate($this->anyCurrentUser(), new ReorderWorkoutBlocksDataInput([2, 1]), $this->workout(), false);
+        $this->validator->validate($this->anyCurrentUser(), new ReorderWorkoutBlocksDataInput([2, 1]), $this->workout(), $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -40,7 +42,7 @@ final class ReorderWorkoutBlocksValidatorTest extends TestCase
     public function testItRefusesAFrozenWorkout(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), new ReorderWorkoutBlocksDataInput([2, 1]), $this->workout(), true);
+            $this->validator->validate($this->anyCurrentUser(), new ReorderWorkoutBlocksDataInput([2, 1]), $this->frozen($this->workout()), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(ReorderWorkoutBlocksValidator::ERROR_CODE, $exception->errorCode);
@@ -52,7 +54,7 @@ final class ReorderWorkoutBlocksValidatorTest extends TestCase
     public function testItRefusesSomeoneElsesWorkout(): void
     {
         try {
-            $this->validator->validate($this->currentUser(99), new ReorderWorkoutBlocksDataInput([2, 1]), $this->workout(), false);
+            $this->validator->validate($this->currentUser(99), new ReorderWorkoutBlocksDataInput([2, 1]), $this->workout(), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(ReorderWorkoutBlocksValidator::ERROR_CODE, $exception->errorCode);
@@ -63,7 +65,7 @@ final class ReorderWorkoutBlocksValidatorTest extends TestCase
     public function testItRejectsAnOrderThatIsNotTheWorkoutsBlocks(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), new ReorderWorkoutBlocksDataInput([2]), $this->workout(), false);
+            $this->validator->validate($this->anyCurrentUser(), new ReorderWorkoutBlocksDataInput([2]), $this->workout(), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(ReorderWorkoutBlocksValidator::ERROR_CODE, $exception->errorCode);

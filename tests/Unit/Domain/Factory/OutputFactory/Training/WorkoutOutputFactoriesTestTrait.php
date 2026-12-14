@@ -13,7 +13,6 @@ use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\Factory\OutputFactory\Training\PersonalBestOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\SetTypeOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutSetOutputFactory;
-use App\Domain\Training\WorkoutFreeze;
 use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use Symfony\Component\Clock\MockClock;
@@ -30,9 +29,9 @@ trait WorkoutOutputFactoriesTestTrait
     }
 
     /** Today is 2026-09-30, in Paris: a workout finished that day can still be corrected. */
-    private function freeze(): WorkoutFreeze
+    private function clock(): DayClock
     {
-        return new WorkoutFreeze(new DayClock(new MockClock(new DateTimeImmutable('2026-09-30T20:00:00+00:00')), 'Europe/Paris'));
+        return new DayClock(new MockClock(new DateTimeImmutable('2026-09-30T20:00:00+00:00')), 'Europe/Paris');
     }
 
     private function setFactory(): WorkoutSetOutputFactory

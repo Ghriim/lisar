@@ -17,6 +17,7 @@ use App\Domain\Validation\Constraint\Training\WorkoutSetMeasuresConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetTypeUsableConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutSetWeightPresentConstraint;
 use App\Domain\Validation\Validator\AbstractBaseValidator;
+use DateTimeImmutable;
 
 /**
  * `$set` is the one corrected; `$setType` the row behind the id asked for, if any.
@@ -28,11 +29,11 @@ final readonly class UpdateWorkoutSetValidator extends AbstractBaseValidator
     public const string ERROR_CODE = 'update_workout_set_invalid';
 
     /**
-     * @param bool $isFrozen whether the workout is past the day it was finished (WorkoutFreeze)
+     * @param DateTimeImmutable $today today, as DayClockContractGateway::today() reads it
      *
      * @throws ValidationException
      */
-    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, WorkoutSetDataModel $set, UpdateWorkoutSetDataInput $input, ?SetTypeDataModel $setType, bool $isFrozen): void
+    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, WorkoutSetDataModel $set, UpdateWorkoutSetDataInput $input, ?SetTypeDataModel $setType, DateTimeImmutable $today): void
     {
         $access = IsOwnerConstraint::validate($currentUser, $workout->owner);
         if ([] !== $access) {
@@ -46,7 +47,7 @@ final readonly class UpdateWorkoutSetValidator extends AbstractBaseValidator
         }
 
         // Alone as well: once the workout is frozen, nothing about the request matters.
-        $frozen = WorkoutNotFrozenConstraint::validate($isFrozen);
+        $frozen = WorkoutNotFrozenConstraint::validate($workout, $today);
         if ([] !== $frozen) {
             throw new ValidationException(self::ERROR_CODE, $frozen);
         }

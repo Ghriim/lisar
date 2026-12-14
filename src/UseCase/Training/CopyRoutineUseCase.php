@@ -13,7 +13,6 @@ use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
 use App\Domain\Gateway\Persister\Training\RoutinePersisterGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\CopyRoutineValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -27,7 +26,6 @@ final readonly class CopyRoutineUseCase implements UseCaseInterface
         private PersonalBestProviderGateway $personalBestProviderGateway,
         private RoutinePersisterGateway $routinePersisterGateway,
         private RoutineDataModelFactory $routineDataModelFactory,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
     ) {
     }
@@ -48,6 +46,6 @@ final readonly class CopyRoutineUseCase implements UseCaseInterface
         $copy = $this->routineDataModelFactory->buildCopy($source, $currentUser);
         $this->routinePersisterGateway->create($copy);
 
-        return $this->outputFactory->buildOne($copy, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($copy)));
+        return $this->outputFactory->buildOne($copy, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $copy));
     }
 }

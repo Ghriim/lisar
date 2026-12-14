@@ -13,12 +13,14 @@ use App\Domain\Validation\Constraint\Training\WorkoutMovementsOfferedConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\Training\AddWorkoutBlockValidator;
 use App\Tests\CurrentUserTrait;
+use App\Tests\WorkoutTreeTrait;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
 final class AddWorkoutBlockValidatorTest extends TestCase
 {
     use CurrentUserTrait;
+    use WorkoutTreeTrait;
 
     private AddWorkoutBlockValidator $validator;
 
@@ -31,7 +33,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
 
     public function testItAcceptsASupersetOfOfferedMovements(): void
     {
-        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 2), [$this->movement(1), $this->movement(2)], false);
+        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 2), [$this->movement(1), $this->movement(2)], $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -40,7 +42,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
     public function testItRefusesAFrozenWorkout(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 2), [$this->movement(1), $this->movement(2)], true);
+            $this->validator->validate($this->anyCurrentUser(), $this->frozen($this->workoutOf($this->anyCurrentUser())), $this->block(1, 2), [$this->movement(1), $this->movement(2)], $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(AddWorkoutBlockValidator::ERROR_CODE, $exception->errorCode);
@@ -52,7 +54,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
     public function testItRefusesSomeoneElsesWorkout(): void
     {
         try {
-            $this->validator->validate($this->currentUser(99), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 2), [$this->movement(1), $this->movement(2)], false);
+            $this->validator->validate($this->currentUser(99), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 2), [$this->movement(1), $this->movement(2)], $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(AddWorkoutBlockValidator::ERROR_CODE, $exception->errorCode);
@@ -67,7 +69,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
             new AddWorkoutBlockExerciseDataInput(2, 3600),
         ]);
 
-        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $input, [$this->movement(1), $this->movement(2)], false);
+        $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $input, [$this->movement(1), $this->movement(2)], $this->today());
 
         $this->expectNotToPerformAssertions();
     }
@@ -102,7 +104,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
         ]);
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $input, [$this->movement(1), $this->movement(2)], false);
+            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $input, [$this->movement(1), $this->movement(2)], $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['rest_invalid'], $exception->violations['exercises[0].restInSeconds']);
@@ -113,7 +115,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
     public function testItAccumulatesEveryViolation(): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 1), [], false);
+            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $this->block(1, 1), [], $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['movement_ids_duplicated', WorkoutMovementsOfferedConstraint::UNAVAILABLE], $exception->violations['exercises']);
@@ -124,7 +126,7 @@ final class AddWorkoutBlockValidatorTest extends TestCase
     private function assertRefused(AddWorkoutBlockDataInput $input, array $offered, string $field, string $code): void
     {
         try {
-            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $input, $offered, false);
+            $this->validator->validate($this->anyCurrentUser(), $this->workoutOf($this->anyCurrentUser()), $input, $offered, $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(AddWorkoutBlockValidator::ERROR_CODE, $exception->errorCode);

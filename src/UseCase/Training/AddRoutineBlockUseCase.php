@@ -18,7 +18,6 @@ use App\Domain\Gateway\Persister\Training\RoutineBlockPersisterGateway;
 use App\Domain\Gateway\Provider\Training\MovementProviderGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\AddRoutineBlockValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -35,7 +34,6 @@ final readonly class AddRoutineBlockUseCase implements UseCaseInterface
         private MovementProviderGateway $movementProviderGateway,
         private RoutineBlockPersisterGateway $routineBlockPersisterGateway,
         private PersonalBestProviderGateway $personalBestProviderGateway,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
         private NextPositionEvaluator $nextPositionEvaluator,
     ) {
@@ -80,6 +78,6 @@ final readonly class AddRoutineBlockUseCase implements UseCaseInterface
 
         $this->routineBlockPersisterGateway->create($block);
 
-        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine));
     }
 }

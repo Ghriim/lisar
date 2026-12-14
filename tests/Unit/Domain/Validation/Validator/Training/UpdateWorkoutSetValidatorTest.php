@@ -61,7 +61,7 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
     {
         try {
             $workout = $this->workoutOf($this->anyCurrentUser());
-            $this->validator->validate($this->currentUser(99), $workout, $this->set($workout), new UpdateWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true), false);
+            $this->validator->validate($this->currentUser(99), $workout, $this->set($workout), new UpdateWorkoutSetDataInput(reps: 8, weightInKilograms: 62.5, rpe: 8.5, setTypeId: 1), $this->setType(true), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -76,7 +76,7 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
         $other = $this->workoutOf($this->anyCurrentUser());
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($other), new UpdateWorkoutSetDataInput(reps: 0), null, false);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($other), new UpdateWorkoutSetDataInput(reps: 0), null, $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(UpdateWorkoutSetValidator::ERROR_CODE, $exception->errorCode);
@@ -127,7 +127,7 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
         $set->isComplete = true;
 
         try {
-            $this->validator->validate($this->anyCurrentUser(), $workout, $set, new UpdateWorkoutSetDataInput(reps: 8), null, false);
+            $this->validator->validate($this->anyCurrentUser(), $workout, $set, new UpdateWorkoutSetDataInput(reps: 8), null, $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(['weightInKilograms' => [WorkoutSetWeightPresentConstraint::WEIGHT_REQUIRED]], $exception->violations);
@@ -159,7 +159,10 @@ final class UpdateWorkoutSetValidatorTest extends TestCase
     private function validate(UpdateWorkoutSetDataInput $input, ?SetTypeDataModel $setType, bool $isFrozen = false): void
     {
         $workout = $this->workoutOf($this->anyCurrentUser());
-        $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($workout), $input, $setType, $isFrozen);
+        if (true === $isFrozen) {
+            $this->frozen($workout);
+        }
+        $this->validator->validate($this->anyCurrentUser(), $workout, $this->set($workout), $input, $setType, $this->today());
     }
 
     private function bench(): MovementDataModel

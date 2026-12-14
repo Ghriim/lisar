@@ -14,7 +14,6 @@ use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
 use App\Domain\Gateway\Persister\Training\RoutineBlockPersisterGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\ReorderRoutineBlocksValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -28,7 +27,6 @@ final readonly class ReorderRoutineBlocksUseCase implements UseCaseInterface
         private RoutineProviderGateway $routineProviderGateway,
         private RoutineBlockPersisterGateway $routineBlockPersisterGateway,
         private PersonalBestProviderGateway $personalBestProviderGateway,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
     ) {
     }
@@ -60,7 +58,7 @@ final readonly class ReorderRoutineBlocksUseCase implements UseCaseInterface
         // put it in the order just written, which the answer is built from.
         $this->putInOrder($routine->blocks, $input->blockIds);
 
-        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine));
     }
 
     /**

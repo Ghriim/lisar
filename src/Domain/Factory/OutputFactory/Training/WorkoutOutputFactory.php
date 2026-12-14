@@ -12,7 +12,8 @@ use App\Domain\DTO\Output\Training\WorkoutBlockDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutExerciseDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutMovementDataOutput;
-use App\Domain\Training\WorkoutFreeze;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
+use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 /**
@@ -23,7 +24,7 @@ final readonly class WorkoutOutputFactory
     public function __construct(
         private ObjectMapperInterface $mapper,
         private WorkoutSetOutputFactory $workoutSetOutputFactory,
-        private WorkoutFreeze $workoutFreeze,
+        private DayClockContractGateway $clock,
     ) {
     }
 
@@ -31,7 +32,8 @@ final readonly class WorkoutOutputFactory
     {
         $output = $this->mapper->map($workout, WorkoutDataOutput::class);
         $output->isInProgress = $workout->isInProgress();
-        $output->isFrozen = $this->workoutFreeze->isFrozen($workout);
+        // The rule the edits are refused by, asked here so the sheet shows what they would get.
+        $output->isFrozen = [] !== WorkoutNotFrozenConstraint::validate($workout, $this->clock->today());
         // Its id is on the workout's row: reading it loads nothing.
         $output->routineId = $workout->routine?->id;
 

@@ -16,7 +16,6 @@ use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Constraint\Training\WorkoutSetMeasuresConstraint;
 use DateTimeImmutable;
 
@@ -25,7 +24,6 @@ use function in_array;
 final readonly class WorkoutDataModelFactory
 {
     public function __construct(
-        private RoutineTree $routineTree,
         private PrescribedLoadEvaluator $prescribedLoadEvaluator,
         private NextPositionEvaluator $nextPositionEvaluator,
     ) {
@@ -143,10 +141,16 @@ final readonly class WorkoutDataModelFactory
      */
     public function movementsLeftOutOfRoutine(RoutineDataModel $routine): array
     {
-        return array_values(array_filter(
-            $this->routineTree->movements($routine),
-            static fn (MovementDataModel $movement): bool => false === $movement->isOffered(),
-        ));
+        $leftOut = [];
+        foreach ($routine->blocks as $block) {
+            foreach ($block->exercises as $exercise) {
+                if (false === $exercise->movement->isOffered() && false === in_array($exercise->movement, $leftOut, true)) {
+                    $leftOut[] = $exercise->movement;
+                }
+            }
+        }
+
+        return $leftOut;
     }
 
     /** @param array<int, float> $oneRepMaxes */

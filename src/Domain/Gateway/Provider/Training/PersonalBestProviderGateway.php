@@ -6,6 +6,7 @@ namespace App\Domain\Gateway\Provider\Training;
 
 use App\Domain\DTO\DataModel\Training\MovementDataModel;
 use App\Domain\DTO\DataModel\Training\PersonalBestDataModel;
+use App\Domain\DTO\DataModel\Training\RoutineDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 
@@ -46,12 +47,11 @@ interface PersonalBestProviderGateway
     public function countByWorkout(array $workouts): array;
 
     /**
-     * The owner's current estimated 1RM of each of those movements, by movement id: the best
-     * ever, since a row is written only when it beats the last. A movement without one is absent.
-     *
-     * @param list<MovementDataModel> $movements
+     * The owner's current estimated 1RM of each movement the routine holds, by movement id: the
+     * best ever, since a row is written only when it beats the last. A movement without one is
+     * absent.
      *
      * @return array<int, float>
      */
-    public function findEstimatedOneRepMaxesForOwner(UserDataModel $owner, array $movements): array;
+    public function findEstimatedOneRepMaxesForRoutine(UserDataModel $owner, RoutineDataModel $routine): array;
 }

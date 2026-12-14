@@ -14,7 +14,6 @@ use App\Domain\Gateway\Persister\Training\RoutineBlockPersisterGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineBlockProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\DeleteRoutineBlockValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -28,7 +27,6 @@ final readonly class DeleteRoutineBlockUseCase implements UseCaseInterface
         private RoutineBlockProviderGateway $routineBlockProviderGateway,
         private RoutineBlockPersisterGateway $routineBlockPersisterGateway,
         private PersonalBestProviderGateway $personalBestProviderGateway,
-        private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
     ) {
     }
@@ -53,6 +51,6 @@ final readonly class DeleteRoutineBlockUseCase implements UseCaseInterface
 
         $this->routineBlockPersisterGateway->delete($block);
 
-        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+        return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine));
     }
 }

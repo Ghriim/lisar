@@ -11,9 +11,9 @@ use App\Domain\DTO\Input\Training\ReorderWorkoutBlocksDataInput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\ReorderWorkoutBlocksValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -25,7 +25,7 @@ use Doctrine\Common\Collections\Collection;
 final readonly class ReorderWorkoutBlocksUseCase implements UseCaseInterface
 {
     public function __construct(
-        private WorkoutFreeze $workoutFreeze,
+        private DayClockContractGateway $clock,
         private ReorderWorkoutBlocksValidator $validator,
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutBlockPersisterGateway $workoutBlockPersisterGateway,
@@ -44,7 +44,7 @@ final readonly class ReorderWorkoutBlocksUseCase implements UseCaseInterface
             throw new DataModelNotFoundException(WorkoutDataModel::class);
         }
 
-        $this->validator->validate($currentUser, $input, $workout, $this->workoutFreeze->isFrozen($workout));
+        $this->validator->validate($currentUser, $input, $workout, $this->clock->today());
 
         // The validator saw to it that the list names every block of the workout, each once.
         $positions = array_flip($input->blockIds);

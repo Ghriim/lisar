@@ -17,7 +17,6 @@ use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
 use App\Domain\Gateway\Provider\Training\SetTypeProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\StartWorkoutFromRoutineValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -38,7 +37,6 @@ final readonly class StartWorkoutFromRoutineUseCase implements UseCaseInterface
         private WorkoutPersisterGateway $workoutPersisterGateway,
         private WorkoutDataModelFactory $workoutDataModelFactory,
         private WorkoutCopyOutputFactory $outputFactory,
-        private RoutineTree $routineTree,
         private DayClockContractGateway $clock,
     ) {
     }
@@ -68,7 +66,7 @@ final readonly class StartWorkoutFromRoutineUseCase implements UseCaseInterface
             $now,
             $this->clock->inDisplayZone($now),
             $defaultSetType,
-            $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)),
+            $this->personalBestProviderGateway->findEstimatedOneRepMaxesForRoutine($currentUser, $routine),
         );
 
         $this->validator->validate($currentUser, $routine, $this->workoutProviderGateway->findOneInProgressForOwner($currentUser), $workout->countSets());

@@ -11,6 +11,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Training\WorkoutNotFrozenConstraint;
 use App\Domain\Validation\Validator\AbstractBaseValidator;
+use DateTimeImmutable;
 
 /**
  * The shape rules only: a workout's name, note and feeling depend on nothing else.
@@ -22,11 +23,11 @@ final readonly class UpdateWorkoutValidator extends AbstractBaseValidator
     public const string ERROR_CODE = 'update_workout_invalid';
 
     /**
-     * @param bool $isFrozen whether the workout is past the day it was finished (WorkoutFreeze)
+     * @param DateTimeImmutable $today today, as DayClockContractGateway::today() reads it
      *
      * @throws ValidationException
      */
-    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, UpdateWorkoutDataInput $input, bool $isFrozen): void
+    public function validate(UserDataModel $currentUser, WorkoutDataModel $workout, UpdateWorkoutDataInput $input, DateTimeImmutable $today): void
     {
         $access = IsOwnerConstraint::validate($currentUser, $workout->owner);
         if ([] !== $access) {
@@ -34,7 +35,7 @@ final readonly class UpdateWorkoutValidator extends AbstractBaseValidator
         }
 
         // Alone as well: once the workout is frozen, nothing about the request matters.
-        $frozen = WorkoutNotFrozenConstraint::validate($isFrozen);
+        $frozen = WorkoutNotFrozenConstraint::validate($workout, $today);
         if ([] !== $frozen) {
             throw new ValidationException(self::ERROR_CODE, $frozen);
         }

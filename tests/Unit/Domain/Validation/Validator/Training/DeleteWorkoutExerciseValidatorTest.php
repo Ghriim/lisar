@@ -23,7 +23,7 @@ final class DeleteWorkoutExerciseValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $workout = $this->workoutOf($this->currentUser(1));
-        (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($workout), false);
+        (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($workout), $this->today());
     }
 
     /** Past the day it was finished: refused on that alone, whatever the call carries. */
@@ -31,7 +31,7 @@ final class DeleteWorkoutExerciseValidatorTest extends TestCase
     {
         $workout = $this->workoutOf($this->currentUser(1));
         try {
-            (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($workout), true);
+            (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $this->frozen($workout), $this->exerciseIn($workout), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(DeleteWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);
@@ -43,7 +43,7 @@ final class DeleteWorkoutExerciseValidatorTest extends TestCase
     {
         try {
             $workout = $this->workoutOf($this->currentUser(2));
-            (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($workout), false);
+            (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($workout), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(DeleteWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);
@@ -58,7 +58,7 @@ final class DeleteWorkoutExerciseValidatorTest extends TestCase
         $other = $this->workoutOf($this->currentUser(1));
 
         try {
-            (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($other), false);
+            (new DeleteWorkoutExerciseValidator())->validate($this->currentUser(1), $workout, $this->exerciseIn($other), $this->today());
             self::fail('Expected ValidationException');
         } catch (ValidationException $exception) {
             self::assertSame(DeleteWorkoutExerciseValidator::ERROR_CODE, $exception->errorCode);

@@ -15,7 +15,6 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use App\Domain\Factory\DataModelFactory\Training\WorkoutDataModelFactory;
-use App\Domain\Training\RoutineTree;
 use App\Tests\RoutineTreeTrait;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +33,7 @@ final class WorkoutDataModelFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutDataModelFactory(new RoutineTree(), new PrescribedLoadEvaluator(), new NextPositionEvaluator());
+        $this->factory = new WorkoutDataModelFactory(new PrescribedLoadEvaluator(), new NextPositionEvaluator());
         $this->family = new MovementFamilyDataModel();
         $this->now = new DateTimeImmutable('2026-10-07T18:00:00+00:00');
         $this->default = new SetTypeDataModel();

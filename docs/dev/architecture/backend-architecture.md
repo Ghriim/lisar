@@ -993,6 +993,12 @@ A **Constraint** is one reusable rule. It is `final readonly` with a **static** 
 takes the value, whatever context it needs, and the accumulated `$violations` array, and returns
 the array back. Static and pure: no dependencies, no I/O, no throwing.
 
+**A rule is written once, in its Constraint, even when the answer also has to show it.** An
+OutputFactory that tells the front whether an edit would be refused asks the Constraint and reads
+an empty array as « no » — `WorkoutOutputFactory` sets `isFrozen` from
+`WorkoutNotFrozenConstraint` — rather than holding a second copy of the rule. A use case still
+never calls a Constraint (§15): it goes through its validator.
+
 ```php
 final readonly class ReferenceAvailableConstraint
 {
@@ -1672,7 +1678,7 @@ in `Domain/<Perimeter>/<Name>.php` as a `final readonly` class with a verb-ish o
 predicate-ish public method. **This is the one family with no mandatory suffix** — the class name
 states the concept (`SubscriptionEligibility`, `RenewalSchedule`), and a `…Service` suffix would
 add nothing. In exchange, the folder is not free: `<Perimeter>` must be the perimeter (§4.1) of
-the aggregate the service serves, so `Domain/Training/WorkoutFreeze.php`, never a folder named after some
+the aggregate the service serves, so `Domain/Planning/PlanningRule.php`, never a folder named after some
 unrelated neighbour.
 
 ```php
