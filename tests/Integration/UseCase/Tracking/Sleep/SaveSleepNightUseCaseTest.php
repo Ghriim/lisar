@@ -7,7 +7,7 @@ namespace App\Tests\Integration\UseCase\Tracking\Sleep;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Sleep\SaveSleepNightDataInput;
 use App\Domain\Exception\ValidationException;
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Fixtures\Tracking\Sleep\SleepNightFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -48,7 +48,7 @@ final class SaveSleepNightUseCaseTest extends KernelTestCase
     {
         $output = $this->save->execute($this->currentUser($this->idOf($this->alice)), new SaveSleepNightDataInput('23:30', '07:00', 4));
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $today = $clock->today();
 
         self::assertSame($today->format('Y-m-d'), $output->day);

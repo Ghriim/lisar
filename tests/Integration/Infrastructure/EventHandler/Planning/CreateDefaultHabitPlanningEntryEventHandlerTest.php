@@ -10,9 +10,9 @@ use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionUpdatedEvent;
 use App\Domain\Factory\DataModelFactory\Planning\HabitPlanningEntryDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
 use App\Domain\Registry\Planning\PlanningRuleRegistry;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Habits\HabitFixtures;
 use App\Fixtures\Habits\HabitSubscriptionFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -57,7 +57,7 @@ final class CreateDefaultHabitPlanningEntryEventHandlerTest extends KernelTestCa
         self::assertSame(1, $entries[0]->weekInterval);
         self::assertNull($entries[0]->endDate);
         self::assertNull($entries[0]->startTimeInMinutes);
-        self::assertSame(self::getContainer()->get(DayClock::class)->today()->format('Y-m-d'), $entries[0]->startDate->format('Y-m-d'));
+        self::assertSame(self::getContainer()->get(DayClockContractGateway::class)->today()->format('Y-m-d'), $entries[0]->startDate->format('Y-m-d'));
         self::assertSame($this->habitId(HabitFixtures::MEDITATE), $entries[0]->subscription->habit->id);
     }
 

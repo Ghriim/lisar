@@ -7,8 +7,8 @@ namespace App\UseCase\Tracking\Hydration;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\Tracking\Hydration\HydrationDayDataOutput;
 use App\Domain\Factory\OutputFactory\Tracking\Hydration\HydrationDayOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Hydration\HydrationDayProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Tracking\Hydration\GetHydrationDayValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -24,7 +24,7 @@ final readonly class GetHydrationDayUseCase implements UseCaseInterface
         private GetHydrationDayValidator $validator,
         private HydrationDayProviderGateway $hydrationDayProviderGateway,
         private HydrationDayOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
         #[Autowire('%hydration_daily_goal%')]
         private int $defaultGoalInMillilitres,
     ) {

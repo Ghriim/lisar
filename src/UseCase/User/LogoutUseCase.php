@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCase\User;
 
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use App\Domain\Gateway\Persister\User\SessionPersisterGateway;
 use App\Domain\Gateway\Provider\User\SessionProviderGateway;
-use App\Domain\User\RefreshTokenGenerator;
 use App\Domain\Validation\Validator\User\LogoutValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
@@ -26,7 +26,7 @@ final readonly class LogoutUseCase implements UseCaseInterface
         private LogoutValidator $validator,
         private SessionProviderGateway $sessionProviderGateway,
         private SessionPersisterGateway $sessionPersisterGateway,
-        private RefreshTokenGenerator $refreshTokenGenerator,
+        private RefreshTokenGeneratorContractGateway $refreshTokenGenerator,
         private ClockInterface $clock,
     ) {
     }

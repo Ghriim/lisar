@@ -6,8 +6,8 @@ namespace App\Tests\Integration\UseCase\Tracking\Hydration;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Hydration\CreateHydrationEntryDataInput;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Hydration\HydrationDayProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -55,7 +55,7 @@ final class GetHydrationDayUseCaseTest extends KernelTestCase
         self::assertSame(1500, $output->goalInMillilitres);
         self::assertSame([], $output->entries);
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $gateway = self::getContainer()->get(HydrationDayProviderGateway::class);
         self::assertNull($gateway->findOneForOwnerAndDay($this->alice, $clock->today()));
     }

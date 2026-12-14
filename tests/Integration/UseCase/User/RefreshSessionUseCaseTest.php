@@ -11,12 +11,12 @@ use App\Domain\DTO\Output\User\SessionDataOutput;
 use App\Domain\Exception\AccountDeactivatedException;
 use App\Domain\Exception\InvalidCredentialsException;
 use App\Domain\Exception\WrongAudienceException;
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use App\Domain\Gateway\Persister\User\UserPersisterGateway;
 use App\Domain\Gateway\Provider\User\SessionProviderGateway;
 use App\Domain\Gateway\Provider\User\UserProviderGateway;
 use App\Domain\Registry\User\SessionAudienceRegistry;
 use App\Domain\Registry\User\UserRoleRegistry;
-use App\Domain\User\RefreshTokenGenerator;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -34,7 +34,7 @@ final class RefreshSessionUseCaseTest extends KernelTestCase
     private SessionProviderGateway $sessionProviderGateway;
     private UserProviderGateway $userProviderGateway;
     private UserPersisterGateway $userPersisterGateway;
-    private RefreshTokenGenerator $refreshTokenGenerator;
+    private RefreshTokenGeneratorContractGateway $refreshTokenGenerator;
 
     protected function setUp(): void
     {
@@ -45,7 +45,7 @@ final class RefreshSessionUseCaseTest extends KernelTestCase
         $this->sessionProviderGateway = self::getContainer()->get(SessionProviderGateway::class);
         $this->userProviderGateway = self::getContainer()->get(UserProviderGateway::class);
         $this->userPersisterGateway = self::getContainer()->get(UserPersisterGateway::class);
-        $this->refreshTokenGenerator = self::getContainer()->get(RefreshTokenGenerator::class);
+        $this->refreshTokenGenerator = self::getContainer()->get(RefreshTokenGeneratorContractGateway::class);
 
         $this->loadFixtures(UserFixtures::class);
     }

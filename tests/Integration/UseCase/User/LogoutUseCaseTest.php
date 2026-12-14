@@ -7,9 +7,9 @@ namespace App\Tests\Integration\UseCase\User;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\User\LoginDataInput;
 use App\Domain\DTO\Output\User\SessionDataOutput;
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use App\Domain\Gateway\Provider\User\SessionProviderGateway;
 use App\Domain\Registry\User\SessionAudienceRegistry;
-use App\Domain\User\RefreshTokenGenerator;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -26,7 +26,7 @@ final class LogoutUseCaseTest extends KernelTestCase
     private LogoutUseCase $useCase;
     private LoginUseCase $createSessionUseCase;
     private SessionProviderGateway $sessionProviderGateway;
-    private RefreshTokenGenerator $refreshTokenGenerator;
+    private RefreshTokenGeneratorContractGateway $refreshTokenGenerator;
 
     protected function setUp(): void
     {
@@ -35,7 +35,7 @@ final class LogoutUseCaseTest extends KernelTestCase
         $this->useCase = self::getContainer()->get(LogoutUseCase::class);
         $this->createSessionUseCase = self::getContainer()->get(LoginUseCase::class);
         $this->sessionProviderGateway = self::getContainer()->get(SessionProviderGateway::class);
-        $this->refreshTokenGenerator = self::getContainer()->get(RefreshTokenGenerator::class);
+        $this->refreshTokenGenerator = self::getContainer()->get(RefreshTokenGeneratorContractGateway::class);
 
         $this->loadFixtures(UserFixtures::class);
     }

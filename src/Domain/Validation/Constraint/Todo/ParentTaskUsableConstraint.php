@@ -34,7 +34,7 @@ final readonly class ParentTaskUsableConstraint
             return $violations;
         }
 
-        if (true === $parent->isSubtask()) {
+        if (null !== $parent->parent) {
             $violations['parentId'][] = self::PARENT_TASK_IS_A_SUBTASK;
         }
 

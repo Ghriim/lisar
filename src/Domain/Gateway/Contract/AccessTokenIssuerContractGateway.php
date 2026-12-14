@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\User;
+namespace App\Domain\Gateway\Contract;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 
@@ -10,7 +10,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
  * Mints the short-lived token the API is called with. Signing is an infrastructure concern and
  * lives there; this is the seam that keeps it out of the use cases.
  */
-interface AccessTokenIssuerInterface
+interface AccessTokenIssuerContractGateway
 {
     public function issue(UserDataModel $user): string;
 

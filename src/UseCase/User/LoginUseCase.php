@@ -12,14 +12,14 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Exception\WrongAudienceException;
 use App\Domain\Factory\DataModelFactory\User\SessionDataModelFactory;
 use App\Domain\Factory\OutputFactory\User\SessionOutputFactory;
+use App\Domain\Gateway\Contract\AccessTokenIssuerContractGateway;
+use App\Domain\Gateway\Contract\PasswordHasherContractGateway;
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use App\Domain\Gateway\Persister\User\SessionPersisterGateway;
 use App\Domain\Gateway\Persister\User\UserPersisterGateway;
 use App\Domain\Gateway\Provider\User\UserProviderGateway;
 use App\Domain\Registry\User\IdentityProviderRegistry;
 use App\Domain\Registry\User\SessionAudienceRegistry;
-use App\Domain\User\AccessTokenIssuerInterface;
-use App\Domain\User\PasswordHasherInterface;
-use App\Domain\User\RefreshTokenGenerator;
 use App\Domain\Validation\Validator\User\LoginValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
@@ -35,9 +35,9 @@ final readonly class LoginUseCase implements UseCaseInterface
         private UserProviderGateway $userProviderGateway,
         private UserPersisterGateway $userPersisterGateway,
         private SessionPersisterGateway $sessionPersisterGateway,
-        private PasswordHasherInterface $passwordHasher,
-        private AccessTokenIssuerInterface $accessTokenIssuer,
-        private RefreshTokenGenerator $refreshTokenGenerator,
+        private PasswordHasherContractGateway $passwordHasher,
+        private AccessTokenIssuerContractGateway $accessTokenIssuer,
+        private RefreshTokenGeneratorContractGateway $refreshTokenGenerator,
         private SessionDataModelFactory $sessionDataModelFactory,
         private SessionOutputFactory $outputFactory,
         private ClockInterface $clock,

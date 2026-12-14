@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Training;
 
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 
 /**
  * Whether a workout can still be corrected. A finished workout can, until the end of the day it
@@ -14,7 +14,7 @@ use App\Domain\Tracking\DayClock;
  */
 final readonly class WorkoutFreeze
 {
-    public function __construct(private DayClock $clock)
+    public function __construct(private DayClockContractGateway $clock)
     {
     }
 

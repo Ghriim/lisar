@@ -11,11 +11,11 @@ use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutExercisePersisterGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutPersisterGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutSetPersisterGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\User\UserFixtures;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -39,7 +39,7 @@ final class WorkoutFixtures extends Fixture implements DependentFixtureInterface
         private readonly WorkoutBlockPersisterGateway $workoutBlockPersisterGateway,
         private readonly WorkoutExercisePersisterGateway $workoutExercisePersisterGateway,
         private readonly WorkoutSetPersisterGateway $workoutSetPersisterGateway,
-        private readonly DayClock $clock,
+        private readonly DayClockContractGateway $clock,
     ) {
     }
 

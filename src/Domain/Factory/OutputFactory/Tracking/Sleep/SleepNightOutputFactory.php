@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Domain\Factory\OutputFactory\Tracking\Sleep;
 
 use App\Domain\DataTransformer\DateDataTransformer;
+use App\Domain\DataTransformer\DurationDataTransformer;
 use App\Domain\DTO\DataModel\Tracking\SleepNightDataModel;
 use App\Domain\DTO\Output\Tracking\Sleep\SleepNightDataOutput;
-use App\Domain\Tracking\DayClock;
-use App\Domain\Tracking\Sleep\SleepWindow;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use DateTimeImmutable;
 
 final readonly class SleepNightOutputFactory
 {
-    public function __construct(private DayClock $clock)
+    public function __construct(private DayClockContractGateway $clock)
     {
     }
 
@@ -25,7 +25,7 @@ final readonly class SleepNightOutputFactory
         // rather than the same moment written as 21:30 UTC, which nobody went to bed at.
         $output->bedtimeAt = DateDataTransformer::dateToString($this->clock->inDisplayZone($night->bedtimeAt));
         $output->wakeUpAt = DateDataTransformer::dateToString($this->clock->inDisplayZone($night->wakeUpAt));
-        $output->durationInMinutes = SleepWindow::durationInMinutes($night->bedtimeAt, $night->wakeUpAt);
+        $output->durationInMinutes = DurationDataTransformer::instantsToMinutes($night->bedtimeAt, $night->wakeUpAt);
         $output->moodRating = $night->moodRating;
 
         return $output;

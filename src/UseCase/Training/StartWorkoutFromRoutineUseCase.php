@@ -11,12 +11,12 @@ use App\Domain\DTO\Output\Training\WorkoutCopyDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\DataModelFactory\Training\WorkoutDataModelFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutCopyOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutPersisterGateway;
 use App\Domain\Gateway\Provider\Training\PersonalBestProviderGateway;
 use App\Domain\Gateway\Provider\Training\RoutineProviderGateway;
 use App\Domain\Gateway\Provider\Training\SetTypeProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\StartWorkoutFromRoutineValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
@@ -39,7 +39,7 @@ final readonly class StartWorkoutFromRoutineUseCase implements UseCaseInterface
         private WorkoutDataModelFactory $workoutDataModelFactory,
         private WorkoutCopyOutputFactory $outputFactory,
         private RoutineTree $routineTree,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

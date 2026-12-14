@@ -7,7 +7,7 @@ namespace App\Tests\Integration\UseCase\Todo;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Todo\CreateTaskDataInput;
 use App\Domain\DTO\Output\Todo\TaskDataOutput;
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Fixtures\Todo\TaskFixtures;
 use App\Fixtures\Todo\TodoFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -133,7 +133,7 @@ final class ListOverviewTasksUseCaseTest extends KernelTestCase
 
     private function day(string $modifier): string
     {
-        return self::getContainer()->get(DayClock::class)->today()->modify($modifier)->format('Y-m-d');
+        return self::getContainer()->get(DayClockContractGateway::class)->today()->modify($modifier)->format('Y-m-d');
     }
 
     private function create(string $title, ?string $dueDate): int

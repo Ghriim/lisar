@@ -6,9 +6,9 @@ namespace App\Fixtures\Tracking\Step;
 
 use App\Domain\DTO\DataModel\Tracking\StepDayDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Step\StepDayPersisterGateway;
 use App\Domain\Registry\Tracking\Step\StepSourceRegistry;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\User\UserFixtures;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -35,7 +35,7 @@ final class StepDayFixtures extends Fixture implements DependentFixtureInterface
 
     public function __construct(
         private readonly StepDayPersisterGateway $stepDayPersisterGateway,
-        private readonly DayClock $clock,
+        private readonly DayClockContractGateway $clock,
         #[Autowire('%step_daily_goal%')]
         private readonly int $defaultGoalInSteps,
     ) {

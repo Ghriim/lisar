@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Two times of day and, if one feels like it, a face.
  *
  * No date: someone who has just woken up should not have to pick one, and there is only one they
- * could mean. Which day each time falls on is worked out by Domain\Tracking\SleepWindow.
+ * could mean. Which day each time falls on is worked out by SleepWindowValueObjectFactory.
  */
 final readonly class SaveSleepNightDataInput implements DataInputInterface
 {

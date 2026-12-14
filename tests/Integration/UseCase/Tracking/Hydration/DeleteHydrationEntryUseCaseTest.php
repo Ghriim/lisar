@@ -8,8 +8,8 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\Tracking\HydrationEntryDeletedEvent;
 use App\Domain\DTO\Input\Tracking\Hydration\CreateHydrationEntryDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Hydration\HydrationDayProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -55,7 +55,7 @@ final class DeleteHydrationEntryUseCaseTest extends KernelTestCase
         self::assertSame([], $output->entries);
 
         // The day itself stays: an empty day is a fact too.
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $day = self::getContainer()->get(HydrationDayProviderGateway::class)
             ->findOneForOwnerAndDay($this->alice, $clock->today());
         self::assertNotNull($day);

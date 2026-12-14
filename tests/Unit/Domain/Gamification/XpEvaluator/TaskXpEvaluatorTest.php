@@ -11,7 +11,7 @@ use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFact
 use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Todo\TaskPriorityRegistry;
-use App\Domain\Tracking\DayClock;
+use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

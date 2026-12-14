@@ -95,22 +95,12 @@ class TaskDataModel implements DataModelInterface
         $this->subtasks = new ArrayCollection();
     }
 
-    public function isDone(): bool
-    {
-        return null !== $this->completedAt;
-    }
-
-    public function isSubtask(): bool
-    {
-        return null !== $this->parent;
-    }
-
     /** @return list<TaskDataModel> */
     public function getOpenSubtasks(): array
     {
         $open = [];
         foreach ($this->subtasks as $subtask) {
-            if (false === $subtask->isDone()) {
+            if (null === $subtask->completedAt) {
                 $open[] = $subtask;
             }
         }

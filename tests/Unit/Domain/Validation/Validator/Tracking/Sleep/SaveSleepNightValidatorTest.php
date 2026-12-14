@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Domain\Validation\Validator\Tracking\Sleep;
 
 use App\Domain\DTO\Input\Tracking\Sleep\SaveSleepNightDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Factory\ValueObjectFactory\SleepWindowValueObjectFactory;
 use App\Domain\Validation\Constraint\Tracking\Sleep\SleepDurationConstraint;
 use App\Domain\Validation\Validator\Tracking\Sleep\SaveSleepNightValidator;
 use App\Tests\CurrentUserTrait;
@@ -117,7 +118,7 @@ final class SaveSleepNightValidatorTest extends TestCase
 
     private function validate(SaveSleepNightDataInput $input): void
     {
-        (new SaveSleepNightValidator($this->validator))
+        (new SaveSleepNightValidator($this->validator, new SleepWindowValueObjectFactory()))
             ->validate($this->anyCurrentUser(), $input, new DateTimeImmutable('2026-09-18', new DateTimeZone('Europe/Paris')));
     }
 

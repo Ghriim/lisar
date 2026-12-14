@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\Security;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
-use App\Domain\User\AccessTokenIssuerInterface;
+use App\Domain\Gateway\Contract\AccessTokenIssuerContractGateway;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-final readonly class AccessTokenIssuer implements AccessTokenIssuerInterface
+final readonly class AccessTokenIssuer implements AccessTokenIssuerContractGateway
 {
     public function __construct(
         private JWTTokenManagerInterface $jwtTokenManager,

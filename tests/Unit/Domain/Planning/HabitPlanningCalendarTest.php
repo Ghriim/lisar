@@ -7,7 +7,7 @@ namespace App\Tests\Unit\Domain\Planning;
 use App\Domain\Planning\HabitPlanningCalendar;
 use App\Domain\Planning\PlanningRule;
 use App\Domain\Registry\Planning\PlanningOccurrenceStateRegistry;
-use App\Domain\Tracking\DayClock;
+use App\Infrastructure\Clock\DayClock;
 use App\Tests\CurrentUserTrait;
 use App\Tests\PlanningEntryTrait;
 use DateTimeImmutable;

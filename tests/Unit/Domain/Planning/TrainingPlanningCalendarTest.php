@@ -9,7 +9,7 @@ use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\Planning\PlanningRule;
 use App\Domain\Planning\TrainingPlanningCalendar;
 use App\Domain\Registry\Planning\PlanningOccurrenceStateRegistry;
-use App\Domain\Tracking\DayClock;
+use App\Infrastructure\Clock\DayClock;
 use App\Tests\CurrentUserTrait;
 use App\Tests\PlanningEntryTrait;
 use App\Tests\RoutineTreeTrait;

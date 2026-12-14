@@ -18,8 +18,8 @@ use App\Domain\DTO\Output\Training\PersonalBestRecordDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutCopyDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutSetDataOutput;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutSummaryProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Training\MovementFixtures;
 use App\Fixtures\Training\WorkoutFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -70,7 +70,7 @@ trait WorkoutTestTrait
         $entityManager->getConnection()->executeStatement(
             'UPDATE workout SET finished_at = :now WHERE id = :id',
             [
-                'now' => self::getContainer()->get(DayClock::class)->now()->format('Y-m-d H:i:s'),
+                'now' => self::getContainer()->get(DayClockContractGateway::class)->now()->format('Y-m-d H:i:s'),
                 'id' => $this->getReference(WorkoutFixtures::ALICE_FINISHED, WorkoutDataModel::class)->id,
             ],
         );

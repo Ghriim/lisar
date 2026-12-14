@@ -11,10 +11,10 @@ use App\Domain\DTO\Input\Tracking\Sleep\SaveSleepNightDataInput;
 use App\Domain\DTO\Output\Tracking\Sleep\SleepNightDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Tracking\Sleep\SleepNightOutputFactory;
+use App\Domain\Factory\ValueObjectFactory\SleepWindowValueObjectFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Sleep\SleepNightPersisterGateway;
 use App\Domain\Gateway\Provider\Tracking\Sleep\SleepNightProviderGateway;
-use App\Domain\Tracking\DayClock;
-use App\Domain\Tracking\Sleep\SleepWindow;
 use App\Domain\Validation\Validator\Tracking\Sleep\SaveSleepNightValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -35,7 +35,8 @@ final readonly class SaveSleepNightUseCase implements UseCaseInterface
         private SleepNightProviderGateway $sleepNightProviderGateway,
         private SleepNightPersisterGateway $sleepNightPersisterGateway,
         private SleepNightOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
+        private SleepWindowValueObjectFactory $sleepWindowValueObjectFactory,
     ) {
     }
 
@@ -49,7 +50,7 @@ final readonly class SaveSleepNightUseCase implements UseCaseInterface
 
         $this->validator->validate($currentUser, $input, $today);
 
-        $window = SleepWindow::forWakingDay(
+        $window = $this->sleepWindowValueObjectFactory->buildOne(
             $today,
             $this->minutesOf($input->bedtime),
             $this->minutesOf($input->wakeUpTime),

@@ -9,10 +9,10 @@ use App\Domain\DTO\Input\Planning\ListPlanningDataInput;
 use App\Domain\DTO\Output\Planning\HabitPlanningDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Planning\HabitPlanningOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
 use App\Domain\Planning\HabitPlanningCalendar;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Planning\ListHabitPlanningEntriesValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
@@ -30,7 +30,7 @@ final readonly class ListHabitPlanningEntriesUseCase implements UseCaseInterface
         private HabitEntryProviderGateway $habitEntryProviderGateway,
         private HabitPlanningCalendar $calendar,
         private HabitPlanningOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

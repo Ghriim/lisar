@@ -42,7 +42,7 @@ final readonly class ReopenTaskUseCase implements UseCaseInterface
 
         $this->validator->validate($currentUser, $task);
 
-        if (false === $task->isDone()) {
+        if (null === $task->completedAt) {
             return $this->outputFactory->buildOne($task);
         }
 

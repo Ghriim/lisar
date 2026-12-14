@@ -7,8 +7,8 @@ namespace App\Domain\Planning;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitSubscriptionDataModel;
 use App\Domain\DTO\DataModel\Planning\HabitPlanningEntryDataModel;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Registry\Planning\PlanningOccurrenceStateRegistry;
-use App\Domain\Tracking\DayClock;
 use DateTimeImmutable;
 
 use const PHP_INT_MAX;
@@ -26,7 +26,7 @@ final readonly class HabitPlanningCalendar
 
     public function __construct(
         private PlanningRule $planningRule,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

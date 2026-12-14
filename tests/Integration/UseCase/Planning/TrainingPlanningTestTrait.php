@@ -11,8 +11,8 @@ use App\Domain\DTO\Input\Planning\ListPlanningDataInput;
 use App\Domain\DTO\Input\Planning\PlanningScheduleDataInput;
 use App\Domain\DTO\Input\Planning\SaveTrainingPlanningEntryDataInput;
 use App\Domain\DTO\Output\Planning\TrainingPlanningDataOutput;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Registry\Planning\PlanningRuleRegistry;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Planning\TrainingPlanningEntryFixtures;
 use App\Fixtures\Training\RoutineFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -71,14 +71,14 @@ trait TrainingPlanningTestTrait
 
     private function monday(): string
     {
-        $today = self::getContainer()->get(DayClock::class)->today();
+        $today = self::getContainer()->get(DayClockContractGateway::class)->today();
 
         return $today->modify(sprintf('-%d days', (int) $today->format('N') - 1))->format('Y-m-d');
     }
 
     private function today(): string
     {
-        return self::getContainer()->get(DayClock::class)->today()->format('Y-m-d');
+        return self::getContainer()->get(DayClockContractGateway::class)->today()->format('Y-m-d');
     }
 
     /**

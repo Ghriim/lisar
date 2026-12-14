@@ -10,9 +10,9 @@ use App\Domain\DTO\Input\Training\StartWorkoutDataInput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutPersisterGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Training\StartWorkoutValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -28,7 +28,7 @@ final readonly class StartWorkoutUseCase implements UseCaseInterface
         private WorkoutProviderGateway $workoutProviderGateway,
         private WorkoutPersisterGateway $workoutPersisterGateway,
         private WorkoutOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

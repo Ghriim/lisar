@@ -7,14 +7,14 @@ namespace App\Domain\Factory\OutputFactory\Tracking\Hydration;
 use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Tracking\HydrationEntryDataModel;
 use App\Domain\DTO\Output\Tracking\Hydration\HydrationEntryDataOutput;
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class HydrationEntryOutputFactory
 {
     public function __construct(
         private ObjectMapperInterface $mapper,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

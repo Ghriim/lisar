@@ -9,12 +9,12 @@ use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Training\WorkoutDeletedEvent;
 use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
 use App\Domain\Factory\DataModelFactory\Habits\HabitEntryDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Habits\HabitEntryPersisterGateway;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Habits\HabitSubscriptionProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
 use App\Domain\Registry\Habits\HabitTrackerRegistry;
-use App\Domain\Tracking\DayClock;
 use DateTimeImmutable;
 use LogicException;
 
@@ -30,7 +30,7 @@ final readonly class SyncWorkoutHabitsEventHandler extends AbstractTrackerHabits
         HabitEntryProviderGateway $habitEntryProviderGateway,
         HabitEntryPersisterGateway $habitEntryPersisterGateway,
         HabitEntryDataModelFactory $habitEntryDataModelFactory,
-        DayClock $clock,
+        DayClockContractGateway $clock,
         private WorkoutProviderGateway $workoutProviderGateway,
     ) {
         parent::__construct($habitSubscriptionProviderGateway, $habitEntryProviderGateway, $habitEntryPersisterGateway, $habitEntryDataModelFactory, $clock);

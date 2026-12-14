@@ -11,10 +11,10 @@ use App\Domain\DTO\Input\Tracking\Hydration\CreateHydrationEntryDataInput;
 use App\Domain\DTO\Output\Tracking\Hydration\HydrationDayDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Tracking\Hydration\HydrationDayOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Hydration\HydrationDayPersisterGateway;
 use App\Domain\Gateway\Persister\Tracking\Hydration\HydrationEntryPersisterGateway;
 use App\Domain\Gateway\Provider\Tracking\Hydration\HydrationDayProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Tracking\Hydration\CreateHydrationEntryValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -34,7 +34,7 @@ final readonly class CreateHydrationEntryUseCase implements UseCaseInterface
         private HydrationDayPersisterGateway $hydrationDayPersisterGateway,
         private HydrationEntryPersisterGateway $hydrationEntryPersisterGateway,
         private HydrationDayOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
         #[Autowire('%hydration_daily_goal%')]
         private int $defaultGoalInMillilitres,
     ) {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\User;
+namespace App\Tests\Unit\Infrastructure\Security;
 
-use App\Domain\User\RefreshTokenGenerator;
+use App\Infrastructure\Security\RefreshTokenGenerator;
 use PHPUnit\Framework\TestCase;
 
 use function strlen;

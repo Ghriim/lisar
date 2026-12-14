@@ -62,7 +62,7 @@ final class CompleteTaskUseCaseTest extends KernelTestCase
         // Re-read through the gateway: assert it was really persisted.
         $reread = $this->taskProviderGateway->findOneById($task->id ?? 0);
         self::assertNotNull($reread);
-        self::assertTrue($reread->isDone());
+        self::assertNotNull($reread->completedAt);
     }
 
     public function testItRefusesAParentWhoseSubtaskIsStillOpen(): void
@@ -79,7 +79,7 @@ final class CompleteTaskUseCaseTest extends KernelTestCase
 
         $reread = $this->taskProviderGateway->findOneById($task->id ?? 0);
         self::assertNotNull($reread);
-        self::assertFalse($reread->isDone());
+        self::assertNull($reread->completedAt);
     }
 
     public function testAParentBecomesClosableOnceEverySubtaskIsDone(): void

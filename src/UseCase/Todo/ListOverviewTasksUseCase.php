@@ -7,8 +7,8 @@ namespace App\UseCase\Todo;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\Todo\TaskDataOutput;
 use App\Domain\Factory\OutputFactory\Todo\TaskOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Todo\ListOverviewTasksValidator;
 use App\UseCase\UseCaseInterface;
 
@@ -24,7 +24,7 @@ final readonly class ListOverviewTasksUseCase implements UseCaseInterface
         private ListOverviewTasksValidator $validator,
         private TaskProviderGateway $taskProviderGateway,
         private TaskOutputFactory $outputFactory,
-        private DayClock $dayClock,
+        private DayClockContractGateway $dayClock,
     ) {
     }
 

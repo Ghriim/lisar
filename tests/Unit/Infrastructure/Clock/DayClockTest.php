@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\Tracking;
+namespace App\Tests\Unit\Infrastructure\Clock;
 
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
+use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +79,7 @@ final class DayClockTest extends TestCase
         self::assertSame($parisMorning->getTimestamp(), $stored->getTimestamp());
     }
 
-    private function buildClock(string $utcMoment): DayClock
+    private function buildClock(string $utcMoment): DayClockContractGateway
     {
         return new DayClock(
             new MockClock(new DateTimeImmutable($utcMoment, new DateTimeZone('UTC'))),

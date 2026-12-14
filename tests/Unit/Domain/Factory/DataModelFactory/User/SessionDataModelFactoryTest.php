@@ -6,7 +6,7 @@ namespace App\Tests\Unit\Domain\Factory\DataModelFactory\User;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\DataModelFactory\User\SessionDataModelFactory;
-use App\Domain\User\RefreshTokenGenerator;
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -16,14 +16,15 @@ final class SessionDataModelFactoryTest extends TestCase
 {
     private const int TTL_IN_SECONDS = 604800;
 
-    private RefreshTokenGenerator $generator;
+    private RefreshTokenGeneratorContractGateway $generator;
     private SessionDataModelFactory $factory;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->generator = new RefreshTokenGenerator();
+        $this->generator = self::createStub(RefreshTokenGeneratorContractGateway::class);
+        $this->generator->method('hash')->willReturnCallback(static fn (string $token): string => hash('sha256', $token));
         $this->factory = new SessionDataModelFactory($this->generator, self::TTL_IN_SECONDS);
     }
 

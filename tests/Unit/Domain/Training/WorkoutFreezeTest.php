@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\Training;
 
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Training\WorkoutFreeze;
+use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;

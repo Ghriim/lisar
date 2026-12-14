@@ -6,9 +6,9 @@ namespace App\Domain\Planning;
 
 use App\Domain\DTO\DataModel\Planning\TaskPlanningEntryDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Registry\Planning\PlanningOccurrenceStateRegistry;
 use App\Domain\Registry\Planning\PlanningRuleRegistry;
-use App\Domain\Tracking\DayClock;
 use DateTimeImmutable;
 
 use const PHP_INT_MAX;
@@ -31,7 +31,7 @@ final readonly class TaskPlanningCalendar
 
     public function __construct(
         private PlanningRule $planningRule,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

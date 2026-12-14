@@ -6,7 +6,7 @@ namespace App\Domain\Factory\DataModelFactory\User;
 
 use App\Domain\DTO\DataModel\User\SessionDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
-use App\Domain\User\RefreshTokenGenerator;
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use DateInterval;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -16,7 +16,7 @@ use function sprintf;
 final readonly class SessionDataModelFactory
 {
     public function __construct(
-        private RefreshTokenGenerator $refreshTokenGenerator,
+        private RefreshTokenGeneratorContractGateway $refreshTokenGenerator,
         #[Autowire('%refresh_token_ttl%')]
         private int $refreshTokenTtlInSeconds,
     ) {

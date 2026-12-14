@@ -10,12 +10,12 @@ use App\Domain\DTO\Input\User\Admin\CreateAdminDataInput;
 use App\Domain\DTO\Output\User\UserDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\User\UserOutputFactory;
+use App\Domain\Gateway\Contract\PasswordHasherContractGateway;
 use App\Domain\Gateway\Persister\User\UserIdentityPersisterGateway;
 use App\Domain\Gateway\Persister\User\UserPersisterGateway;
 use App\Domain\Gateway\Provider\User\UserProviderGateway;
 use App\Domain\Registry\User\IdentityProviderRegistry;
 use App\Domain\Registry\User\UserRoleRegistry;
-use App\Domain\User\PasswordHasherInterface;
 use App\Domain\Validation\Validator\User\Admin\CreateAdminValidator;
 use App\UseCase\UseCaseInterface;
 
@@ -31,7 +31,7 @@ final readonly class CreateAdminUseCase implements UseCaseInterface
         private UserProviderGateway $userProviderGateway,
         private UserPersisterGateway $userPersisterGateway,
         private UserIdentityPersisterGateway $userIdentityPersisterGateway,
-        private PasswordHasherInterface $passwordHasher,
+        private PasswordHasherContractGateway $passwordHasher,
         private UserOutputFactory $outputFactory,
     ) {
     }

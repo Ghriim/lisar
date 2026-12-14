@@ -11,10 +11,10 @@ use App\Domain\DTO\Output\Training\WorkoutCopyDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\DataModelFactory\Training\WorkoutDataModelFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutCopyOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Training\WorkoutPersisterGateway;
 use App\Domain\Gateway\Provider\Training\SetTypeProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Training\CopyWorkoutValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -33,7 +33,7 @@ final readonly class CopyWorkoutUseCase implements UseCaseInterface
         private WorkoutPersisterGateway $workoutPersisterGateway,
         private WorkoutDataModelFactory $workoutDataModelFactory,
         private WorkoutCopyOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

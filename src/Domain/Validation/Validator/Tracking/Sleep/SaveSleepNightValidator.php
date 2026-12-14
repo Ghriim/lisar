@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Validation\Validator\Tracking\Sleep;
 
+use App\Domain\DataTransformer\DurationDataTransformer;
 use App\Domain\DataTransformer\TimeDataTransformer;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Sleep\SaveSleepNightDataInput;
 use App\Domain\Exception\ValidationException;
-use App\Domain\Tracking\Sleep\SleepWindow;
+use App\Domain\Factory\ValueObjectFactory\SleepWindowValueObjectFactory;
 use App\Domain\Validation\Constraint\Tracking\Sleep\SleepDurationConstraint;
 use App\Domain\Validation\Validator\AbstractBaseValidator;
 use DateTimeImmutable;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
  * @extends AbstractBaseValidator<SaveSleepNightDataInput>
@@ -19,6 +21,13 @@ use DateTimeImmutable;
 final readonly class SaveSleepNightValidator extends AbstractBaseValidator
 {
     public const string ERROR_CODE = 'save_sleep_night_invalid';
+
+    public function __construct(
+        ValidatorInterface $validator,
+        private SleepWindowValueObjectFactory $sleepWindowValueObjectFactory,
+    ) {
+        parent::__construct($validator);
+    }
 
     /**
      * @param DateTimeImmutable $wakingDay the day in progress, which is the day being written to
@@ -36,10 +45,10 @@ final readonly class SaveSleepNightValidator extends AbstractBaseValidator
         // saying so is the only useful thing to say: a duration computed from a malformed time
         // would report a second violation about a number nobody typed.
         if (null !== $bedtimeInMinutes && null !== $wakeUpInMinutes) {
-            $window = SleepWindow::forWakingDay($wakingDay, $bedtimeInMinutes, $wakeUpInMinutes);
+            $window = $this->sleepWindowValueObjectFactory->buildOne($wakingDay, $bedtimeInMinutes, $wakeUpInMinutes);
 
             $violations = SleepDurationConstraint::validate(
-                SleepWindow::durationInMinutes($window->bedtimeAt, $window->wakeUpAt),
+                DurationDataTransformer::instantsToMinutes($window->bedtimeAt, $window->wakeUpAt),
                 $violations,
             );
         }

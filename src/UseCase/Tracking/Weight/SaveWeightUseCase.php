@@ -10,9 +10,9 @@ use App\Domain\DTO\Input\Tracking\Weight\SaveWeightDataInput;
 use App\Domain\DTO\Output\Tracking\Weight\WeightDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Tracking\Weight\WeightOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Weight\WeightEntryPersisterGateway;
 use App\Domain\Gateway\Provider\Tracking\Weight\WeightEntryProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Tracking\Weight\SaveWeightValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -35,7 +35,7 @@ final readonly class SaveWeightUseCase implements UseCaseInterface
         private WeightEntryProviderGateway $weightEntryProviderGateway,
         private WeightEntryPersisterGateway $weightEntryPersisterGateway,
         private WeightOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

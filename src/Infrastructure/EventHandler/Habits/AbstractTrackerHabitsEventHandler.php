@@ -6,10 +6,10 @@ namespace App\Infrastructure\EventHandler\Habits;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\DataModelFactory\Habits\HabitEntryDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Habits\HabitEntryPersisterGateway;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Habits\HabitSubscriptionProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Infrastructure\EventHandler\EventHandlerInterface;
 use DateTimeImmutable;
 
@@ -27,7 +27,7 @@ abstract readonly class AbstractTrackerHabitsEventHandler implements EventHandle
         private HabitEntryProviderGateway $habitEntryProviderGateway,
         private HabitEntryPersisterGateway $habitEntryPersisterGateway,
         private HabitEntryDataModelFactory $habitEntryDataModelFactory,
-        protected DayClock $clock,
+        protected DayClockContractGateway $clock,
     ) {
     }
 

@@ -9,10 +9,10 @@ use App\Domain\DTO\Input\Planning\ListPlanningDataInput;
 use App\Domain\DTO\Output\Planning\TrainingPlanningDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Planning\TrainingPlanningOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Planning\TrainingPlanningEntryProviderGateway;
 use App\Domain\Gateway\Provider\Training\WorkoutProviderGateway;
 use App\Domain\Planning\TrainingPlanningCalendar;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Planning\ListTrainingPlanningEntriesValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
@@ -29,7 +29,7 @@ final readonly class ListTrainingPlanningEntriesUseCase implements UseCaseInterf
         private WorkoutProviderGateway $workoutProviderGateway,
         private TrainingPlanningCalendar $calendar,
         private TrainingPlanningOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

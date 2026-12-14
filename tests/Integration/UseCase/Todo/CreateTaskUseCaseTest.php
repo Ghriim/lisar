@@ -69,7 +69,7 @@ final class CreateTaskUseCaseTest extends KernelTestCase
         self::assertNotNull($task);
         self::assertSame('Call the dentist', $task->title);
         self::assertSame('2026-10-02', $task->dueDate?->format('Y-m-d'));
-        self::assertFalse($task->isDone());
+        self::assertNull($task->completedAt);
     }
 
     /**

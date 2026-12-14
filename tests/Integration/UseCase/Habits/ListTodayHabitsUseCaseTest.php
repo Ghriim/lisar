@@ -6,7 +6,7 @@ namespace App\Tests\Integration\UseCase\Habits;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\OutputFactory\Habits\HabitOutputFactory;
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Fixtures\Habits\HabitFixtures;
 use App\Fixtures\Habits\HabitSubscriptionFixtures;
 use App\Fixtures\Planning\HabitPlanningEntryFixtures;
@@ -61,7 +61,7 @@ final class ListTodayHabitsUseCaseTest extends KernelTestCase
     {
         $this->loadFixtures(HabitPlanningEntryFixtures::class);
         $alice = $this->getReference(UserFixtures::ALICE, UserDataModel::class);
-        $weekday = (int) self::getContainer()->get(DayClock::class)->today()->format('N');
+        $weekday = (int) self::getContainer()->get(DayClockContractGateway::class)->today()->format('N');
 
         $names = array_map(static fn ($habit) => $habit->name, $this->list->execute($this->currentUser($this->idOf($alice))));
 

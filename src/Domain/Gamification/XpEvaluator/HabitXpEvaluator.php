@@ -7,12 +7,12 @@ namespace App\Domain\Gamification\XpEvaluator;
 use App\Domain\DTO\DataModel\DataModelInterface;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
 use App\Domain\Planning\HabitPlanningCalendar;
 use App\Domain\Planning\HabitRun;
 use App\Domain\Registry\Gamification\StatRegistry;
-use App\Domain\Tracking\DayClock;
 
 /**
  * What a kept habit day earns, and where: 20, planned or not, to the habit's category's stat —
@@ -40,7 +40,7 @@ final readonly class HabitXpEvaluator implements XpEvaluatorInterface
         private HabitPlanningCalendar $planningCalendar,
         private HabitPlanningEntryProviderGateway $habitPlanningEntryProviderGateway,
         private HabitEntryProviderGateway $habitEntryProviderGateway,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

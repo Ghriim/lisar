@@ -8,8 +8,8 @@ use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionUpdatedEvent;
 use App\Domain\Factory\DataModelFactory\Planning\HabitPlanningEntryDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Planning\HabitPlanningEntryPersisterGateway;
-use App\Domain\Tracking\DayClock;
 use App\Infrastructure\EventHandler\EventHandlerInterface;
 use LogicException;
 
@@ -22,7 +22,7 @@ final readonly class CreateDefaultHabitPlanningEntryEventHandler implements Even
     public function __construct(
         private HabitPlanningEntryDataModelFactory $entryFactory,
         private HabitPlanningEntryPersisterGateway $entryPersisterGateway,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

@@ -9,9 +9,9 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\Tracking\Hydration\HydrationDayDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Tracking\Hydration\HydrationDayOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Hydration\HydrationEntryPersisterGateway;
 use App\Domain\Gateway\Provider\Tracking\Hydration\HydrationEntryProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Tracking\Hydration\DeleteHydrationEntryValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -27,7 +27,7 @@ final readonly class DeleteHydrationEntryUseCase implements UseCaseInterface
         private HydrationEntryProviderGateway $hydrationEntryProviderGateway,
         private HydrationEntryPersisterGateway $hydrationEntryPersisterGateway,
         private HydrationDayOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

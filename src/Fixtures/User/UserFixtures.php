@@ -6,11 +6,11 @@ namespace App\Fixtures\User;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\DataModel\User\UserIdentityDataModel;
+use App\Domain\Gateway\Contract\PasswordHasherContractGateway;
 use App\Domain\Gateway\Persister\User\UserIdentityPersisterGateway;
 use App\Domain\Gateway\Persister\User\UserPersisterGateway;
 use App\Domain\Registry\User\IdentityProviderRegistry;
 use App\Domain\Registry\User\UserRoleRegistry;
-use App\Domain\User\PasswordHasherInterface;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
@@ -24,7 +24,7 @@ final class UserFixtures extends Fixture
     public const string PLAIN_PASSWORD = 'Corr3ct-Horse!';
 
     public function __construct(
-        private readonly PasswordHasherInterface $passwordHasher,
+        private readonly PasswordHasherContractGateway $passwordHasher,
         private readonly UserPersisterGateway $userPersisterGateway,
         private readonly UserIdentityPersisterGateway $userIdentityPersisterGateway,
     ) {

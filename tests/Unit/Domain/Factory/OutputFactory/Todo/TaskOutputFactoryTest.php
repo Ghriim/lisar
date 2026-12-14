@@ -15,8 +15,7 @@ use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Todo\TaskPriorityRegistry;
 use App\Domain\Registry\Todo\TaskStateRegistry;
-use App\Domain\Todo\TaskState;
-use App\Domain\Tracking\DayClock;
+use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -35,7 +34,6 @@ final class TaskOutputFactoryTest extends TestCase
 
         $this->factory = new TaskOutputFactory(
             $mapper,
-            new TaskState(),
             new CategoryOutputFactory(),
             new TaskXpEvaluator(new ExperienceGainDataModelFactory(), new DayClock(new MockClock(), 'Europe/Paris')),
         );
@@ -125,10 +123,34 @@ final class TaskOutputFactoryTest extends TestCase
         self::assertSame(TaskStateRegistry::IN_PROGRESS, $output->state);
         self::assertCount(2, $output->subtasks);
         self::assertSame(TaskStateRegistry::DONE, $output->subtasks[0]->state);
+        // The middle states describe progress through subtasks, and a subtask has none.
+        self::assertSame(TaskStateRegistry::TO_DO, $output->subtasks[1]->state);
         self::assertSame(1, $output->subtasks[0]->parentId);
         self::assertSame('2026-09-16T09:00:00+00:00', $output->subtasks[0]->completedAt);
         // One level only: a subtask never carries subtasks of its own.
         self::assertSame([], $output->subtasks[0]->subtasks);
+    }
+
+    public function testAClosedTaskIsDone(): void
+    {
+        $task = $this->buildTask('Buy a present');
+        $task->completedAt = new DateTimeImmutable('2026-09-16 09:00:00');
+
+        self::assertSame(TaskStateRegistry::DONE, $this->factory->buildOne($task)->state);
+    }
+
+    public function testATaskWhoseSubtasksAreAllOpenIsToDo(): void
+    {
+        $task = $this->buildTaskWithSubtasks(doneCount: 0, openCount: 2);
+
+        self::assertSame(TaskStateRegistry::TO_DO, $this->factory->buildOne($task)->state);
+    }
+
+    public function testATaskWhoseSubtasksAreAllDoneIsReadyToClose(): void
+    {
+        $task = $this->buildTaskWithSubtasks(doneCount: 2, openCount: 0);
+
+        self::assertSame(TaskStateRegistry::READY_TO_CLOSE, $this->factory->buildOne($task)->state);
     }
 
     public function testASubtaskShowsWhatItEarns(): void
@@ -152,6 +174,20 @@ final class TaskOutputFactoryTest extends TestCase
         self::assertCount(2, $outputs);
         self::assertSame('First', $outputs[0]->title);
         self::assertSame('Second', $outputs[1]->title);
+    }
+
+    private function buildTaskWithSubtasks(int $doneCount, int $openCount): TaskDataModel
+    {
+        $task = $this->buildTask('Move the flat');
+
+        for ($i = 0; $i < $doneCount + $openCount; ++$i) {
+            $subtask = $this->buildTask('Subtask '.$i, id: $i + 2);
+            $subtask->parent = $task;
+            $subtask->completedAt = $i < $doneCount ? new DateTimeImmutable('2026-09-16 09:00:00') : null;
+            $task->subtasks->add($subtask);
+        }
+
+        return $task;
     }
 
     private function buildTask(string $title, int $id = 1): TaskDataModel

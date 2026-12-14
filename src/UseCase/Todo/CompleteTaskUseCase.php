@@ -46,7 +46,7 @@ final readonly class CompleteTaskUseCase implements UseCaseInterface
         // Validated first, done or not: a task that is someone else's is not handed back either.
         $this->validator->validate($currentUser, $task);
 
-        if (true === $task->isDone()) {
+        if (null !== $task->completedAt) {
             // Already ticked off: the caller wanted it done and it is.
             return $this->outputFactory->buildOne($task);
         }

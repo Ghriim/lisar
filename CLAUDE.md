@@ -25,6 +25,9 @@ ailleurs, nouveau rôle de classe) **se valide explicitement avec l'utilisateur 
 écrit** : s'arrêter, expliquer pourquoi les types existants ne suffisent pas, proposer, attendre
 l'accord. Le catalogue de la §5 est fermé.
 
+**Aucun dossier ne se crée directement sous `Domain/`, `Infrastructure/` ou `UseCase/`** sans
+validation explicite préalable de l'utilisateur, qu'il soit technique ou métier (§4).
+
 Ce qui découle d'une écriture passe par un événement synchrone levé par le persister :
 `docs/dev/architecture/domain-events.md`.
 

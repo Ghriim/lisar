@@ -12,12 +12,12 @@ use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
 use App\Domain\DTO\Input\Tracking\Step\SaveStepDayDataInput;
 use App\Domain\Factory\DataModelFactory\Planning\HabitPlanningEntryDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Habits\HabitEntryPersisterGateway;
 use App\Domain\Gateway\Persister\Planning\HabitPlanningEntryPersisterGateway;
 use App\Domain\Gateway\Provider\Gamification\ExperienceGainProviderGateway;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Habits\HabitSourceRegistry;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Habits\HabitFixtures;
 use App\Fixtures\Habits\HabitSubscriptionFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -139,7 +139,7 @@ final class EarnHabitExperienceEventHandlerTest extends KernelTestCase
      */
     private function keepReadingOnTheDaysBefore(int $days): void
     {
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $subscription = $this->getReference(HabitSubscriptionFixtures::ALICE_READING, HabitSubscriptionDataModel::class);
         self::getContainer()->get(HabitPlanningEntryPersisterGateway::class)->create(
             self::getContainer()->get(HabitPlanningEntryDataModelFactory::class)->buildEveryDay($subscription, $clock->today()->modify(sprintf('-%d days', $days))),

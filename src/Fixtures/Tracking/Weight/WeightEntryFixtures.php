@@ -6,8 +6,8 @@ namespace App\Fixtures\Tracking\Weight;
 
 use App\Domain\DTO\DataModel\Tracking\WeightEntryDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Weight\WeightEntryPersisterGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\User\UserFixtures;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -30,7 +30,7 @@ final class WeightEntryFixtures extends Fixture implements DependentFixtureInter
 
     public function __construct(
         private readonly WeightEntryPersisterGateway $weightEntryPersisterGateway,
-        private readonly DayClock $clock,
+        private readonly DayClockContractGateway $clock,
     ) {
     }
 

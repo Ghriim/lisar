@@ -7,8 +7,8 @@ namespace App\Tests\Integration\UseCase\Tracking\Weight;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Weight\SaveWeightDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Weight\WeightEntryProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Tracking\Weight\WeightEntryFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -49,7 +49,7 @@ final class SaveWeightUseCaseTest extends KernelTestCase
         self::assertSame(71.85, $output->weightInKilograms);
         self::assertTrue($output->isFromToday);
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         self::assertSame($clock->today()->format('Y-m-d'), $output->day);
 
         // Re-read through the gateway: a decimal column must come back as the number that was
@@ -112,7 +112,7 @@ final class SaveWeightUseCaseTest extends KernelTestCase
             // The point of the test is what follows.
         }
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         self::assertNull(
             self::getContainer()->get(WeightEntryProviderGateway::class)
                 ->findOneForOwnerAndDay($this->alice, $clock->today()),

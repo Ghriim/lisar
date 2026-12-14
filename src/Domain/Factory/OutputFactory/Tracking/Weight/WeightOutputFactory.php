@@ -7,11 +7,11 @@ namespace App\Domain\Factory\OutputFactory\Tracking\Weight;
 use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Tracking\WeightEntryDataModel;
 use App\Domain\DTO\Output\Tracking\Weight\WeightDataOutput;
-use App\Domain\Tracking\DayClock;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 
 final readonly class WeightOutputFactory
 {
-    public function __construct(private DayClock $clock)
+    public function __construct(private DayClockContractGateway $clock)
     {
     }
 

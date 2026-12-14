@@ -9,8 +9,8 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Habits\HabitOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Habits\HabitFixtures;
 use App\Fixtures\Habits\HabitSubscriptionFixtures;
 use App\Fixtures\User\UserFixtures;
@@ -61,7 +61,7 @@ final class CompleteHabitUseCaseTest extends KernelTestCase
         $this->complete->execute($this->currentUser($this->idOf($this->alice)), $this->habitId(HabitFixtures::READING));
 
         $subscription = $this->getReference(HabitSubscriptionFixtures::ALICE_READING, HabitSubscriptionDataModel::class);
-        $since = self::getContainer()->get(DayClock::class)->today();
+        $since = self::getContainer()->get(DayClockContractGateway::class)->today();
 
         self::assertCount(
             1,

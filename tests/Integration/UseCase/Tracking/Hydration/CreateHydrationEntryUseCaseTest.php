@@ -8,8 +8,8 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\Tracking\HydrationEntryCreatedEvent;
 use App\Domain\DTO\Input\Tracking\Hydration\CreateHydrationEntryDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Hydration\HydrationDayProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -53,7 +53,7 @@ final class CreateHydrationEntryUseCaseTest extends KernelTestCase
         self::assertCount(2, $output->entries);
 
         // Re-read through the gateway: assert it was really persisted, on today's day.
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $day = self::getContainer()->get(HydrationDayProviderGateway::class)
             ->findOneForOwnerAndDay($this->alice, $clock->today());
         self::assertNotNull($day);
@@ -68,7 +68,7 @@ final class CreateHydrationEntryUseCaseTest extends KernelTestCase
     {
         $this->create->execute($this->currentUser($this->aliceId()), new CreateHydrationEntryDataInput(250));
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $day = self::getContainer()->get(HydrationDayProviderGateway::class)
             ->findOneForOwnerAndDay($this->alice, $clock->today());
 

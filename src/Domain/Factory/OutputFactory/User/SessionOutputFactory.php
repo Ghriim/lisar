@@ -6,11 +6,11 @@ namespace App\Domain\Factory\OutputFactory\User;
 
 use App\Domain\DTO\DataModel\User\SessionDataModel;
 use App\Domain\DTO\Output\User\SessionDataOutput;
-use App\Domain\User\AccessTokenIssuerInterface;
+use App\Domain\Gateway\Contract\AccessTokenIssuerContractGateway;
 
 final readonly class SessionOutputFactory
 {
-    public function __construct(private AccessTokenIssuerInterface $accessTokenIssuer)
+    public function __construct(private AccessTokenIssuerContractGateway $accessTokenIssuer)
     {
     }
 

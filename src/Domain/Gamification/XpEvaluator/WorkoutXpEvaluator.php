@@ -10,8 +10,8 @@ use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
 use App\Domain\Gamification\MovementExperienceSplit;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Registry\Gamification\StatRegistry;
-use App\Domain\Tracking\DayClock;
 
 /**
  * What a finished workout earns, and where: what each of its movements earns, to that movement's
@@ -43,7 +43,7 @@ final readonly class WorkoutXpEvaluator implements XpEvaluatorInterface
     public function __construct(
         private ExperienceGainDataModelFactory $experienceGainDataModelFactory,
         private MovementExperienceSplit $movementExperienceSplit,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

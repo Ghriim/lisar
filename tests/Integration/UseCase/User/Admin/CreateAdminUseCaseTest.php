@@ -7,10 +7,10 @@ namespace App\Tests\Integration\UseCase\User\Admin;
 use App\Domain\DTO\Event\User\UserCreatedEvent;
 use App\Domain\DTO\Input\User\Admin\CreateAdminDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Gateway\Contract\PasswordHasherContractGateway;
 use App\Domain\Gateway\Provider\User\UserProviderGateway;
 use App\Domain\Registry\User\IdentityProviderRegistry;
 use App\Domain\Registry\User\UserRoleRegistry;
-use App\Domain\User\PasswordHasherInterface;
 use App\Domain\Validation\Constraint\User\EmailAvailableConstraint;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -26,7 +26,7 @@ final class CreateAdminUseCaseTest extends KernelTestCase
 
     private CreateAdminUseCase $useCase;
     private UserProviderGateway $userProviderGateway;
-    private PasswordHasherInterface $passwordHasher;
+    private PasswordHasherContractGateway $passwordHasher;
 
     protected function setUp(): void
     {
@@ -34,7 +34,7 @@ final class CreateAdminUseCaseTest extends KernelTestCase
 
         $this->useCase = self::getContainer()->get(CreateAdminUseCase::class);
         $this->userProviderGateway = self::getContainer()->get(UserProviderGateway::class);
-        $this->passwordHasher = self::getContainer()->get(PasswordHasherInterface::class);
+        $this->passwordHasher = self::getContainer()->get(PasswordHasherContractGateway::class);
     }
 
     public function testCreatingAnAdministratorStaysWithinItsQueryBudget(): void

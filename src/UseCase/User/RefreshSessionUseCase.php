@@ -10,11 +10,11 @@ use App\Domain\Exception\InvalidCredentialsException;
 use App\Domain\Exception\WrongAudienceException;
 use App\Domain\Factory\DataModelFactory\User\SessionDataModelFactory;
 use App\Domain\Factory\OutputFactory\User\SessionOutputFactory;
+use App\Domain\Gateway\Contract\AccessTokenIssuerContractGateway;
+use App\Domain\Gateway\Contract\RefreshTokenGeneratorContractGateway;
 use App\Domain\Gateway\Persister\User\SessionPersisterGateway;
 use App\Domain\Gateway\Provider\User\SessionProviderGateway;
 use App\Domain\Registry\User\SessionAudienceRegistry;
-use App\Domain\User\AccessTokenIssuerInterface;
-use App\Domain\User\RefreshTokenGenerator;
 use App\Domain\Validation\Validator\User\RefreshSessionValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
@@ -29,8 +29,8 @@ final readonly class RefreshSessionUseCase implements UseCaseInterface
         private RefreshSessionValidator $validator,
         private SessionProviderGateway $sessionProviderGateway,
         private SessionPersisterGateway $sessionPersisterGateway,
-        private AccessTokenIssuerInterface $accessTokenIssuer,
-        private RefreshTokenGenerator $refreshTokenGenerator,
+        private AccessTokenIssuerContractGateway $accessTokenIssuer,
+        private RefreshTokenGeneratorContractGateway $refreshTokenGenerator,
         private SessionDataModelFactory $sessionDataModelFactory,
         private SessionOutputFactory $outputFactory,
         private ClockInterface $clock,

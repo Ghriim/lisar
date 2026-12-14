@@ -9,9 +9,9 @@ use App\Domain\DTO\Event\Tracking\StepDayCreatedEvent;
 use App\Domain\DTO\Event\Tracking\StepDayUpdatedEvent;
 use App\Domain\DTO\Input\Tracking\Step\SaveStepDayDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Step\StepDayProviderGateway;
 use App\Domain\Registry\Tracking\Step\StepSourceRegistry;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Tracking\Step\StepDayFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -55,7 +55,7 @@ final class SaveStepDayUseCaseTest extends KernelTestCase
         self::assertSame(StepSourceRegistry::MANUAL, $output->source);
         self::assertSame(self::DEFAULT_GOAL_IN_STEPS, $output->goalInSteps);
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         self::assertSame($clock->today()->format('Y-m-d'), $output->day);
 
         $stepDay = self::getContainer()->get(StepDayProviderGateway::class)
@@ -85,7 +85,7 @@ final class SaveStepDayUseCaseTest extends KernelTestCase
     {
         $this->save->execute($this->currentUser($this->idOf($this->alice)), new SaveStepDayDataInput(8432));
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         $stepDay = self::getContainer()->get(StepDayProviderGateway::class)
             ->findOneForOwnerAndDay($this->alice, $clock->today());
         self::assertNotNull($stepDay);
@@ -108,7 +108,7 @@ final class SaveStepDayUseCaseTest extends KernelTestCase
             // The point of the test is what follows.
         }
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         self::assertNull(
             self::getContainer()->get(StepDayProviderGateway::class)
                 ->findOneForOwnerAndDay($this->alice, $clock->today()),

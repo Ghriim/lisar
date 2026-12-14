@@ -10,10 +10,10 @@ use App\Domain\DTO\Input\Tracking\Step\SaveStepDayDataInput;
 use App\Domain\DTO\Output\Tracking\Step\StepDayDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Tracking\Step\StepDayOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Step\StepDayPersisterGateway;
 use App\Domain\Gateway\Provider\Tracking\Step\StepDayProviderGateway;
 use App\Domain\Registry\Tracking\Step\StepSourceRegistry;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Tracking\Step\SaveStepDayValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -35,7 +35,7 @@ final readonly class SaveStepDayUseCase implements UseCaseInterface
         private StepDayProviderGateway $stepDayProviderGateway,
         private StepDayPersisterGateway $stepDayPersisterGateway,
         private StepDayOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
         #[Autowire('%step_daily_goal%')]
         private int $defaultGoalInSteps,
     ) {

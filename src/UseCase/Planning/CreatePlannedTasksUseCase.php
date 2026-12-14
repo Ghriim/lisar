@@ -9,11 +9,11 @@ use App\Domain\DTO\Output\Planning\PlannedTasksCreationDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\DataModelFactory\Todo\TaskDataModelFactory;
 use App\Domain\Factory\OutputFactory\Planning\PlannedTasksCreationOutputFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Todo\TaskPersisterGateway;
 use App\Domain\Gateway\Provider\Planning\TaskPlanningEntryProviderGateway;
 use App\Domain\Gateway\Provider\Todo\TaskProviderGateway;
 use App\Domain\Planning\TaskPlanningCalendar;
-use App\Domain\Tracking\DayClock;
 use App\Domain\Validation\Validator\Planning\CreatePlannedTasksValidator;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
@@ -34,7 +34,7 @@ final readonly class CreatePlannedTasksUseCase implements UseCaseInterface
         private TaskPlanningCalendar $calendar,
         private TaskDataModelFactory $taskFactory,
         private PlannedTasksCreationOutputFactory $outputFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Tracking;
+namespace App\Infrastructure\Clock;
 
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -11,20 +12,14 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Where a day starts, and therefore what "today" means — for every tracker, not just one.
- * Hydration, weight and whatever follows all need the same answer, and must not each have their
- * own.
+ * The system clock, read in the timezone set by `%tracking_timezone%`, behind the Domain's own
+ * contract.
  *
  * The timezone is fixed for everyone for now: the profile stores none, and guessing from the
  * browser would make the server trust a value it cannot check. The day lisar has users in
  * another timezone, this is the one class to reopen.
- *
- * It draws a line the rest of the domain must not cross: **a moment is stored as the instant it
- * is**, in UTC, and the timezone is used only to decide which day that instant falls on and how
- * to show it. Storing the wall clock of Paris in a column that has no timezone is how a moment
- * comes back two hours wrong.
  */
-final readonly class DayClock
+final readonly class DayClock implements DayClockContractGateway
 {
     public function __construct(
         private ClockInterface $clock,

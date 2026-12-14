@@ -6,8 +6,8 @@ namespace App\Domain\Planning;
 
 use App\Domain\DTO\DataModel\Planning\TrainingPlanningEntryDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Registry\Planning\PlanningOccurrenceStateRegistry;
-use App\Domain\Tracking\DayClock;
 use DateTimeImmutable;
 
 /**
@@ -22,7 +22,7 @@ final readonly class TrainingPlanningCalendar
 
     public function __construct(
         private PlanningRule $planningRule,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

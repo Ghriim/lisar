@@ -47,7 +47,7 @@ final readonly class UpdateTaskUseCase implements UseCaseInterface
             : $this->categoryProviderGateway->findOneById($input->categoryId);
 
         // Moving it: a root task only, and only when another TODO is named — a subtask follows its parent.
-        $moves = false === $task->isSubtask() && null !== $input->todoId && $task->todo->id !== $input->todoId;
+        $moves = null === $task->parent && null !== $input->todoId && $task->todo->id !== $input->todoId;
         $target = true === $moves ? $this->todoProviderGateway->findOneById((int) $input->todoId) : null;
 
         $this->validator->validate($currentUser, $task, $input, $category, $currentUser, $moves, $target);

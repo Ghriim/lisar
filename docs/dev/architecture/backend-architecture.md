@@ -116,9 +116,15 @@ DataInput property. Nothing else.
 
 ### 2.2 Why the Gateway pattern
 
-Doctrine never leaks past `Infrastructure/`. A UseCase asks for `AccountProviderGateway`, not for
-`AccountRepository` and never for `EntityManagerInterface`. This buys two things: the storage
-engine is swappable, and unit tests mock one small interface instead of Doctrine.
+**A gateway is the Domain's stand-in for an infrastructure dependency**: an interface declared in
+`Domain/Gateway/`, in the Domain's own words, that one class of `Infrastructure/` implements. The
+Domain and the use cases see the gateway only, never what is behind it.
+
+Doctrine never leaks past `Infrastructure/`: a UseCase asks for `AccountProviderGateway`, not for
+`AccountRepository` and never for `EntityManagerInterface`. The password hashing algorithm never
+does either: a UseCase asks for `PasswordHasherContractGateway`, not for Symfony's hasher. This
+buys two things: what is behind can be swapped, and unit tests mock one small interface instead of
+Doctrine or a library.
 
 ---
 
@@ -208,7 +214,7 @@ src/
 ├── Kernel.php
 │
 ├── Domain/                              # pure business, no framework
-│   ├── DTO/                             # the three data shapes: in, out, persisted
+│   ├── DTO/                             # the data shapes: in, out, persisted, values
 │   │   ├── Input/
 │   │   │   ├── DataInputInterface.php           # marker
 │   │   │   ├── SensitiveDataInputInterface.php  # marker: never log this payload
@@ -216,15 +222,18 @@ src/
 │   │   ├── Output/
 │   │   │   ├── <Perimeter>/[Admin/]<Thing>DataOutput.php
 │   │   │   └── SimpleReportDataOutput.php       # generic {message} envelope
-│   │   └── DataModel/                           # Doctrine-mapped, public props, no accessors
-│   │       ├── DataModelInterface.php           # marker
-│   │       └── <Perimeter>/<Noun>DataModel.php
+│   │   ├── DataModel/                           # Doctrine-mapped, public props, no accessors
+│   │   │   ├── DataModelInterface.php           # marker
+│   │   │   └── <Perimeter>/<Noun>DataModel.php
+│   │   └── ValueObject/<Noun>ValueObject.php    # a value worked out, never persisted (§6.21)
 │   ├── Gateway/
 │   │   ├── Provider/<Perimeter>/<Noun>ProviderGateway.php   # read contracts
-│   │   └── Persister/<Perimeter>/<Noun>PersisterGateway.php # write contracts
+│   │   ├── Persister/<Perimeter>/<Noun>PersisterGateway.php # write contracts
+│   │   └── Contract/<Name>ContractGateway.php               # any other dependency (§6.19)
 │   ├── Factory/
 │   │   ├── DataModelFactory/<Perimeter>/<Noun>DataModelFactory.php  # data model ← data model/DTO
-│   │   └── OutputFactory/<Perimeter>/<Thing>OutputFactory.php       # DataOutput ← data model
+│   │   ├── OutputFactory/<Perimeter>/<Thing>OutputFactory.php       # DataOutput ← data model
+│   │   └── ValueObjectFactory/<Noun>ValueObjectFactory.php          # value object ← its rule (§6.21)
 │   ├── Registry/<Perimeter>/<Name>Registry.php    # interfaces holding constants
 │   ├── Validation/
 │   │   ├── Validator/<Perimeter>/[Admin/]<Verb><Thing>Validator.php
@@ -267,6 +276,7 @@ src/
 │   ├── Validation/<Name>Validator.php             # schema validation, I/O bound
 │   ├── DataTransformer/<Name>DataTransformer.php  # vendor parsing / sanitising, never used by Domain
 │   ├── Exception/                                 # DataModelNotFound, DataInputMapping, …
+│   ├── Clock/DayClock.php                         # implements DayClockContractGateway
 │   └── HttpKernel/
 │       ├── Attribute/MapDataInput.php
 │       ├── ArgumentResolver/DataInputValueResolver.php
@@ -277,6 +287,15 @@ src/
 │
 └── Fixtures/<Perimeter>/<Noun>Fixtures.php  # Doctrine seed data, dev/test only (§10)
 ```
+
+**No folder is created directly under `Domain/`, `Infrastructure/` or `UseCase/` without the
+project owner's explicit go-ahead first** — not a technical one (`DTO/`, `Gateway/`,
+`DataTransformer/`…), not a business one (a perimeter, `Gamification/`, `Todo/`…). Mixing the
+two kinds at the same level is what this rule exists to stop: stop, say why the existing folders
+do not fit, propose, and wait. The placement this document gives a domain service —
+`Domain/<Perimeter>/` (§6.17) — uses the folders that already exist; it is no licence to open a
+new one. The business folders already at the
+root of `Domain/` are under review.
 
 ### 4.1 Functional perimeters
 
@@ -304,8 +323,8 @@ same names everywhere:
   (`DataModelInterface`, `UseCaseInterface`, `AbstractBaseValidator`,
   `AbstractBaseMysqlPersister`), generic envelopes (`PaginatedListDataOutput`,
   `SimpleReportDataOutput`), `Exception/`, `DataTransformer/`, and the technical folders of
-  `Infrastructure/` (`Security/`, `HttpKernel/`, `Command/`…). A domain service used across
-  perimeters stays at the root of the perimeter that owns it (`Domain/Tracking/DayClock`).
+  `Infrastructure/` (`Security/`, `Clock/`, `HttpKernel/`, `Command/`…). A domain service used
+  across perimeters stays at the root of the perimeter that owns it.
 - `tests/` mirrors the same layout.
 
 ---
@@ -327,6 +346,7 @@ classes.
 | Persisted data model | `<Noun>DataModel`, in `Domain/DTO/DataModel/` | `SubscriptionDataModel` |
 | Read gateway (interface) | `<Noun>ProviderGateway` | `SubscriptionProviderGateway` |
 | Write gateway (interface) | `<Noun>PersisterGateway` | `SubscriptionPersisterGateway` |
+| Contract gateway (interface) | `<Name>ContractGateway`, in `Domain/Gateway/Contract/` — **each one validated first** (§6.19) | `PasswordHasherContractGateway` |
 | Read implementation | `<Noun>Repository` | `SubscriptionRepository` |
 | Write implementation | `<Noun>Persister` | `SubscriptionPersister` |
 | Repository query method | `findOneFor<Context>` / `findFor<Context>` / `findOneBy<Criteria>` | `findOneForSubscriptionDetails` |
@@ -338,6 +358,8 @@ classes.
 | Domain constraint | `<Rule>Constraint` | `NameAvailableConstraint` |
 | Data model factory | `<Noun>DataModelFactory` | `SubscriptionDataModelFactory` |
 | Output factory | `<Thing>OutputFactory` | `SubscriptionOutputFactory` |
+| Value object | `<Noun>ValueObject`, in `Domain/DTO/ValueObject/` | `SleepWindowValueObject` |
+| Value object factory | `<Noun>ValueObjectFactory`, in `Domain/Factory/ValueObjectFactory/` | `SleepWindowValueObjectFactory` |
 | Constants holder | `<Name>Registry` (an **interface**) | `SubscriptionStatusRegistry` |
 | Domain service | `<Concept>` — **no suffix**, in `Domain/<Aggregate>/` | `SubscriptionEligibility` |
 | Experience evaluator | `<Source>XpEvaluator`, in `Domain/Gamification/XpEvaluator/` | `TaskXpEvaluator` |
@@ -386,7 +408,7 @@ event), `Fetch…` (call a third party and persist the result).
 
 ### 6.0 A DTO carries data, nothing else
 
-Everything under `Domain/DTO/` — data models, DataInputs, DataOutputs, events — is a
+Everything under `Domain/DTO/` — data models, DataInputs, DataOutputs, events, value objects — is a
 **shape**. **The only function a DTO may declare is its constructor.** No getter, no setter, no
 query helper, no computed accessor, no static named constructor, public or private: a method on
 a DTO is a rule hidden in a bag of data, untested on its own and copied everywhere the bag goes.
@@ -516,7 +538,7 @@ Rules:
   Only an aggregate a use case writes whole takes it (a workout, its blocks, movements and sets),
   never a reference it merely points at.
 - A moment written to a `DATETIME` column is stored in **UTC**, always — see
-  `Domain\Tracking\DayClock::asStoredInstant()`. The column has no timezone, so it keeps the wall
+  `DayClockContractGateway::asStoredInstant()`. The column has no timezone, so it keeps the wall
   clock it is handed and drops the offset: give it a moment carried in `Europe/Paris` and the
   same moment reads back two hours early. Anything that builds a moment out of a calendar day or
   a local time (a fixture, an import) passes it through the clock first.
@@ -527,7 +549,20 @@ Rules:
 
 ### 6.2 Gateways
 
-One interface per data model per direction. They are the **only** contract a use case sees.
+A gateway is the Domain's stand-in for an infrastructure dependency (§2.2): the use case states
+what it needs, an `Infrastructure/` class does it. Gateways are the **only** contracts a use case
+sees. There are three kinds, each its own folder under `Domain/Gateway/` and its own suffix:
+
+| Kind | Stands in for | Implemented by |
+| --- | --- | --- |
+| `<Noun>ProviderGateway` | reading a data model | `Infrastructure/Repository/` (§6.3) |
+| `<Noun>PersisterGateway` | writing a data model | `Infrastructure/Persister/` (§6.4) |
+| `<Name>ContractGateway` | any other dependency: hashing, signing, randomness… | the `Infrastructure/` folder of its concern (§6.19) |
+
+**A new kind of gateway is validated explicitly with the project owner before it is written**,
+like any new kind of component (§5). Reaching for a `ContractGateway` is too, each time (§6.19).
+
+Providers and persisters: one interface per data model per direction.
 
 ```php
 // src/Domain/Gateway/Provider/SubscriptionProviderGateway.php
@@ -1027,7 +1062,7 @@ code has; aligning it is a refactoring of its own.
 
 ### 6.9 Factories
 
-Two families, both `final readonly`, both with the same two-method shape:
+Three families, all `final readonly`. The first two share the same two-method shape:
 
 - `Domain/Factory/DataModelFactory/<Noun>DataModelFactory` — builds a data model (or a projection
   data model) from other data models/DTOs. `buildOne(): ?XDataModel` returns `null` when the source
@@ -1036,6 +1071,8 @@ Two families, both `final readonly`, both with the same two-method shape:
 - `Domain/Factory/OutputFactory/<Thing>OutputFactory` — builds a DataOutput from a data model, using
   the object mapper for the declarative part and hand-written code for the rest.
   **Every DataOutput has one, always, even when it would be trivial.**
+- `Domain/Factory/ValueObjectFactory/<Noun>ValueObjectFactory` — builds a value object, and holds
+  the rule that works it out (§6.21).
 
 ```php
 final readonly class SubscriptionOutputFactory
@@ -1627,7 +1664,7 @@ in `Domain/<Perimeter>/<Name>.php` as a `final readonly` class with a verb-ish o
 predicate-ish public method. **This is the one family with no mandatory suffix** — the class name
 states the concept (`SubscriptionEligibility`, `RenewalSchedule`), and a `…Service` suffix would
 add nothing. In exchange, the folder is not free: `<Perimeter>` must be the perimeter (§4.1) of
-the aggregate the service serves, so `Domain/Todo/TaskState.php`, never a folder named after some
+the aggregate the service serves, so `Domain/Training/WorkoutFreeze.php`, never a folder named after some
 unrelated neighbour.
 
 ```php
@@ -1657,7 +1694,7 @@ not cosmetic: it is what keeps `Domain/` free of `Infrastructure/` imports.
 | Role | format a value **we own** for output | parse / sanitise a value **someone else sent us** |
 | Purity | pure static functions, scalars in, scalars out, no dependency | may use libraries, may log, may know a vendor's quirks |
 | Typical | `DateDataTransformer::dateToString()`, `MoneyDataTransformer::toMinorUnits()` | `HtmlDataTransformer::sanitize()`, `VendorPayloadDataTransformer::normalise()` |
-| Referenced from | `#[Map(transform: …)]` on DataOutputs, OutputFactories, domain services | vendor DTO factories, HTTP clients, denormalisers |
+| Referenced from | `#[Map(transform: …)]` on DataOutputs, OutputFactories, validators, domain services | vendor DTO factories, HTTP clients, denormalisers |
 | May be imported by Domain | **yes** | **never** |
 
 ```php
@@ -1682,16 +1719,16 @@ Rules:
 - If you catch yourself wanting an `Infrastructure` transformer inside a DataOutput, the function
   is pure and belongs in `Domain/`. Move it.
 
-### 6.19 Outbound contracts that are not gateways
+### 6.19 Contract gateways
 
-A Gateway covers **data access**. Everything else the Domain needs from the outside world —
-hashing a password, signing a token, sending a mail — gets the same treatment under a different
-name: **an interface in `Domain/<Perimeter>/<Name>Interface.php`, implemented in
-`Infrastructure/<Concern>/`**.
+A provider or a persister stands in for the storage. **A contract gateway stands in for any other
+dependency the Domain cannot do without but must not hold** — hashing a password, signing a token,
+drawing randomness: `Domain/Gateway/Contract/<Name>ContractGateway.php`, implemented in the
+`Infrastructure/` folder of its concern (`Security/`, `HttpClient/`…).
 
 ```php
-// src/Domain/User/PasswordHasherInterface.php — what the Domain needs
-interface PasswordHasherInterface
+// src/Domain/Gateway/Contract/PasswordHasherContractGateway.php — what the Domain needs
+interface PasswordHasherContractGateway
 {
     public function hash(string $plainPassword): string;
 
@@ -1699,17 +1736,25 @@ interface PasswordHasherInterface
 }
 
 // src/Infrastructure/Security/PasswordHasher.php — how it is done
-final readonly class PasswordHasher implements PasswordHasherInterface { /* … */ }
+final readonly class PasswordHasher implements PasswordHasherContractGateway { /* … */ }
 ```
+
+The ones today: `PasswordHasherContractGateway`, `AccessTokenIssuerContractGateway` and
+`RefreshTokenGeneratorContractGateway`, implemented in `Infrastructure/Security/`;
+`DayClockContractGateway` — what « today » is, and how a moment is stored — implemented in
+`Infrastructure/Clock/`.
 
 Rules:
 
-- The interface lives in the sub-domain that needs it, not in a `Contract/` bucket: the concept
-  belongs to `User`, or to `Session`, not to a folder full of unrelated interfaces.
-- `…Interface` suffix, because the bare concept name is taken by the implementation.
+- **Each new contract gateway is validated explicitly with the project owner before it is
+  written.** It is the kind that fits almost anything, and so the one that would grow into a
+  bucket: first check that the need is not a provider, a persister, a domain service (§6.17) or
+  an event handler (domain-events.md), then propose it, then wait.
+- Named after what it does for the Domain (`PasswordHasher`, `AccessTokenIssuer`), never after the
+  vendor or the library behind it. The implementation takes the bare name, without the suffix.
 - Exactly one implementation, so autowiring binds it without a `services.yaml` alias — same rule
-  as a gateway. Two implementations mean the contract is doing two jobs.
-- A use case depends on the interface only. It must be substitutable in a unit test with a mock
+  as the other gateways. Two implementations mean the contract is doing two jobs.
+- A use case depends on the gateway only. It must be substitutable in a unit test with a mock
   and nothing else.
 - **No framework interface ever reaches a data model to make this work.** When the vendor's API
   demands an object of its own (`PasswordAuthenticatedUserInterface`, `UserInterface`), the
@@ -1758,6 +1803,39 @@ Rules:
   `@template` keeps PHPStan narrowing `$source` to the evaluator's own type; PHP's signature
   stays on `DataModelInterface`, which the interface requires.
 - Tested like a domain service: unit tests, gateways stubbed when it reads any.
+
+### 6.21 Value objects
+
+**A value object is a value the Domain works out and passes around, never persisted**: several
+fields that only mean something together — a night's two instants — returned by one rule.
+`Domain/DTO/ValueObject/<Noun>ValueObject.php`, `final readonly`, its fields promoted by the
+constructor and nothing else (§6.0): no method, no static named constructor.
+
+```php
+// src/Domain/DTO/ValueObject/SleepWindowValueObject.php
+final readonly class SleepWindowValueObject
+{
+    public function __construct(
+        public DateTimeImmutable $bedtimeAt,
+        public DateTimeImmutable $wakeUpAt,
+    ) {
+    }
+}
+```
+
+**The rule that works it out lives in its factory**,
+`Domain/Factory/ValueObjectFactory/<Noun>ValueObjectFactory.php`, `final readonly`, one
+`buildOne(…)` taking what the rule needs. Whoever needs the value — a use case, a validator, a
+fixture — injects the factory; nobody calls the value object's constructor but its factory.
+
+Rules:
+
+- **Not a second data model.** A value object that ends up copied field by field into a data
+  model is fine; one that mirrors a data model to carry it elsewhere is not — pass the data model.
+- **A figure derived from a value object is not a method on it.** A pure computation over scalars
+  or dates is a `DataTransformer` (§6.18) — the night's duration is
+  `DurationDataTransformer::instantsToMinutes()`; anything else goes to its factory.
+- Its factory is tested on its own, like a domain service: unit tests, the rule's every branch.
 
 ---
 
@@ -2384,7 +2462,7 @@ Rejected in review, every time:
 - Business logic in a controller or in a command.
 - A validator that fails fast instead of accumulating.
 - A constraint that queries the database.
-- `new \DateTimeImmutable()` instead of the clock (`Psr\Clock\ClockInterface`, `DayClock`).
+- `new \DateTimeImmutable()` instead of the clock (`Psr\Clock\ClockInterface`, `DayClockContractGateway`).
 - Any method but the constructor on a DTO — data model, DataInput, DataOutput, event (§6.0); a
   constructor that does more than initialise.
 - A use case without its own validator, or a use case calling a Constraint itself.
@@ -2422,6 +2500,12 @@ Rejected in review, every time:
 - A new pattern introduced next to an existing one without deprecating the old one.
 - A new kind of component — suffix, folder, role — written without the project owner's explicit
   go-ahead (§5).
+- A folder created directly under `Domain/`, `Infrastructure/` or `UseCase/` without the project
+  owner's explicit go-ahead first (§4).
+- A new kind of gateway, or a new `ContractGateway`, written without the project owner's explicit
+  go-ahead first (§6.2, §6.19).
+- An outbound contract as a `…Interface` outside `Domain/Gateway/` — it is a `ContractGateway`
+  (§6.19).
 - A reaction to a write coded inside a persister or a use case instead of an event handler
   ([domain-events.md](domain-events.md)).
 - A `Types::DECIMAL` or `Types::SMALLFLOAT` column, or a decimal left for the column to round

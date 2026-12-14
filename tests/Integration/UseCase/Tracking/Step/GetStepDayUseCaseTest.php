@@ -6,8 +6,8 @@ namespace App\Tests\Integration\UseCase\Tracking\Step;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Step\SaveStepDayDataInput;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Step\StepDayProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Tracking\Step\StepDayFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -56,7 +56,7 @@ final class GetStepDayUseCaseTest extends KernelTestCase
         self::assertNull($output->source);
         self::assertSame(self::DEFAULT_GOAL_IN_STEPS, $output->goalInSteps);
 
-        $clock = self::getContainer()->get(DayClock::class);
+        $clock = self::getContainer()->get(DayClockContractGateway::class);
         self::assertSame($clock->today()->format('Y-m-d'), $output->day);
         self::assertNull(
             self::getContainer()->get(StepDayProviderGateway::class)

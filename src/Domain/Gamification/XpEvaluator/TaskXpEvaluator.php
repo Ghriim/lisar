@@ -7,9 +7,9 @@ namespace App\Domain\Gamification\XpEvaluator;
 use App\Domain\DTO\DataModel\DataModelInterface;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Todo\TaskPriorityRegistry;
-use App\Domain\Tracking\DayClock;
 
 /**
  * What a done task earns, and where: by its priority — 20 low, 30 normal, 50 high — to its
@@ -29,7 +29,7 @@ final readonly class TaskXpEvaluator implements XpEvaluatorInterface
 
     public function __construct(
         private ExperienceGainDataModelFactory $experienceGainDataModelFactory,
-        private DayClock $clock,
+        private DayClockContractGateway $clock,
     ) {
     }
 

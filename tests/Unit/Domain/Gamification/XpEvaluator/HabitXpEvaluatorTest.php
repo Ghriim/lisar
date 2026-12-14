@@ -15,7 +15,7 @@ use App\Domain\Planning\HabitPlanningCalendar;
 use App\Domain\Planning\HabitRun;
 use App\Domain\Planning\PlanningRule;
 use App\Domain\Registry\Gamification\StatRegistry;
-use App\Domain\Tracking\DayClock;
+use App\Infrastructure\Clock\DayClock;
 use App\Tests\CurrentUserTrait;
 use App\Tests\PlanningEntryTrait;
 use DateTimeImmutable;

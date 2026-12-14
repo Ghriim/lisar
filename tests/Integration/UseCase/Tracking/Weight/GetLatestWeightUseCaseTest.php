@@ -6,8 +6,8 @@ namespace App\Tests\Integration\UseCase\Tracking\Weight;
 
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Weight\SaveWeightDataInput;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Provider\Tracking\Weight\WeightEntryProviderGateway;
-use App\Domain\Tracking\DayClock;
 use App\Fixtures\Tracking\Weight\WeightEntryFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
@@ -72,7 +72,7 @@ final class GetLatestWeightUseCaseTest extends KernelTestCase
         self::assertSame(WeightEntryFixtures::ALICE_WEIGHT_IN_KILOGRAMS, $output->weightInKilograms);
         self::assertFalse($output->isFromToday);
 
-        $expectedDay = self::getContainer()->get(DayClock::class)->today()
+        $expectedDay = self::getContainer()->get(DayClockContractGateway::class)->today()
             ->modify(sprintf('-%d days', WeightEntryFixtures::DAYS_AGO));
         self::assertSame($expectedDay->format('Y-m-d'), $output->day);
     }

@@ -6,7 +6,7 @@ namespace App\Tests\Unit\Domain\Factory\OutputFactory\User;
 
 use App\Domain\DTO\DataModel\User\SessionDataModel;
 use App\Domain\Factory\OutputFactory\User\SessionOutputFactory;
-use App\Domain\User\AccessTokenIssuerInterface;
+use App\Domain\Gateway\Contract\AccessTokenIssuerContractGateway;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
@@ -22,7 +22,7 @@ final class SessionOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $accessTokenIssuer = $this->createMock(AccessTokenIssuerInterface::class);
+        $accessTokenIssuer = $this->createMock(AccessTokenIssuerContractGateway::class);
         $accessTokenIssuer->method('getTtlInSeconds')->willReturn(900);
 
         $this->factory = new SessionOutputFactory($accessTokenIssuer);

@@ -6,10 +6,10 @@ namespace App\Fixtures\Tracking\Sleep;
 
 use App\Domain\DTO\DataModel\Tracking\SleepNightDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Factory\ValueObjectFactory\SleepWindowValueObjectFactory;
+use App\Domain\Gateway\Contract\DayClockContractGateway;
 use App\Domain\Gateway\Persister\Tracking\Sleep\SleepNightPersisterGateway;
 use App\Domain\Registry\Tracking\Sleep\SleepMoodRegistry;
-use App\Domain\Tracking\DayClock;
-use App\Domain\Tracking\Sleep\SleepWindow;
 use App\Fixtures\User\UserFixtures;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -38,7 +38,8 @@ final class SleepNightFixtures extends Fixture implements DependentFixtureInterf
 
     public function __construct(
         private readonly SleepNightPersisterGateway $sleepNightPersisterGateway,
-        private readonly DayClock $clock,
+        private readonly DayClockContractGateway $clock,
+        private readonly SleepWindowValueObjectFactory $sleepWindowValueObjectFactory,
     ) {
     }
 
@@ -47,7 +48,7 @@ final class SleepNightFixtures extends Fixture implements DependentFixtureInterf
         $alice = $this->getReference(UserFixtures::ALICE, UserDataModel::class);
 
         $wakingDay = $this->clock->today()->modify(sprintf('-%d days', self::DAYS_AGO));
-        $window = SleepWindow::forWakingDay($wakingDay, self::BEDTIME_IN_MINUTES, self::WAKE_UP_IN_MINUTES);
+        $window = $this->sleepWindowValueObjectFactory->buildOne($wakingDay, self::BEDTIME_IN_MINUTES, self::WAKE_UP_IN_MINUTES);
 
         $night = new SleepNightDataModel();
         $night->owner = $alice;

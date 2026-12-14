@@ -15,7 +15,7 @@ use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFact
 use App\Domain\Gamification\MovementExperienceSplit;
 use App\Domain\Gamification\XpEvaluator\WorkoutXpEvaluator;
 use App\Domain\Registry\Gamification\StatRegistry;
-use App\Domain\Tracking\DayClock;
+use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;

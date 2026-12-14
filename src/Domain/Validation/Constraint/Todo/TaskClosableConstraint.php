@@ -22,7 +22,7 @@ final readonly class TaskClosableConstraint
     public static function validate(TaskDataModel $task, array $violations = []): array
     {
         // One already done is not closed again: there is nothing to refuse.
-        if (false === $task->isDone() && [] !== $task->getOpenSubtasks()) {
+        if (null === $task->completedAt && [] !== $task->getOpenSubtasks()) {
             $violations['id'][] = self::TASK_HAS_OPEN_SUBTASKS;
         }
 
