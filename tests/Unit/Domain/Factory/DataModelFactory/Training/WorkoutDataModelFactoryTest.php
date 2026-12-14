@@ -12,8 +12,9 @@ use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
+use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use App\Domain\Factory\DataModelFactory\Training\WorkoutDataModelFactory;
-use App\Domain\Training\PrescribedLoad;
 use App\Domain\Training\RoutineTree;
 use App\Tests\RoutineTreeTrait;
 use DateTimeImmutable;
@@ -33,7 +34,7 @@ final class WorkoutDataModelFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutDataModelFactory(new RoutineTree(), new PrescribedLoad());
+        $this->factory = new WorkoutDataModelFactory(new RoutineTree(), new PrescribedLoadEvaluator(), new NextPositionEvaluator());
         $this->family = new MovementFamilyDataModel();
         $this->now = new DateTimeImmutable('2026-10-07T18:00:00+00:00');
         $this->default = new SetTypeDataModel();
@@ -69,11 +70,11 @@ final class WorkoutDataModelFactoryTest extends TestCase
         self::assertSame($this->now, $copy->startedAt);
         self::assertTrue($copy->isInProgress());
 
-        $copiedExercise = $copy->orderedBlocks()[0]->orderedExercises()[0];
+        $copiedExercise = $copy->blocks->getValues()[0]->exercises->getValues()[0];
         self::assertSame($bench, $copiedExercise->movement);
         self::assertSame('Prise serrée', $copiedExercise->note);
 
-        $sets = $copiedExercise->orderedSets();
+        $sets = $copiedExercise->sets->getValues();
         self::assertSame([10, 8], array_map(static fn (WorkoutSetDataModel $set) => $set->reps, $sets));
         self::assertSame([40.0, 60.0], array_map(static fn (WorkoutSetDataModel $set) => $set->weightInKilograms, $sets));
         self::assertSame($setType, $sets[0]->setType);
@@ -83,10 +84,10 @@ final class WorkoutDataModelFactoryTest extends TestCase
 
     public function testItKeepsTheOrderOfBlocksAndOfASuperset(): void
     {
-        $this->exercise($this->block(5), $this->movement('Dips'), 0);
         $superset = $this->block(2);
-        $this->exercise($superset, $this->movement('Push-up'), 3);
         $this->exercise($superset, $this->movement('Row'), 1);
+        $this->exercise($superset, $this->movement('Push-up'), 3);
+        $this->exercise($this->block(5), $this->movement('Dips'), 0);
 
         $copy = $this->factory->buildCopy($this->source, $this->now, $this->default);
 
@@ -122,7 +123,7 @@ final class WorkoutDataModelFactoryTest extends TestCase
 
         $copy = $this->factory->buildCopy($this->source, $this->now, $this->default);
 
-        self::assertSame($this->default, $copy->orderedBlocks()[0]->orderedExercises()[0]->orderedSets()[0]->setType);
+        self::assertSame($this->default, $copy->blocks->getValues()[0]->exercises->getValues()[0]->sets->getValues()[0]->setType);
     }
 
     /**
@@ -139,7 +140,7 @@ final class WorkoutDataModelFactoryTest extends TestCase
 
         $copy = $this->factory->buildCopy($this->source, $this->now, $this->default);
 
-        $sets = $copy->orderedBlocks()[0]->orderedExercises()[0]->orderedSets();
+        $sets = $copy->blocks->getValues()[0]->exercises->getValues()[0]->sets->getValues();
         self::assertCount(2, $sets);
         self::assertSame(20.0, $sets[0]->weightInKilograms);
         self::assertNull($sets[0]->durationInSeconds);
@@ -157,13 +158,13 @@ final class WorkoutDataModelFactoryTest extends TestCase
     public function testItLaysAWorkoutOutLikeTheRoutineWithItsLoadsWorkedOut(): void
     {
         $routine = $this->routineOf($this->source->owner);
-        $second = $this->routineBlockIn($routine, position: 4);
         $first = $this->routineBlockIn($routine, position: 1);
+        $second = $this->routineBlockIn($routine, position: 4);
         $bench = $this->routineExerciseIn($first, $this->offered($this->barbellMovement(1)));
         $bench->note = 'Prise serrée';
         $bench->restInSeconds = 150;
-        $this->routineSetIn($bench, position: 1, reps: 3, percentage: 90.0);
         $this->routineSetIn($bench, position: 0, reps: 5, percentage: 70.0);
+        $this->routineSetIn($bench, position: 1, reps: 3, percentage: 90.0);
         $this->routineSetIn($this->routineExerciseIn($second, $this->offered($this->bodyweightMovement(2))), reps: 12, percentage: null);
 
         $owner = new UserDataModel();
@@ -177,17 +178,17 @@ final class WorkoutDataModelFactoryTest extends TestCase
         self::assertTrue($workout->isInProgress());
         self::assertSame([['Bench press (barbell)'], ['Push-up']], $this->layout($workout));
 
-        $exercise = $workout->orderedBlocks()[0]->orderedExercises()[0];
+        $exercise = $workout->blocks->getValues()[0]->exercises->getValues()[0];
         self::assertSame('Prise serrée', $exercise->note);
         self::assertSame(150, $exercise->restInSeconds);
-        $sets = $exercise->orderedSets();
+        $sets = $exercise->sets->getValues();
         self::assertSame([5, 3], array_map(static fn (WorkoutSetDataModel $set) => $set->reps, $sets));
         // 70 % and 90 % of 104.2857…, rounded down to the kilogram.
         self::assertSame([73.0, 93.0], array_map(static fn (WorkoutSetDataModel $set) => $set->weightInKilograms, $sets));
         self::assertSame($this->default, $sets[0]->setType);
         self::assertFalse($sets[0]->isComplete);
 
-        $pushUp = $workout->orderedBlocks()[1]->orderedExercises()[0]->orderedSets()[0];
+        $pushUp = $workout->blocks->getValues()[1]->exercises->getValues()[0]->sets->getValues()[0];
         self::assertSame(12, $pushUp->reps);
         self::assertNull($pushUp->weightInKilograms);
     }
@@ -200,7 +201,7 @@ final class WorkoutDataModelFactoryTest extends TestCase
 
         $workout = $this->factory->buildFromRoutine($routine, $this->source->owner, $this->now, $this->now, $this->default, []);
 
-        $set = $workout->orderedBlocks()[0]->orderedExercises()[0]->orderedSets()[0];
+        $set = $workout->blocks->getValues()[0]->exercises->getValues()[0]->sets->getValues()[0];
         self::assertSame(5, $set->reps);
         self::assertNull($set->weightInKilograms);
     }
@@ -244,8 +245,8 @@ final class WorkoutDataModelFactoryTest extends TestCase
     private function layout(WorkoutDataModel $workout): array
     {
         return array_map(
-            static fn (WorkoutBlockDataModel $block) => array_map(static fn (WorkoutExerciseDataModel $exercise) => $exercise->movement->name, $block->orderedExercises()),
-            $workout->orderedBlocks(),
+            static fn (WorkoutBlockDataModel $block) => array_map(static fn (WorkoutExerciseDataModel $exercise) => $exercise->movement->name, $block->exercises->getValues()),
+            $workout->blocks->getValues(),
         );
     }
 

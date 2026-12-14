@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Training;
+namespace App\Domain\Evaluator\Training;
 
 use App\Domain\DTO\DataModel\Training\MovementDataModel;
 
@@ -14,7 +14,7 @@ use App\Domain\DTO\DataModel\Training\MovementDataModel;
  * Nothing to work it out from, nothing worked out: no share — a movement without a load — or no
  * estimated 1RM yet — a movement never done with one.
  */
-final readonly class PrescribedLoad
+final readonly class PrescribedLoadEvaluator
 {
     public const float STEP = 1.0;
     public const float UNILATERAL_STEP = 0.5;
@@ -23,7 +23,7 @@ final readonly class PrescribedLoad
     // 70 % of 104.2857… must give 73, not 72.
     private const float TOLERANCE = 1e-9;
 
-    public function of(MovementDataModel $movement, ?float $percentageOfOneRepMax, ?float $estimatedOneRepMax): ?float
+    public function evaluate(MovementDataModel $movement, ?float $percentageOfOneRepMax, ?float $estimatedOneRepMax): ?float
     {
         if (null === $percentageOfOneRepMax || null === $estimatedOneRepMax) {
             return null;

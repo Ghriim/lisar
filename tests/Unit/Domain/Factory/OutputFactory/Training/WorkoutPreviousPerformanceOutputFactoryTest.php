@@ -16,11 +16,11 @@ final class WorkoutPreviousPerformanceOutputFactoryTest extends TestCase
     {
         $pushUp = $this->movement(1, 'Push-up');
         $workout = $this->workout(9);
-        $second = $this->block($workout, 10, 1);
         $first = $this->block($workout, 11, 0);
-        $this->set($this->exercise($second, 20, 0, $pushUp), 30, 0, 10);
+        $second = $this->block($workout, 10, 1);
         $this->set($this->exercise($first, 21, 0, $pushUp), 31, 0, 15);
         $this->set($this->exercise($first, 22, 1, $this->movement(2, 'Row')), 32, 0, 8);
+        $this->set($this->exercise($second, 20, 0, $pushUp), 30, 0, 10);
 
         $outputs = (new WorkoutPreviousPerformanceOutputFactory($this->setFactory()))->buildMany([1 => [$pushUp, $workout]]);
 

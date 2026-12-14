@@ -28,6 +28,11 @@ l'accord. Le catalogue de la §5 est fermé.
 **Aucun dossier ne se crée directement sous `Domain/`, `Infrastructure/` ou `UseCase/`** sans
 validation explicite préalable de l'utilisateur, qu'il soit technique ou métier (§4).
 
+**DataTransformer ou Evaluator : toujours demander à l'utilisateur**, avec l'analyse qui mène au
+choix (ce qui entre, ce qui sort, le concept change-t-il, y a-t-il un calcul et plusieurs
+sources). Un DataTransformer change le format sans changer le concept ; un Evaluator agrège des
+sources pour calculer une autre donnée (§6.18, §6.20). L'objectif est d'apprendre à trancher seul.
+
 Ce qui découle d'une écriture passe par un événement synchrone levé par le persister :
 `docs/dev/architecture/domain-events.md`.
 

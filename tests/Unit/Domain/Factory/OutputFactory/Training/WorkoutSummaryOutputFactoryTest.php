@@ -17,8 +17,8 @@ final class WorkoutSummaryOutputFactoryTest extends TestCase
     {
         $workout = $this->workout();
         $pushUp = $this->movement(1, 'Push-up');
-        $last = $this->block($workout, 10, 1);
         $first = $this->block($workout, 11, 0);
+        $last = $this->block($workout, 10, 1);
         $this->set($this->exercise($first, 20, 0, $this->movement(2, 'Bench press')), 30, 0, 8);
         $this->set($this->exercise($first, 21, 1, $pushUp), 31, 0, 15);
         $this->set($this->exercise($last, 22, 0, $pushUp), 32, 0, 12);

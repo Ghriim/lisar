@@ -35,7 +35,7 @@ final readonly class WorkoutOutputFactory
         // Its id is on the workout's row: reading it loads nothing.
         $output->routineId = $workout->routine?->id;
 
-        foreach ($workout->orderedBlocks() as $block) {
+        foreach ($workout->blocks as $block) {
             $output->blocks[] = $this->buildBlock($block);
         }
 
@@ -47,7 +47,7 @@ final readonly class WorkoutOutputFactory
         $output = new WorkoutBlockDataOutput();
         $output->id = (int) $block->id;
 
-        foreach ($block->orderedExercises() as $exercise) {
+        foreach ($block->exercises as $exercise) {
             $output->exercises[] = $this->buildExercise($exercise);
         }
 
@@ -61,7 +61,7 @@ final readonly class WorkoutOutputFactory
         $output->movement = $this->buildMovement($exercise->movement);
         $output->note = $exercise->note;
         $output->restInSeconds = $exercise->restInSeconds;
-        $output->sets = $this->workoutSetOutputFactory->buildMany($exercise->orderedSets());
+        $output->sets = $this->workoutSetOutputFactory->buildMany($exercise->sets->getValues());
 
         return $output;
     }

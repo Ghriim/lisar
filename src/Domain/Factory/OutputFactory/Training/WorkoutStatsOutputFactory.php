@@ -48,8 +48,8 @@ final readonly class WorkoutStatsOutputFactory
         /** @var array<int, WorkoutMuscleShareDataOutput> $shares */
         $shares = [];
 
-        foreach ($workout->orderedBlocks() as $block) {
-            foreach ($block->orderedExercises() as $exercise) {
+        foreach ($workout->blocks as $block) {
+            foreach ($block->exercises as $exercise) {
                 $movement = $exercise->movement;
                 $setCount = $exercise->sets->count();
                 if (0 === $setCount) {

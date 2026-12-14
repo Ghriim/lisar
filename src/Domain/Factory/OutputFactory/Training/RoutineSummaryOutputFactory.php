@@ -6,15 +6,12 @@ namespace App\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\DataModel\Training\RoutineDataModel;
 use App\Domain\DTO\Output\Training\RoutineSummaryDataOutput;
-use App\Domain\Training\RoutineTree;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class RoutineSummaryOutputFactory
 {
-    public function __construct(
-        private ObjectMapperInterface $mapper,
-        private RoutineTree $routineTree,
-    ) {
+    public function __construct(private ObjectMapperInterface $mapper)
+    {
     }
 
     /**
@@ -35,8 +32,19 @@ final readonly class RoutineSummaryOutputFactory
     public function buildOne(RoutineDataModel $routine): RoutineSummaryDataOutput
     {
         $output = $this->mapper->map($routine, RoutineSummaryDataOutput::class);
-        $output->movementCount = $this->routineTree->countExercises($routine);
+        $output->movementCount = $this->countExercises($routine);
 
         return $output;
+    }
+
+    /** How many movements it holds, a movement that comes twice counting twice. */
+    private function countExercises(RoutineDataModel $routine): int
+    {
+        $count = 0;
+        foreach ($routine->blocks as $block) {
+            $count += $block->exercises->count();
+        }
+
+        return $count;
     }
 }

@@ -56,7 +56,7 @@ the record itself, dated by the start of the workout that beat it.
 - **Every record there is to win is listed, beaten or not**, in the order of the table above: a
   beaten one with its value and the day it was beaten, one not beaten yet with « Pas encore
   obtenu » in place of its value, its edge left dim. Which ones a movement has follows from what
-  it tracks (`PossiblePersonalBests`). The distance for each load carried is the exception: its
+  it tracks (`PersonalBestOutputFactory`). The distance for each load carried is the exception: its
   tiers are the loads carried, so it shows only once a load was.
 - **« Records de séance »** first: the three records of whole workouts.
 - **« Records par mouvement »** then: every movement on offer, grouped by family, **one card per

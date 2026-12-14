@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCase\Training;
 
+use App\Domain\DTO\DataModel\Training\RoutineBlockDataModel;
 use App\Domain\DTO\DataModel\Training\RoutineDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\ReorderRoutineBlocksDataInput;
@@ -17,6 +18,7 @@ use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Validator\Training\ReorderRoutineBlocksValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
+use Doctrine\Common\Collections\Collection;
 
 /** Putting a routine's blocks in a new order: every block, each once. */
 final readonly class ReorderRoutineBlocksUseCase implements UseCaseInterface
@@ -54,6 +56,27 @@ final readonly class ReorderRoutineBlocksUseCase implements UseCaseInterface
             }
         }
 
+        // The collection was loaded in the old order, and Doctrine never sorts a loaded one again:
+        // put it in the order just written, which the answer is built from.
+        $this->putInOrder($routine->blocks, $input->blockIds);
+
         return $this->outputFactory->buildOne($routine, $this->personalBestProviderGateway->findEstimatedOneRepMaxesForOwner($currentUser, $this->routineTree->movements($routine)));
+    }
+
+    /**
+     * @param Collection<int, RoutineBlockDataModel> $blocks
+     * @param list<int>                              $blockIds every block of the collection, each once, in the new order
+     */
+    private function putInOrder(Collection $blocks, array $blockIds): void
+    {
+        $byId = [];
+        foreach ($blocks as $block) {
+            $byId[(int) $block->id] = $block;
+        }
+
+        $blocks->clear();
+        foreach ($blockIds as $blockId) {
+            $blocks->add($byId[$blockId]);
+        }
     }
 }

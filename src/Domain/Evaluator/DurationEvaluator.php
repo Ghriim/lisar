@@ -2,19 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\DataTransformer;
+namespace App\Domain\Evaluator;
 
 use DateTimeInterface;
 
 use function intdiv;
 
 /**
- * How long lies between two moments.
- *
- * Kept apart from DateDataTransformer, which formats one moment, and from TimeDataTransformer,
- * which speaks of a time of day: a duration is neither.
+ * How long lies between two moments: two instants in, a duration out. Shared by any perimeter
+ * that needs one, so it sits at the root of Domain/Evaluator/.
  */
-final readonly class DurationDataTransformer
+final readonly class DurationEvaluator
 {
     private const int SECONDS_PER_MINUTE = 60;
 
@@ -26,7 +24,7 @@ final readonly class DurationDataTransformer
      * the truth, and it is the one definition used everywhere — by the bounds that judge a night
      * and by the widget that shows it.
      */
-    public static function instantsToMinutes(DateTimeInterface $from, DateTimeInterface $to): int
+    public function evaluate(DateTimeInterface $from, DateTimeInterface $to): int
     {
         return intdiv($to->getTimestamp() - $from->getTimestamp(), self::SECONDS_PER_MINUTE);
     }

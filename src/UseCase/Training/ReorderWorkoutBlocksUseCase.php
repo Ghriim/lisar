@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCase\Training;
 
+use App\Domain\DTO\DataModel\Training\WorkoutBlockDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\ReorderWorkoutBlocksDataInput;
@@ -16,6 +17,7 @@ use App\Domain\Training\WorkoutFreeze;
 use App\Domain\Validation\Validator\Training\ReorderWorkoutBlocksValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
+use Doctrine\Common\Collections\Collection;
 
 /**
  * Putting a workout's blocks in a new order. The list names every block, each once.
@@ -54,6 +56,27 @@ final readonly class ReorderWorkoutBlocksUseCase implements UseCaseInterface
             }
         }
 
+        // The collection was loaded in the old order, and Doctrine never sorts a loaded one again:
+        // put it in the order just written, which the answer is built from.
+        $this->putInOrder($workout->blocks, $input->blockIds);
+
         return $this->outputFactory->buildOne($workout);
+    }
+
+    /**
+     * @param Collection<int, WorkoutBlockDataModel> $blocks
+     * @param list<int>                              $blockIds every block of the collection, each once, in the new order
+     */
+    private function putInOrder(Collection $blocks, array $blockIds): void
+    {
+        $byId = [];
+        foreach ($blocks as $block) {
+            $byId[(int) $block->id] = $block;
+        }
+
+        $blocks->clear();
+        foreach ($blockIds as $blockId) {
+            $blocks->add($byId[$blockId]);
+        }
     }
 }

@@ -10,6 +10,7 @@ use App\Domain\DTO\DataModel\Training\RoutineSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddRoutineSetDataInput;
 use App\Domain\DTO\Output\Training\RoutineDataOutput;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
 use App\Domain\Gateway\Persister\Training\RoutineSetPersisterGateway;
@@ -32,6 +33,7 @@ final readonly class AddRoutineSetUseCase implements UseCaseInterface
         private PersonalBestProviderGateway $personalBestProviderGateway,
         private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
+        private NextPositionEvaluator $nextPositionEvaluator,
     ) {
     }
 
@@ -55,7 +57,7 @@ final readonly class AddRoutineSetUseCase implements UseCaseInterface
 
         $set = new RoutineSetDataModel();
         $set->exercise = $exercise;
-        $set->position = $this->routineTree->nextSetPosition($exercise);
+        $set->position = $this->nextPositionEvaluator->evaluate($exercise->sets);
         $set->reps = $input->reps;
         $set->percentageOfOneRepMax = $input->percentageOfOneRepMax;
         $this->routineSetPersisterGateway->create($set);

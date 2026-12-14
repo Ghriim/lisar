@@ -10,6 +10,7 @@ use App\Domain\DTO\DataModel\Training\WorkoutExerciseDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddWorkoutBlockDataInput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
 use App\Domain\Gateway\Persister\Training\WorkoutBlockPersisterGateway;
@@ -35,6 +36,7 @@ final readonly class AddWorkoutBlockUseCase implements UseCaseInterface
         private WorkoutBlockPersisterGateway $workoutBlockPersisterGateway,
         private WorkoutExercisePersisterGateway $workoutExercisePersisterGateway,
         private WorkoutOutputFactory $outputFactory,
+        private NextPositionEvaluator $nextPositionEvaluator,
     ) {
     }
 
@@ -55,7 +57,7 @@ final readonly class AddWorkoutBlockUseCase implements UseCaseInterface
 
         $block = new WorkoutBlockDataModel();
         $block->workout = $workout;
-        $block->position = $workout->nextBlockPosition();
+        $block->position = $this->nextPositionEvaluator->evaluate($workout->blocks);
         $this->workoutBlockPersisterGateway->create($block);
 
         $offeredById = [];

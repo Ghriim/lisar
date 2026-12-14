@@ -38,10 +38,10 @@ final readonly class WorkoutPreviousPerformanceOutputFactory
         $output->workoutId = (int) $workout->id;
         $output->startedAt = (string) DateDataTransformer::dateToString($workout->startedAt);
 
-        foreach ($workout->orderedBlocks() as $block) {
-            foreach ($block->orderedExercises() as $exercise) {
+        foreach ($workout->blocks as $block) {
+            foreach ($block->exercises as $exercise) {
                 if ($movement->id === $exercise->movement->id) {
-                    foreach ($this->workoutSetOutputFactory->buildMany($exercise->orderedSets()) as $set) {
+                    foreach ($this->workoutSetOutputFactory->buildMany($exercise->sets->getValues()) as $set) {
                         $output->sets[] = $set;
                     }
                 }

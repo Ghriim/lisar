@@ -13,16 +13,14 @@ use App\Domain\DTO\Output\Training\RoutineDataOutput;
 use App\Domain\DTO\Output\Training\RoutineExerciseDataOutput;
 use App\Domain\DTO\Output\Training\RoutineSetDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutMovementDataOutput;
-use App\Domain\Training\PrescribedLoad;
-use App\Domain\Training\RoutineTree;
+use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class RoutineOutputFactory
 {
     public function __construct(
         private ObjectMapperInterface $mapper,
-        private RoutineTree $routineTree,
-        private PrescribedLoad $prescribedLoad,
+        private PrescribedLoadEvaluator $prescribedLoadEvaluator,
     ) {
     }
 
@@ -34,7 +32,7 @@ final readonly class RoutineOutputFactory
     {
         $output = $this->mapper->map($routine, RoutineDataOutput::class);
 
-        foreach ($this->routineTree->orderedBlocks($routine) as $block) {
+        foreach ($routine->blocks as $block) {
             $output->blocks[] = $this->buildBlock($block, $estimatedOneRepMaxes);
         }
 
@@ -47,7 +45,7 @@ final readonly class RoutineOutputFactory
         $output = new RoutineBlockDataOutput();
         $output->id = (int) $block->id;
 
-        foreach ($this->routineTree->orderedExercises($block) as $exercise) {
+        foreach ($block->exercises as $exercise) {
             $output->exercises[] = $this->buildExercise($exercise, $estimatedOneRepMaxes[(int) $exercise->movement->id] ?? null);
         }
 
@@ -62,7 +60,7 @@ final readonly class RoutineOutputFactory
         $output->note = $exercise->note;
         $output->restInSeconds = $exercise->restInSeconds;
 
-        foreach ($this->routineTree->orderedSets($exercise) as $set) {
+        foreach ($exercise->sets as $set) {
             $output->sets[] = $this->buildSet($exercise, $set, $estimatedOneRepMax);
         }
 
@@ -75,7 +73,7 @@ final readonly class RoutineOutputFactory
         $output->id = (int) $set->id;
         $output->reps = $set->reps;
         $output->percentageOfOneRepMax = $set->percentageOfOneRepMax;
-        $output->estimatedLoadInKilograms = $this->prescribedLoad->of($exercise->movement, $set->percentageOfOneRepMax, $estimatedOneRepMax);
+        $output->estimatedLoadInKilograms = $this->prescribedLoadEvaluator->evaluate($exercise->movement, $set->percentageOfOneRepMax, $estimatedOneRepMax);
 
         return $output;
     }

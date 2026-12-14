@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\Factory\OutputFactory\Training\RoutineSummaryOutputFactory;
-use App\Domain\Training\RoutineTree;
 use App\Tests\CurrentUserTrait;
 use App\Tests\RoutineTreeTrait;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +28,7 @@ final class RoutineSummaryOutputFactoryTest extends TestCase
         $empty->id = 2;
         $empty->name = 'Pull';
 
-        $outputs = (new RoutineSummaryOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()), new RoutineTree()))->buildMany([$push, $empty]);
+        $outputs = (new RoutineSummaryOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor())))->buildMany([$push, $empty]);
 
         self::assertSame([1, 'Push', 2], [$outputs[0]->id, $outputs[0]->name, $outputs[0]->movementCount]);
         self::assertSame([2, 'Pull', 0], [$outputs[1]->id, $outputs[1]->name, $outputs[1]->movementCount]);

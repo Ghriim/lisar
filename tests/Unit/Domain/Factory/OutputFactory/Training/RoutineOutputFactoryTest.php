@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\Output\Training\RoutineSetDataOutput;
+use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
-use App\Domain\Training\PrescribedLoad;
-use App\Domain\Training\RoutineTree;
 use App\Tests\CurrentUserTrait;
 use App\Tests\RoutineTreeTrait;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +24,7 @@ final class RoutineOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new RoutineOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()), new RoutineTree(), new PrescribedLoad());
+        $this->factory = new RoutineOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()), new PrescribedLoadEvaluator());
     }
 
     public function testItBuildsAnEmptyRoutine(): void
@@ -41,18 +40,19 @@ final class RoutineOutputFactoryTest extends TestCase
     }
 
     /** By position, whatever order the collections hold them in — a reorder leaves them stale. */
-    public function testBlocksExercisesAndSetsComeByPosition(): void
+    /** Block by block, in the order the database hands the collections back. */
+    public function testItLaysTheRoutineOutInTheCollectionsOrder(): void
     {
         $routine = $this->routineOf($this->anyCurrentUser());
         $routine->id = 7;
-        $second = $this->routineBlockIn($routine, 1, 10);
         $first = $this->routineBlockIn($routine, 0, 11);
-        $this->routineExerciseIn($second, $this->barbellMovement(1), 0, 20);
+        $second = $this->routineBlockIn($routine, 1, 10);
         $pushUp = $this->routineExerciseIn($first, $this->bodyweightMovement(2), 0, 21);
+        $this->routineExerciseIn($second, $this->barbellMovement(1), 0, 20);
         $pushUp->note = 'Lent';
         $pushUp->restInSeconds = 60;
-        $this->routineSetIn($pushUp, 1, 10, null, 31);
         $this->routineSetIn($pushUp, 0, 12, null, 30);
+        $this->routineSetIn($pushUp, 1, 10, null, 31);
 
         $output = $this->factory->buildOne($routine, []);
 

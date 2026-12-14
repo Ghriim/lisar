@@ -74,16 +74,17 @@ final class WorkoutOutputFactoryTest extends TestCase
     }
 
     /** By position, whatever order the collections hold them in — a reorder leaves them stale. */
-    public function testBlocksExercisesAndSetsComeByPosition(): void
+    /** Block by block, in the order the database hands the collections back. */
+    public function testItLaysTheWorkoutOutInTheCollectionsOrder(): void
     {
         $workout = $this->workout();
-        $second = $this->block($workout, 10, 1);
         $first = $this->block($workout, 11, 0);
-        $this->exercise($second, 20, 0, $this->movement(1, 'Bench press'));
-        $row = $this->exercise($first, 21, 1, $this->movement(2, 'Row'));
+        $second = $this->block($workout, 10, 1);
         $pushUp = $this->exercise($first, 22, 0, $this->movement(3, 'Push-up'));
-        $this->set($pushUp, 30, 1, 12);
+        $row = $this->exercise($first, 21, 1, $this->movement(2, 'Row'));
+        $this->exercise($second, 20, 0, $this->movement(1, 'Bench press'));
         $this->set($pushUp, 31, 0, 15);
+        $this->set($pushUp, 30, 1, 12);
         $this->set($row, 32, 0, 10);
 
         $output = $this->factory->buildOne($workout);

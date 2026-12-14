@@ -14,7 +14,8 @@ use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
-use App\Domain\Training\PrescribedLoad;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
+use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use App\Domain\Training\RoutineTree;
 use App\Domain\Validation\Constraint\Training\WorkoutSetMeasuresConstraint;
 use DateTimeImmutable;
@@ -25,7 +26,8 @@ final readonly class WorkoutDataModelFactory
 {
     public function __construct(
         private RoutineTree $routineTree,
-        private PrescribedLoad $prescribedLoad,
+        private PrescribedLoadEvaluator $prescribedLoadEvaluator,
+        private NextPositionEvaluator $nextPositionEvaluator,
     ) {
     }
 
@@ -46,12 +48,12 @@ final readonly class WorkoutDataModelFactory
         $workout->name = $source->name;
         $workout->startedAt = $startedAt;
 
-        foreach ($source->orderedBlocks() as $sourceBlock) {
+        foreach ($source->blocks as $sourceBlock) {
             $block = new WorkoutBlockDataModel();
             $block->workout = $workout;
-            $block->position = $workout->nextBlockPosition();
+            $block->position = $this->nextPositionEvaluator->evaluate($workout->blocks);
 
-            foreach ($sourceBlock->orderedExercises() as $sourceExercise) {
+            foreach ($sourceBlock->exercises as $sourceExercise) {
                 if (false === $sourceExercise->movement->isOffered()) {
                     continue;
                 }
@@ -75,8 +77,8 @@ final readonly class WorkoutDataModelFactory
     public function movementsLeftOut(WorkoutDataModel $source): array
     {
         $leftOut = [];
-        foreach ($source->orderedBlocks() as $block) {
-            foreach ($block->orderedExercises() as $exercise) {
+        foreach ($source->blocks as $block) {
+            foreach ($block->exercises as $exercise) {
                 if (false === $exercise->movement->isOffered() && false === in_array($exercise->movement, $leftOut, true)) {
                     $leftOut[] = $exercise->movement;
                 }
@@ -113,12 +115,12 @@ final readonly class WorkoutDataModelFactory
         $workout->name = $routine->name.' · '.$day->format('d/m/Y');
         $workout->startedAt = $startedAt;
 
-        foreach ($this->routineTree->orderedBlocks($routine) as $routineBlock) {
+        foreach ($routine->blocks as $routineBlock) {
             $block = new WorkoutBlockDataModel();
             $block->workout = $workout;
-            $block->position = $workout->nextBlockPosition();
+            $block->position = $this->nextPositionEvaluator->evaluate($workout->blocks);
 
-            foreach ($this->routineTree->orderedExercises($routineBlock) as $routineExercise) {
+            foreach ($routineBlock->exercises as $routineExercise) {
                 if (false === $routineExercise->movement->isOffered()) {
                     continue;
                 }
@@ -153,12 +155,12 @@ final readonly class WorkoutDataModelFactory
         $exercise = new WorkoutExerciseDataModel();
         $exercise->block = $block;
         $exercise->movement = $source->movement;
-        $exercise->position = $block->nextExercisePosition();
+        $exercise->position = $this->nextPositionEvaluator->evaluate($block->exercises);
         $exercise->note = $source->note;
         $exercise->restInSeconds = $source->restInSeconds;
 
         $oneRepMax = $oneRepMaxes[$source->movement->id] ?? null;
-        foreach ($this->routineTree->orderedSets($source) as $sourceSet) {
+        foreach ($source->sets as $sourceSet) {
             $set = $this->setFromRoutine($sourceSet, $exercise, $defaultSetType, $oneRepMax);
             if (null !== $set) {
                 $exercise->sets->add($set);
@@ -174,9 +176,9 @@ final readonly class WorkoutDataModelFactory
 
         $set = new WorkoutSetDataModel();
         $set->exercise = $exercise;
-        $set->position = $exercise->nextSetPosition();
+        $set->position = $this->nextPositionEvaluator->evaluate($exercise->sets);
         $set->reps = true === $movement->tracksReps ? $source->reps : null;
-        $set->weightInKilograms = true === $movement->tracksWeight ? $this->prescribedLoad->of($movement, $source->percentageOfOneRepMax, $oneRepMax) : null;
+        $set->weightInKilograms = true === $movement->tracksWeight ? $this->prescribedLoadEvaluator->evaluate($movement, $source->percentageOfOneRepMax, $oneRepMax) : null;
         $set->setType = $defaultSetType;
         $set->isComplete = false;
 
@@ -190,11 +192,11 @@ final readonly class WorkoutDataModelFactory
         $exercise = new WorkoutExerciseDataModel();
         $exercise->block = $block;
         $exercise->movement = $source->movement;
-        $exercise->position = $block->nextExercisePosition();
+        $exercise->position = $this->nextPositionEvaluator->evaluate($block->exercises);
         $exercise->note = $source->note;
         $exercise->restInSeconds = $source->restInSeconds;
 
-        foreach ($source->orderedSets() as $sourceSet) {
+        foreach ($source->sets as $sourceSet) {
             $set = $this->copySet($sourceSet, $exercise, $defaultSetType);
             if (null !== $set) {
                 $exercise->sets->add($set);
@@ -210,7 +212,7 @@ final readonly class WorkoutDataModelFactory
 
         $set = new WorkoutSetDataModel();
         $set->exercise = $exercise;
-        $set->position = $exercise->nextSetPosition();
+        $set->position = $this->nextPositionEvaluator->evaluate($exercise->sets);
         $set->reps = true === $movement->tracksReps ? $source->reps : null;
         $set->weightInKilograms = true === $movement->tracksWeight ? $source->weightInKilograms : null;
         $set->durationInSeconds = true === $movement->tracksDuration ? $source->durationInSeconds : null;

@@ -57,8 +57,8 @@ final readonly class WorkoutSummaryOutputFactory
     {
         $output = $this->mapper->map($workout, WorkoutSummaryDataOutput::class);
 
-        foreach ($workout->orderedBlocks() as $block) {
-            foreach ($block->orderedExercises() as $exercise) {
+        foreach ($workout->blocks as $block) {
+            foreach ($block->exercises as $exercise) {
                 if (false === in_array($exercise->movement->name, $output->movementNames, true)) {
                     $output->movementNames[] = $exercise->movement->name;
                 }

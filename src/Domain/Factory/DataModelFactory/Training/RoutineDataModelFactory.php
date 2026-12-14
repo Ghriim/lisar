@@ -9,16 +9,15 @@ use App\Domain\DTO\DataModel\Training\RoutineDataModel;
 use App\Domain\DTO\DataModel\Training\RoutineExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\RoutineSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
-use App\Domain\Training\RoutineTree;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
 
 final readonly class RoutineDataModelFactory
 {
     public const string COPY_PREFIX = 'Copie de ';
     public const int NAME_MAX_LENGTH = 100;
 
-    public function __construct(
-        private RoutineTree $routineTree,
-    ) {
+    public function __construct(private NextPositionEvaluator $nextPositionEvaluator)
+    {
     }
 
     /**
@@ -33,12 +32,12 @@ final readonly class RoutineDataModelFactory
         $routine->owner = $owner;
         $routine->name = mb_substr(self::COPY_PREFIX.$source->name, 0, self::NAME_MAX_LENGTH);
 
-        foreach ($this->routineTree->orderedBlocks($source) as $sourceBlock) {
+        foreach ($source->blocks as $sourceBlock) {
             $block = new RoutineBlockDataModel();
             $block->routine = $routine;
-            $block->position = $this->routineTree->nextBlockPosition($routine);
+            $block->position = $this->nextPositionEvaluator->evaluate($routine->blocks);
 
-            foreach ($this->routineTree->orderedExercises($sourceBlock) as $sourceExercise) {
+            foreach ($sourceBlock->exercises as $sourceExercise) {
                 $block->exercises->add($this->copyExercise($sourceExercise, $block));
             }
 
@@ -53,14 +52,14 @@ final readonly class RoutineDataModelFactory
         $exercise = new RoutineExerciseDataModel();
         $exercise->block = $block;
         $exercise->movement = $source->movement;
-        $exercise->position = $this->routineTree->nextExercisePosition($block);
+        $exercise->position = $this->nextPositionEvaluator->evaluate($block->exercises);
         $exercise->note = $source->note;
         $exercise->restInSeconds = $source->restInSeconds;
 
-        foreach ($this->routineTree->orderedSets($source) as $sourceSet) {
+        foreach ($source->sets as $sourceSet) {
             $set = new RoutineSetDataModel();
             $set->exercise = $exercise;
-            $set->position = $this->routineTree->nextSetPosition($exercise);
+            $set->position = $this->nextPositionEvaluator->evaluate($exercise->sets);
             $set->reps = $sourceSet->reps;
             $set->percentageOfOneRepMax = $sourceSet->percentageOfOneRepMax;
             $exercise->sets->add($set);

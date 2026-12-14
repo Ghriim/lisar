@@ -48,26 +48,6 @@ class WorkoutBlockDataModel implements DataModelInterface
         $this->exercises = new ArrayCollection();
     }
 
-    /** The position the next movement takes: after every one already there. */
-    public function nextExercisePosition(): int
-    {
-        $position = 0;
-        foreach ($this->exercises as $exercise) {
-            $position = max($position, $exercise->position + 1);
-        }
-
-        return $position;
-    }
-
-    /** @return list<WorkoutExerciseDataModel> in block order */
-    public function orderedExercises(): array
-    {
-        $exercises = array_values($this->exercises->toArray());
-        usort($exercises, static fn (WorkoutExerciseDataModel $a, WorkoutExerciseDataModel $b): int => [$a->position, $a->id] <=> [$b->position, $b->id]);
-
-        return $exercises;
-    }
-
     /**
      * The movements it holds, each once.
      *

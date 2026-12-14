@@ -11,6 +11,7 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddRoutineBlockDataInput;
 use App\Domain\DTO\Input\Training\AddRoutineBlockExerciseDataInput;
 use App\Domain\DTO\Output\Training\RoutineDataOutput;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
 use App\Domain\Gateway\Persister\Training\RoutineBlockPersisterGateway;
@@ -36,6 +37,7 @@ final readonly class AddRoutineBlockUseCase implements UseCaseInterface
         private PersonalBestProviderGateway $personalBestProviderGateway,
         private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
+        private NextPositionEvaluator $nextPositionEvaluator,
     ) {
     }
 
@@ -62,7 +64,7 @@ final readonly class AddRoutineBlockUseCase implements UseCaseInterface
 
         $block = new RoutineBlockDataModel();
         $block->routine = $routine;
-        $block->position = $this->routineTree->nextBlockPosition($routine);
+        $block->position = $this->nextPositionEvaluator->evaluate($routine->blocks);
 
         // Every movement asked for is offered past the validator; the block takes them in the
         // order they were asked for, not the one the database gave them back in. Persisted with

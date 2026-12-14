@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Validation\Validator\Tracking\Sleep;
 
-use App\Domain\DataTransformer\DurationDataTransformer;
 use App\Domain\DataTransformer\TimeDataTransformer;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Tracking\Sleep\SaveSleepNightDataInput;
+use App\Domain\Evaluator\DurationEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\ValueObjectFactory\SleepWindowValueObjectFactory;
 use App\Domain\Validation\Constraint\Tracking\Sleep\SleepDurationConstraint;
@@ -25,6 +25,7 @@ final readonly class SaveSleepNightValidator extends AbstractBaseValidator
     public function __construct(
         ValidatorInterface $validator,
         private SleepWindowValueObjectFactory $sleepWindowValueObjectFactory,
+        private DurationEvaluator $durationEvaluator,
     ) {
         parent::__construct($validator);
     }
@@ -48,7 +49,7 @@ final readonly class SaveSleepNightValidator extends AbstractBaseValidator
             $window = $this->sleepWindowValueObjectFactory->buildOne($wakingDay, $bedtimeInMinutes, $wakeUpInMinutes);
 
             $violations = SleepDurationConstraint::validate(
-                DurationDataTransformer::instantsToMinutes($window->bedtimeAt, $window->wakeUpAt),
+                $this->durationEvaluator->evaluate($window->bedtimeAt, $window->wakeUpAt),
                 $violations,
             );
         }

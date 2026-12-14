@@ -59,24 +59,4 @@ class WorkoutExerciseDataModel implements DataModelInterface
     {
         $this->sets = new ArrayCollection();
     }
-
-    /** The position the next set takes: after every one already there. */
-    public function nextSetPosition(): int
-    {
-        $position = 0;
-        foreach ($this->sets as $set) {
-            $position = max($position, $set->position + 1);
-        }
-
-        return $position;
-    }
-
-    /** @return list<WorkoutSetDataModel> in the order they were logged */
-    public function orderedSets(): array
-    {
-        $sets = array_values($this->sets->toArray());
-        usort($sets, static fn (WorkoutSetDataModel $a, WorkoutSetDataModel $b): int => [$a->position, $a->id] <=> [$b->position, $b->id]);
-
-        return $sets;
-    }
 }

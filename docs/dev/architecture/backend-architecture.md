@@ -238,8 +238,9 @@ src/
 │   ├── Validation/
 │   │   ├── Validator/<Perimeter>/[Admin/]<Verb><Thing>Validator.php
 │   │   └── Constraint/<Perimeter>/<Rule>Constraint.php
-│   ├── DataTransformer/<Name>DataTransformer.php  # PURE formatters, usable by DataOutputs
-│   ├── Gamification/XpEvaluator/<Source>XpEvaluator.php  # what a source earns — the only XP arithmetic
+│   ├── DataTransformer/<Name>DataTransformer.php  # PURE formatters: the format changes, never the concept
+│   ├── Evaluator/[<Perimeter>/]<Concept>Evaluator.php   # works out a new value from its sources (§6.20)
+│   ├── Gamification/XpEvaluator/<Source>XpEvaluator.php  # what a source earns — to move under Evaluator/
 │   ├── Exception/ValidationException.php
 │   └── <Perimeter>/<DomainService>.php            # stateless domain services
 │
@@ -362,7 +363,8 @@ classes.
 | Value object factory | `<Noun>ValueObjectFactory`, in `Domain/Factory/ValueObjectFactory/` | `SleepWindowValueObjectFactory` |
 | Constants holder | `<Name>Registry` (an **interface**) | `SubscriptionStatusRegistry` |
 | Domain service | `<Concept>` — **no suffix**, in `Domain/<Aggregate>/` | `SubscriptionEligibility` |
-| Experience evaluator | `<Source>XpEvaluator`, in `Domain/Gamification/XpEvaluator/` | `TaskXpEvaluator` |
+| Evaluator | `<Concept>Evaluator`, in `Domain/Evaluator/<Perimeter>/` — or at its root when shared | `PrescribedLoadEvaluator` |
+| Experience evaluator | `<Source>XpEvaluator`, in `Domain/Gamification/XpEvaluator/` until it joins `Domain/Evaluator/Gamification/` | `TaskXpEvaluator` |
 | Controller | `<Aggregate>Controller` | `SubscriptionController` |
 | Console command | `<Verb><Thing>Command` | `ExpireSubscriptionsCommand` |
 | Outbound client | `<Vendor>HttpClient` | `StripeHttpClient` |
@@ -428,7 +430,7 @@ What used to be a method goes to the class whose job it is:
 | a field an output does not get from the mapper | the **OutputFactory** (§6.9) |
 
 **Code that does not follow this yet.** The rule postdates the code: data models still carry
-query helpers (`WorkoutDataModel::orderedBlocks()`, `countSets()`…) and some DataInputs still
+query helpers (`WorkoutDataModel::countSets()`, `movements()`…) and some DataInputs still
 expose accessors (`getOffset()`, `getName()`). They are moved as the refactoring goes; **none is
 added**, and no new code is written on top of one that a refactoring can avoid.
 
@@ -537,6 +539,12 @@ Rules:
   work, and the flush sends the same one `INSERT` per row, in one transaction, cascade or not.
   Only an aggregate a use case writes whole takes it (a workout, its blocks, movements and sets),
   never a reference it merely points at.
+- **A collection kept in an order is ordered by the database**: `#[ORM\OrderBy]` on it
+  (`['position' => 'ASC', 'id' => 'ASC']`), and whoever reads it walks it as it comes — no sort in
+  PHP. Doctrine never sorts a collection already loaded, so a use case that changes the order in
+  the request it answers puts the collection back in that order itself
+  (`ReorderWorkoutBlocksUseCase`, `ReorderRoutineBlocksUseCase`). Adding at the end or removing
+  keeps the order, and needs nothing.
 - A moment written to a `DATETIME` column is stored in **UTC**, always — see
   `DayClockContractGateway::asStoredInstant()`. The column has no timezone, so it keeps the wall
   clock it is handed and drops the offset: give it a moment carried in `Europe/Paris` and the
@@ -1686,6 +1694,17 @@ use cases if they touch I/O, like validators if they are pure.
 
 ### 6.18 DataTransformers
 
+**A DataTransformer changes a value's format, never its concept.** A `DateTimeImmutable` that
+becomes `"2026-09-18T07:00:00+02:00"` is still a date; `"23:30"` that becomes `1410` minutes since
+midnight is still a time of day. What goes in and what comes out are the same thing, written
+differently. Working out another thing from one or several sources — two instants into a
+duration, a 1RM and a share into a load — is not a format: it is an **Evaluator** (§6.20).
+
+**Which of the two an operation needs is asked to the project owner, every time, with the
+analysis that leads to an answer**: what goes in, what comes out, whether the concept changes,
+whether there is arithmetic and more than one source. The goal is for that judgement to become
+ours; until the owner says so, it is theirs.
+
 Two families with the **same suffix but different roles and different layers**. The distinction is
 not cosmetic: it is what keeps `Domain/` free of `Infrastructure/` imports.
 
@@ -1761,7 +1780,45 @@ Rules:
   adapter is an Infrastructure class built from the data model (`SecurityUser::fromDataModel()`),
   never the data model itself.
 
-### 6.20 Experience evaluators
+### 6.20 Evaluators
+
+**An Evaluator works out a new value from one or several sources**: it aggregates what it is
+given, applies arithmetic to it, and what comes out is another concept than what went in — a
+load recommended from a 1RM, a share of it and the kind of movement
+(`PrescribedLoadEvaluator`); a duration from two instants (`DurationEvaluator`); experience by
+stat from everything a task, a habit day or a workout is made of (`…XpEvaluator`). A change of
+format is a DataTransformer (§6.18), not an Evaluator — and which one is needed is asked to the
+project owner each time, with the analysis (§6.18).
+
+`Domain/Evaluator/<Perimeter>/<Concept>Evaluator.php` — at the root of `Domain/Evaluator/` when
+several perimeters share it — `final readonly`, **one public method, `evaluate()`**, taking its
+sources and answering the value; `null` when a source it needs is missing. Its figures — steps,
+rates, bonuses — are its private constants: no other class holds them.
+
+**An evaluator is a service, injected where it is needed — never static**, even when its
+sources are all in its arguments: some evaluators read a gateway or the clock, or hand their result
+to a factory, and all of them are used the same way.
+
+```php
+final readonly class PrescribedLoadEvaluator
+{
+    public function evaluate(MovementDataModel $movement, ?float $percentageOfOneRepMax, ?float $estimatedOneRepMax): ?float { /* … */ }
+}
+
+$set->weightInKilograms = $this->prescribedLoadEvaluator->evaluate($movement, $source->percentageOfOneRepMax, $oneRepMax);
+```
+
+The ones today: `PrescribedLoadEvaluator` and `NextPositionEvaluator` — the position the next
+block, movement or set takes among its siblings, in a routine or a workout — in
+`Domain/Evaluator/Training/`; `DurationEvaluator` at the root.
+
+- It decides how much, never when: whether to ask it is the caller's call.
+- Tested on its own, like a domain service: unit tests, every branch of its arithmetic.
+
+#### Experience evaluators
+
+The experience evaluators are the first family of evaluators, and live, until they move under
+`Domain/Evaluator/Gamification/`, in `Domain/Gamification/XpEvaluator/`.
 
 **Every experience computation lives in an evaluator, and nowhere else.** Each kind of thing that
 earns experience — a task, a habit day, a workout — has its own
@@ -1832,9 +1889,9 @@ Rules:
 
 - **Not a second data model.** A value object that ends up copied field by field into a data
   model is fine; one that mirrors a data model to carry it elsewhere is not — pass the data model.
-- **A figure derived from a value object is not a method on it.** A pure computation over scalars
-  or dates is a `DataTransformer` (§6.18) — the night's duration is
-  `DurationDataTransformer::instantsToMinutes()`; anything else goes to its factory.
+- **A figure derived from a value object is not a method on it.** It is an Evaluator (§6.20) —
+  the night's duration is `DurationEvaluator::evaluate()` — or, when it is its construction rule,
+  its factory's.
 - Its factory is tested on its own, like a domain service: unit tests, the rule's every branch.
 
 ---
@@ -2504,6 +2561,8 @@ Rejected in review, every time:
   owner's explicit go-ahead first (§4).
 - A new kind of gateway, or a new `ContractGateway`, written without the project owner's explicit
   go-ahead first (§6.2, §6.19).
+- A DataTransformer that changes a concept, or an Evaluator that only changes a format (§6.18,
+  §6.20) — and either one chosen without asking the project owner, with the analysis.
 - An outbound contract as a `…Interface` outside `Domain/Gateway/` — it is a `ContractGateway`
   (§6.19).
 - A reaction to a write coded inside a persister or a use case instead of an event handler

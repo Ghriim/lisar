@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\Training;
+namespace App\Tests\Unit\Domain\Evaluator\Training;
 
-use App\Domain\Training\PrescribedLoad;
+use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use App\Tests\RoutineTreeTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class PrescribedLoadTest extends TestCase
+final class PrescribedLoadEvaluatorTest extends TestCase
 {
     use RoutineTreeTrait;
 
@@ -29,18 +29,18 @@ final class PrescribedLoadTest extends TestCase
     #[DataProvider('loads')]
     public function testItRoundsTheShareDown(float $percentage, float $oneRepMax, bool $isUnilateral, float $expected): void
     {
-        self::assertSame($expected, (new PrescribedLoad())->of($this->barbellMovement(isUnilateral: $isUnilateral), $percentage, $oneRepMax));
+        self::assertSame($expected, (new PrescribedLoadEvaluator())->evaluate($this->barbellMovement(isUnilateral: $isUnilateral), $percentage, $oneRepMax));
     }
 
     /** Never done with a load: nothing to work it out from yet. */
     public function testWithoutAnEstimatedOneRepMaxThereIsNoLoad(): void
     {
-        self::assertNull((new PrescribedLoad())->of($this->barbellMovement(), 80.0, null));
+        self::assertNull((new PrescribedLoadEvaluator())->evaluate($this->barbellMovement(), 80.0, null));
     }
 
     /** A movement without a load carries no share. */
     public function testWithoutAShareThereIsNoLoad(): void
     {
-        self::assertNull((new PrescribedLoad())->of($this->bodyweightMovement(), null, 100.0));
+        self::assertNull((new PrescribedLoadEvaluator())->evaluate($this->bodyweightMovement(), null, 100.0));
     }
 }

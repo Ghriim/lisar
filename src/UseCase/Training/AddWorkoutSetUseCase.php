@@ -11,6 +11,7 @@ use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddWorkoutSetDataInput;
 use App\Domain\DTO\Output\Training\WorkoutDataOutput;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
 use App\Domain\Gateway\Persister\Training\WorkoutSetPersisterGateway;
@@ -39,6 +40,7 @@ final readonly class AddWorkoutSetUseCase implements UseCaseInterface
         private SetTypeProviderGateway $setTypeProviderGateway,
         private WorkoutSetPersisterGateway $workoutSetPersisterGateway,
         private WorkoutOutputFactory $outputFactory,
+        private NextPositionEvaluator $nextPositionEvaluator,
     ) {
     }
 
@@ -63,7 +65,7 @@ final readonly class AddWorkoutSetUseCase implements UseCaseInterface
 
         $set = new WorkoutSetDataModel();
         $set->exercise = $exercise;
-        $set->position = $exercise->nextSetPosition();
+        $set->position = $this->nextPositionEvaluator->evaluate($exercise->sets);
         // No type named: the default one, an ordinary working set.
         $set->setType = $setType ?? $this->findDefaultSetType();
         $set->reps = $input->reps;

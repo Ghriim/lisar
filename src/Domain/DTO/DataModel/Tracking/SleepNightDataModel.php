@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
  *
  * The two moments are stored as instants, not as times of day, because that is the only form in
  * which they are unambiguous. The duration is not stored: it is computed from them by
- * DurationDataTransformer, and a stored duration would be a second version of the truth
+ * DurationEvaluator, and a stored duration would be a second version of the truth
  * waiting to disagree with the first.
  */
 #[ORM\Table(name: 'sleep_night')]

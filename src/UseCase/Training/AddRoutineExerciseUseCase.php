@@ -10,6 +10,7 @@ use App\Domain\DTO\DataModel\Training\RoutineExerciseDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Training\AddRoutineExerciseDataInput;
 use App\Domain\DTO\Output\Training\RoutineDataOutput;
+use App\Domain\Evaluator\Training\NextPositionEvaluator;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
 use App\Domain\Gateway\Persister\Training\RoutineExercisePersisterGateway;
@@ -37,6 +38,7 @@ final readonly class AddRoutineExerciseUseCase implements UseCaseInterface
         private PersonalBestProviderGateway $personalBestProviderGateway,
         private RoutineTree $routineTree,
         private RoutineOutputFactory $outputFactory,
+        private NextPositionEvaluator $nextPositionEvaluator,
     ) {
     }
 
@@ -66,7 +68,7 @@ final readonly class AddRoutineExerciseUseCase implements UseCaseInterface
         $exercise = new RoutineExerciseDataModel();
         $exercise->block = $block;
         $exercise->movement = $movement;
-        $exercise->position = $this->routineTree->nextExercisePosition($block);
+        $exercise->position = $this->nextPositionEvaluator->evaluate($block->exercises);
         $exercise->restInSeconds = $input->restInSeconds;
         $this->routineExercisePersisterGateway->create($exercise);
 

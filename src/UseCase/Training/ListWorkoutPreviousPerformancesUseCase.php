@@ -45,8 +45,8 @@ final readonly class ListWorkoutPreviousPerformancesUseCase implements UseCaseIn
 
         // Each movement once, in the order the workout does them.
         $movementsById = [];
-        foreach ($workout->orderedBlocks() as $block) {
-            foreach ($block->orderedExercises() as $exercise) {
+        foreach ($workout->blocks as $block) {
+            foreach ($block->exercises as $exercise) {
                 $movementsById[(int) $exercise->movement->id] ??= $exercise->movement;
             }
         }

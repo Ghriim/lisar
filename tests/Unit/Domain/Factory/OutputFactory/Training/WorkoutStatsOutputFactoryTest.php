@@ -8,7 +8,6 @@ use App\Domain\DTO\DataModel\Training\MuscleDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSummaryDataModel;
 use App\Domain\Factory\OutputFactory\Training\PersonalBestOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutStatsOutputFactory;
-use App\Domain\Training\PossiblePersonalBests;
 use PHPUnit\Framework\TestCase;
 
 final class WorkoutStatsOutputFactoryTest extends TestCase
@@ -78,6 +77,6 @@ final class WorkoutStatsOutputFactoryTest extends TestCase
 
     private function factory(): WorkoutStatsOutputFactory
     {
-        return new WorkoutStatsOutputFactory(new PersonalBestOutputFactory($this->mapper(), new PossiblePersonalBests()));
+        return new WorkoutStatsOutputFactory(new PersonalBestOutputFactory($this->mapper()));
     }
 }

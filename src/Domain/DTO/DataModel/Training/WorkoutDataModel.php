@@ -156,31 +156,6 @@ class WorkoutDataModel implements DataModelInterface
         return $count;
     }
 
-    /** The position the next block takes: after every one already there. */
-    public function nextBlockPosition(): int
-    {
-        $position = 0;
-        foreach ($this->blocks as $block) {
-            $position = max($position, $block->position + 1);
-        }
-
-        return $position;
-    }
-
-    /**
-     * The blocks in workout order. Sorted here rather than trusted from the collection: one
-     * reordered in this request is still held in the order it was loaded in.
-     *
-     * @return list<WorkoutBlockDataModel>
-     */
-    public function orderedBlocks(): array
-    {
-        $blocks = array_values($this->blocks->toArray());
-        usort($blocks, static fn (WorkoutBlockDataModel $a, WorkoutBlockDataModel $b): int => [$a->position, $a->id] <=> [$b->position, $b->id]);
-
-        return $blocks;
-    }
-
     /**
      * The movements done in it, each once.
      *
