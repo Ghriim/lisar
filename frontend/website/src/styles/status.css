@@ -128,7 +128,7 @@
     list-style: none;
 }
 
-/* A stat: its three letters over its level. The full name is the tooltip. */
+/* A stat: its three letters over its level, over its bar. Its name and XP are the tooltip. */
 .status-stat {
     display: flex;
     flex-direction: column;
@@ -147,4 +147,9 @@
 
 .status-stat-value {
     font-size: 16px;
+}
+
+.status-stat .progress {
+    height: 4px;
+    margin-top: 4px;
 }

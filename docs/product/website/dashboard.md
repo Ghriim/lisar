@@ -24,7 +24,8 @@ A compact card, the player on the left and the six stats on the right:
 - a bar of **25 segments** towards the next level, a segment lighting up once it is whole, then
   `340 / 500 XP`;
 - the six stats, in this order: FOR, AGI, END, INT, ESP, VOL — each its three letters over its
-  level, the full name on hover. No icons.
+  level, over a thin bar towards its next level; on hover, its full name and what it holds,
+  « Force — 120 / 200 XP ». No icons.
 
 Not shown: the level beside the name (the medallion says it), a rank, a run, or anything like
 « X XP to go ».
