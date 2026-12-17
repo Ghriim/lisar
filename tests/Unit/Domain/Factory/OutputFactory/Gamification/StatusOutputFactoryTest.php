@@ -6,8 +6,9 @@ namespace App\Tests\Unit\Domain\Factory\OutputFactory\Gamification;
 
 use App\Domain\DTO\Output\Gamification\ProgressDataOutput;
 use App\Domain\DTO\Output\Gamification\StatusDataOutput;
+use App\Domain\Evaluator\Gamification\LevelProgressEvaluator;
 use App\Domain\Factory\OutputFactory\Gamification\StatusOutputFactory;
-use App\Domain\Gamification\LevelCurve;
+use App\Domain\Factory\ValueObjectFactory\LevelProgressValueObjectFactory;
 use App\Domain\Registry\Gamification\StatRegistry;
 use PHPUnit\Framework\TestCase;
 
@@ -16,7 +17,7 @@ final class StatusOutputFactoryTest extends TestCase
     /** Every stat, in its group and order, a stat with no gain at level 1; the global level on the sum. */
     public function testItBuildsTheStatusFromTheExperienceByStat(): void
     {
-        $status = (new StatusOutputFactory(new LevelCurve()))->buildOne([
+        $status = (new StatusOutputFactory(new LevelProgressEvaluator(new LevelProgressValueObjectFactory())))->buildOne([
             StatRegistry::STRENGTH => 320,
             StatRegistry::ENDURANCE => 60,
             StatRegistry::INTELLIGENCE => 40,

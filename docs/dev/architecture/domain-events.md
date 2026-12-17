@@ -100,7 +100,7 @@ planning starts (`HabitPlanningCalendar::historyStart`). On `unkeeps`, it delete
 
 A workout earns once, when it is finished: on `WorkoutUpdatedEvent` with `finishes`,
 `EarnWorkoutExperienceEventHandler` writes the gains `WorkoutXpEvaluator` gives it — one per stat,
-each movement's share through `MovementExperienceSplit`, plus Volonté's bonus — linked to the
+each movement's experience shared out between its stats, plus Volonté's bonus — linked to the
 workout. A finished workout can still be corrected the day it was finished (`WorkoutNotFrozenConstraint`;
 the use cases refuse it after with `workout_frozen`), so its experience follows it that long: a set
 created, updated or deleted, a movement or a block deleted, on a finished workout, deletes its

@@ -240,7 +240,7 @@ src/
 │   │   └── Constraint/<Perimeter>/<Rule>Constraint.php
 │   ├── DataTransformer/<Name>DataTransformer.php  # PURE formatters: the format changes, never the concept
 │   ├── Evaluator/[<Perimeter>/]<Concept>Evaluator.php   # works out a new value from its sources (§6.20)
-│   ├── Gamification/XpEvaluator/<Source>XpEvaluator.php  # what a source earns — to move under Evaluator/
+│   │                                                    #   Gamification/<Source>XpEvaluator.php: what a source earns
 │   ├── Exception/ValidationException.php
 │   └── <Perimeter>/<DomainService>.php            # stateless domain services
 │
@@ -364,7 +364,7 @@ classes.
 | Constants holder | `<Name>Registry` (an **interface**) | `SubscriptionStatusRegistry` |
 | Domain service | `<Concept>` — **no suffix**, in `Domain/<Aggregate>/` | `SubscriptionEligibility` |
 | Evaluator | `<Concept>Evaluator`, in `Domain/Evaluator/<Perimeter>/` — or at its root when shared | `PrescribedLoadEvaluator` |
-| Experience evaluator | `<Source>XpEvaluator`, in `Domain/Gamification/XpEvaluator/` until it joins `Domain/Evaluator/Gamification/` | `TaskXpEvaluator` |
+| Experience evaluator | `<Source>XpEvaluator`, in `Domain/Evaluator/Gamification/` | `TaskXpEvaluator` |
 | Controller | `<Aggregate>Controller` | `SubscriptionController` |
 | Console command | `<Verb><Thing>Command` | `ExpireSubscriptionsCommand` |
 | Outbound client | `<Vendor>HttpClient` | `StripeHttpClient` |
@@ -1816,19 +1816,29 @@ $set->weightInKilograms = $this->prescribedLoadEvaluator->evaluate($movement, $s
 
 The ones today: `PrescribedLoadEvaluator` and `NextPositionEvaluator` — the position the next
 block, movement or set takes among its siblings, in a routine or a workout — in
-`Domain/Evaluator/Training/`; `DurationEvaluator` at the root.
+`Domain/Evaluator/Training/`; `LevelProgressEvaluator` — where an amount of experience stands on
+the level curve — and the experience evaluators in `Domain/Evaluator/Gamification/`;
+`DurationEvaluator` at the root.
+
+**When what it works out is several values that only mean something together**, it answers a
+value object (§6.21), built through that value object's factory: the evaluator does the arithmetic,
+the factory builds — as `LevelProgressEvaluator` hands its figures to
+`LevelProgressValueObjectFactory`, and the experience evaluators theirs to
+`ExperienceGainDataModelFactory`.
 
 - It decides how much, never when: whether to ask it is the caller's call.
 - Tested on its own, like a domain service: unit tests, every branch of its arithmetic.
 
 #### Experience evaluators
 
-The experience evaluators are the first family of evaluators, and live, until they move under
-`Domain/Evaluator/Gamification/`, in `Domain/Gamification/XpEvaluator/`.
+The experience evaluators are evaluators like the others, in `Domain/Evaluator/Gamification/`, with
+two particulars: they answer the experience gains a source earns — data models built through
+`ExperienceGainDataModelFactory`, not a scalar — and they share one interface,
+`XpEvaluatorInterface`.
 
 **Every experience computation lives in an evaluator, and nowhere else.** Each kind of thing that
 earns experience — a task, a habit day, a workout — has its own
-`Domain/Gamification/XpEvaluator/<Source>XpEvaluator.php`, `final readonly`, implementing
+`Domain/Evaluator/Gamification/<Source>XpEvaluator.php`, `final readonly`, implementing
 `XpEvaluatorInterface`. Its one method, `evaluate()`, takes the source and answers the
 experience gains it earns, built but not persisted; `[]` when it earns nothing.
 
@@ -1886,9 +1896,12 @@ final readonly class SleepWindowValueObject
 }
 ```
 
-**The rule that works it out lives in its factory**,
+**It is built by its factory**,
 `Domain/Factory/ValueObjectFactory/<Noun>ValueObjectFactory.php`, `final readonly`, one
-`buildOne(…)` taking what the rule needs. Whoever needs the value — a use case, a validator, a
+`buildOne(…)`. When building it *is* the rule — two times of day and a waking day made into a
+night's two instants — the rule lives in the factory (`SleepWindowValueObjectFactory`). When its
+figures come out of arithmetic, an Evaluator works them out and hands them to the factory, which
+only builds (`LevelProgressEvaluator`, `LevelProgressValueObjectFactory`, §6.20). Whoever needs the value — a use case, a validator, a
 fixture — injects the factory; nobody calls the value object's constructor but its factory.
 
 Rules:

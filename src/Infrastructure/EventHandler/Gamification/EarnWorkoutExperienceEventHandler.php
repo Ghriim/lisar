@@ -12,7 +12,7 @@ use App\Domain\DTO\Event\Training\WorkoutSetCreatedEvent;
 use App\Domain\DTO\Event\Training\WorkoutSetDeletedEvent;
 use App\Domain\DTO\Event\Training\WorkoutSetUpdatedEvent;
 use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
-use App\Domain\Gamification\XpEvaluator\WorkoutXpEvaluator;
+use App\Domain\Evaluator\Gamification\WorkoutXpEvaluator;
 use App\Domain\Gateway\Persister\Gamification\ExperienceGainPersisterGateway;
 use App\Infrastructure\EventHandler\EventHandlerInterface;
 use LogicException;

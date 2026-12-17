@@ -72,9 +72,8 @@ Started on 2026-12-14. The root of `Domain/` holds technical folders only (backe
 user and moved to a kind that already exists or to a new one they approved (`ContractGateway`,
 value objects, evaluators).
 
-- **Done**: `User/`, `Todo/`, `Tracking/`, `Training/`.
-- **Left**: `Planning/`, `Gamification/` (`LevelCurve`,
-  `MovementExperienceSplit`, the `XpEvaluator`s, to move under `Evaluator/Gamification/`).
+- **Done**: `User/`, `Todo/`, `Tracking/`, `Training/`, `Gamification/`.
+- **Left**: `Planning/`.
 - **Once `Domain/` is clean, to settle with the user**:
   - `WorkoutDataModelFactory::movementsLeftOutOfRoutine()`, and every similar case: a public
     method on a factory that is neither `buildOne()` nor `buildMany()` (§6.9).

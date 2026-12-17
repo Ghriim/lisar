@@ -85,7 +85,7 @@ class MovementDataModel implements DataModelInterface
     public bool $isUnilateral = false;
 
     // The physical stat the experience it earns goes to (StatRegistry::PHYSICAL): all of it, or
-    // 70 % when it names secondary stats too — see MovementExperienceSplit.
+    // 70 % when it names secondary stats too — see WorkoutXpEvaluator.
     #[ORM\Column(length: 16)]
     public string $primaryStat;
 

@@ -7,8 +7,8 @@ namespace App\Domain\Factory\OutputFactory\Todo;
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\Output\Todo\TaskDataOutput;
+use App\Domain\Evaluator\Gamification\TaskXpEvaluator;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
-use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
 use App\Domain\Registry\Todo\TaskStateRegistry;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 

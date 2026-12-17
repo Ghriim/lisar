@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\Gamification\XpEvaluator;
+namespace App\Tests\Unit\Domain\Evaluator\Gamification;
 
 use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitSubscriptionDataModel;
+use App\Domain\Evaluator\Gamification\HabitXpEvaluator;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
-use App\Domain\Gamification\XpEvaluator\HabitXpEvaluator;
 use App\Domain\Gateway\Provider\Habits\HabitEntryProviderGateway;
 use App\Domain\Gateway\Provider\Planning\HabitPlanningEntryProviderGateway;
 use App\Domain\Planning\HabitPlanningCalendar;

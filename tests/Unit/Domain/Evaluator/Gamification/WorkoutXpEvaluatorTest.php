@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\Gamification\XpEvaluator;
+namespace App\Tests\Unit\Domain\Evaluator\Gamification;
 
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Training\MovementDataModel;
@@ -11,9 +11,8 @@ use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutExerciseDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSetDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Evaluator\Gamification\WorkoutXpEvaluator;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
-use App\Domain\Gamification\MovementExperienceSplit;
-use App\Domain\Gamification\XpEvaluator\WorkoutXpEvaluator;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
@@ -36,7 +35,7 @@ final class WorkoutXpEvaluatorTest extends TestCase
         parent::setUp();
 
         $clock = new DayClock(new MockClock(new DateTimeImmutable(self::NOW)), 'Europe/Paris');
-        $this->evaluator = new WorkoutXpEvaluator(new ExperienceGainDataModelFactory(), new MovementExperienceSplit(), $clock);
+        $this->evaluator = new WorkoutXpEvaluator(new ExperienceGainDataModelFactory(), $clock);
     }
 
     public function testRepsAloneMultiplyTheBase(): void
@@ -135,6 +134,41 @@ final class WorkoutXpEvaluatorTest extends TestCase
             [StatRegistry::STRENGTH => 70, StatRegistry::ENDURANCE => 15, StatRegistry::AGILITY => 15, StatRegistry::WILLPOWER => 50],
             $this->byStat($workout),
         );
+    }
+
+    public function testOneSecondaryTakesThirtyPercent(): void
+    {
+        $workout = $this->workout();
+        $movement = $this->movement(1.0, reps: true);
+        $movement->secondaryStats = [StatRegistry::ENDURANCE];
+        $this->addSets($workout, $movement, [['reps' => 100]]);
+
+        self::assertSame([StatRegistry::STRENGTH => 70, StatRegistry::ENDURANCE => 30, StatRegistry::WILLPOWER => 50], $this->byStat($workout));
+    }
+
+    /** 15 % of 11 is 1.65: each secondary takes 1, and the primary what is left — nothing lost nor made up. */
+    public function testRoundingGoesToThePrimary(): void
+    {
+        $workout = $this->workout();
+        $movement = $this->movement(1.0, reps: true);
+        $movement->secondaryStats = [StatRegistry::ENDURANCE, StatRegistry::AGILITY];
+        $this->addSets($workout, $movement, [['reps' => 11]]);
+
+        self::assertSame(
+            [StatRegistry::STRENGTH => 9, StatRegistry::ENDURANCE => 1, StatRegistry::AGILITY => 1, StatRegistry::WILLPOWER => 50],
+            $this->byStat($workout),
+        );
+    }
+
+    /** Too little to share: a secondary with nothing is left out. */
+    public function testASecondaryWithNothingIsLeftOut(): void
+    {
+        $workout = $this->workout();
+        $movement = $this->movement(1.0, reps: true);
+        $movement->secondaryStats = [StatRegistry::ENDURANCE, StatRegistry::AGILITY];
+        $this->addSets($workout, $movement, [['reps' => 2]]);
+
+        self::assertSame([StatRegistry::STRENGTH => 2, StatRegistry::WILLPOWER => 50], $this->byStat($workout));
     }
 
     public function testMovementsFeedingTheSameStatAreAddedUp(): void

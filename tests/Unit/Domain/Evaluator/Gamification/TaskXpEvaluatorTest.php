@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\Gamification\XpEvaluator;
+namespace App\Tests\Unit\Domain\Evaluator\Gamification;
 
 use App\Domain\DTO\DataModel\Category\CategoryDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Evaluator\Gamification\TaskXpEvaluator;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
-use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Todo\TaskPriorityRegistry;
 use App\Infrastructure\Clock\DayClock;

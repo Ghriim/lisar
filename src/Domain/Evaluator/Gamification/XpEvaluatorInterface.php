@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Gamification\XpEvaluator;
+namespace App\Domain\Evaluator\Gamification;
 
 use App\Domain\DTO\DataModel\DataModelInterface;
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;

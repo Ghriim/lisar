@@ -8,14 +8,13 @@ use App\Domain\DTO\Output\Gamification\ProgressDataOutput;
 use App\Domain\DTO\Output\Gamification\StatDataOutput;
 use App\Domain\DTO\Output\Gamification\StatGroupDataOutput;
 use App\Domain\DTO\Output\Gamification\StatusDataOutput;
-use App\Domain\Gamification\LevelCurve;
+use App\Domain\Evaluator\Gamification\LevelProgressEvaluator;
 use App\Domain\Registry\Gamification\StatRegistry;
 
 final readonly class StatusOutputFactory
 {
-    public function __construct(
-        private LevelCurve $levelCurve,
-    ) {
+    public function __construct(private LevelProgressEvaluator $levelProgressEvaluator)
+    {
     }
 
     /** @param array<string, int> $experienceByStat a stat absent has none */
@@ -46,13 +45,13 @@ final readonly class StatusOutputFactory
 
     private function progressOf(int $experience): ProgressDataOutput
     {
-        $level = $this->levelCurve->levelFor($experience);
+        $value = $this->levelProgressEvaluator->evaluate($experience);
 
         $progress = new ProgressDataOutput();
-        $progress->level = $level;
-        $progress->experience = $experience;
-        $progress->experienceIntoLevel = $experience - $this->levelCurve->experienceToReach($level);
-        $progress->experienceForNextLevel = $this->levelCurve->experienceForNext($level);
+        $progress->level = $value->level;
+        $progress->experience = $value->experience;
+        $progress->experienceIntoLevel = $value->experienceIntoLevel;
+        $progress->experienceForNextLevel = $value->experienceForNextLevel;
 
         return $progress;
     }

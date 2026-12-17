@@ -8,7 +8,7 @@ use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
-use App\Domain\Gamification\XpEvaluator\HabitXpEvaluator;
+use App\Domain\Evaluator\Gamification\HabitXpEvaluator;
 use App\Domain\Gateway\Persister\Gamification\ExperienceGainPersisterGateway;
 use App\Infrastructure\EventHandler\EventHandlerInterface;
 use LogicException;

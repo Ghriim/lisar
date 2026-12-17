@@ -6,7 +6,7 @@ namespace App\Infrastructure\EventHandler\Gamification;
 
 use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Todo\TaskUpdatedEvent;
-use App\Domain\Gamification\XpEvaluator\TaskXpEvaluator;
+use App\Domain\Evaluator\Gamification\TaskXpEvaluator;
 use App\Domain\Gateway\Persister\Gamification\ExperienceGainPersisterGateway;
 use App\Infrastructure\EventHandler\EventHandlerInterface;
 use LogicException;
