@@ -1149,11 +1149,19 @@ access, which PHP runs at no measurable cost, and it brings more than speed:
   a 500, which is why some fields were mapped and others assigned — `$x?->id` just works;
 - **a DataOutput is a bare shape again** (§6.0), with no import beyond the other outputs it nests.
 
-The rule that follows: **no reflection-based mapping anywhere in the application** — no object
-mapper, no serializer denormalising into a data model or an output, no generic "copy the
-properties with the same name" helper. A mapping is written out, assignment by assignment, in the
-factory whose job it is. A dozen lines of `$output->x = $model->x;` is the expected shape, not
-boilerplate to abstract away.
+The rule that follows: **no reflection-based mapping to build a DataOutput** — no object mapper,
+no serializer normalising a data model, no generic "copy the properties with the same name"
+helper. An output's mapping is written out, assignment by assignment, in its OutputFactory. A
+dozen lines of `$output->x = $model->x;` is the expected shape, not boilerplate to abstract away.
+
+**The ban is on outputs only, and deliberately.** Outputs are the one place where the number of
+objects to convert is not bounded: a list answers with as many outputs as it has rows, each
+carrying its nested outputs (a workout's blocks, their exercises, their sets), so a per-object
+reflection cost is multiplied by the size of the data. A DataInput is the opposite case — one
+object per request, its size fixed by the caller's form — so its reflection cost stays flat, and
+the `#[MapDataInput]` resolver keeps denormalising it with `symfony/serializer` (§6.12). Moving
+DataInputs to hand-written factories was tried and dropped: the gain did not pay for a factory per
+DataInput.
 
 ### 6.10 UseCase
 
@@ -2535,7 +2543,7 @@ and a project started from this blueprint has nothing to migrate.
 | 3 | Three persister base classes coexist: `AbstractBaseMysqlPersister` (the documented one), `AbstractPersister`, and `DoctrinePersister`/`PersisterInterface` (a generic `add/remove/commit` façade). | **`AbstractBaseMysqlPersister` only.** |
 | 4 | Two outbound-integration generations: the documented `GiftCardProviderApiFinder` + `GiftCardProviderApiInterface` + YAML map (all `@deprecated`), and the tagged-locator `ProviderHttpClientInterface` + `…Resolver` (no YAML). The project's own `../CLAUDE.md` still documents the deprecated one. | **Tagged services + locator** (§6.15). |
 | 5 | Output DTO suffix: most are `…DataOutput`, but `GiftCardOutput`, `MappingOutput`, `FixedFaceValueOutput`, `CustomFaceValueOutput`, `SimpleReportOutput` are `…Output`. | **✔ `…DataOutput` everywhere**, symmetric with `…DataInput` — nested value objects and generic envelopes included. |
-| 6 | Entity→output mapping: some use cases call `$objectMapper->map(...)` directly, others go through an `OutputFactory` that also calls the mapper. | **✔ An `OutputFactory` always** (§6.9), even when trivial — and **✔ no object mapper at all**: the factory assigns every field by hand (§6.9, *No object mapper*). |
+| 6 | Entity→output mapping: some use cases call `$objectMapper->map(...)` directly, others go through an `OutputFactory` that also calls the mapper. | **✔ An `OutputFactory` always** (§6.9), even when trivial — and **✔ no object mapper for outputs**: the factory assigns every field by hand (§6.9, *No object mapper*). |
 | 7 | Constraints: `NameAvailableConstraint` is static and pure; `ClientValidConstraint` is an injected service that queries a gateway and throws (marked `@deprecated "constraint should be static"`). | **Static, pure, violation-accumulating** (§6.8). |
 | 8 | 9 of 19 entities have no `createdAt`/`updatedAt` despite the convention (`Provider`, `GiftCard`, `Client`, `Mapping`…). The abstract persister guards with `property_exists`. | **✔ Every entity declares both**, projections, caches and append-only logs included. Keep the `property_exists` guard as belt-and-braces. |
 | 9 | `DataTransformer` exists in both `Domain/` and `Infrastructure/`, with two different date formats (`Y-m-d\TH:i:sP` vs `Y-m-d H:i:s`) — and a `Domain` output DTO imports the `Infrastructure` one, breaking domain purity. | **✔ Both, with disjoint roles** (§6.18): `Domain/DataTransformer` = pure formatters, the only ones a DataOutput may reference; `Infrastructure/DataTransformer` = vendor parsing/sanitising, never imported by Domain. **One API date format: ISO 8601 with offset** (`Y-m-d\TH:i:sP`), held in a single `const`. |
@@ -2582,7 +2590,8 @@ Rejected in review, every time:
 - A use case returning early before its validator has run.
 - A rule written inline in a validator instead of a Constraint class.
 - An object mapper, or any reflection-based mapping (attributes, "same name" copy helpers, a
-  serializer denormalising into a data model or an output), anywhere in the application (§6.9).
+  serializer normalising a data model), to build a DataOutput (§6.9). DataInputs are not
+  concerned: the resolver's serializer builds them (§6.12).
 - A use case or a controller writing `new XDataOutput()` instead of asking its OutputFactory.
 - Importing `Infrastructure\DataTransformer` from `Domain/`.
 - A second date format anywhere in the API.
