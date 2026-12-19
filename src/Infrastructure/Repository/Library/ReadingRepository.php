@@ -36,6 +36,10 @@ final class ReadingRepository extends ServiceEntityRepository implements Reading
             ->addSelect('edition')
             ->leftJoin('edition.publisher', 'publisher')
             ->addSelect('publisher')
+            ->leftJoin('edition.narrators', 'editionNarrator')
+            ->addSelect('editionNarrator')
+            ->leftJoin('editionNarrator.narrator', 'narrator')
+            ->addSelect('narrator')
             ->innerJoin('userBook.edition', 'ownedEdition')
             ->addSelect('ownedEdition')
             ->leftJoin('ownedEdition.publisher', 'ownedPublisher')
@@ -46,6 +50,7 @@ final class ReadingRepository extends ServiceEntityRepository implements Reading
             ->setParameter('id', $id)
             ->addOrderBy('bookAuthor.position', 'ASC')
             ->addOrderBy('edition.id', 'ASC')
+            ->addOrderBy('editionNarrator.position', 'ASC')
             ->addOrderBy('reading.id', 'DESC')
             ->getQuery()
             ->getOneOrNullResult();

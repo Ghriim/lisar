@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace App\Fixtures\Library;
 
 use App\Domain\DTO\DataModel\Library\AuthorDataModel;
+use App\Domain\DTO\DataModel\Library\NarratorDataModel;
 use App\Domain\DTO\DataModel\Library\PublisherDataModel;
 use App\Domain\Factory\DataModelFactory\Library\BookDataModelFactory;
 use App\Domain\Gateway\Persister\Library\AuthorPersisterGateway;
 use App\Domain\Gateway\Persister\Library\BookPersisterGateway;
+use App\Domain\Gateway\Persister\Library\NarratorPersisterGateway;
 use App\Domain\Gateway\Persister\Library\PublisherPersisterGateway;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
 /**
  * The common book catalogue, until the third-party book API fills it: a handful of books, one of
- * them by two authors, two of them in two editions; no cover — the website draws a placeholder.
- * The ISBNs are made up, their check digit right.
+ * them by two authors, two of them in two print editions, two heard in audio — one read by two
+ * narrators —, one heard only, with no print edition; no cover — the website draws a placeholder.
+ * The ISBNs and ASINs are made up, the ISBNs' check digit right, and so are the narrators.
  */
 final class BookFixtures extends Fixture
 {
@@ -27,6 +30,7 @@ final class BookFixtures extends Fixture
     public const string THE_LITTLE_PRINCE = 'book-the-little-prince';
     public const string CLEAN_CODE = 'book-clean-code';
     public const string GOOD_OMENS = 'book-good-omens';
+    public const string THE_SOUND_OF_PAGES = 'book-the-sound-of-pages';
 
     public const string DUNE_LAFFONT = 'edition-dune-laffont';
     public const string DUNE_POCKET = 'edition-dune-pocket';
@@ -38,7 +42,12 @@ final class BookFixtures extends Fixture
     public const string CLEAN_CODE_PEARSON = 'edition-clean-code-pearson';
     public const string GOOD_OMENS_JAI_LU = 'edition-good-omens-jai-lu';
 
+    public const string DUNE_AUDIO = 'edition-dune-audio';
+    public const string GOOD_OMENS_AUDIO = 'edition-good-omens-audio';
+    public const string THE_SOUND_OF_PAGES_AUDIO = 'edition-the-sound-of-pages-audio';
+
     private const string ROBERT_LAFFONT = 'Robert Laffont';
+    private const string AUDIOLIB = 'Audiolib';
     private const string POCKET = 'Pocket';
     private const string ALBIN_MICHEL = 'Albin Michel';
     private const string GALLIMARD = 'Gallimard';
@@ -54,6 +63,7 @@ final class BookFixtures extends Fixture
         self::THE_LITTLE_PRINCE => ['Le Petit Prince', ['Antoine de Saint-Exupéry']],
         self::CLEAN_CODE => ['Clean Code', ['Robert C. Martin']],
         self::GOOD_OMENS => ['De bons présages', ['Terry Pratchett', 'Neil Gaiman']],
+        self::THE_SOUND_OF_PAGES => ['Le Bruit des pages', ['Lise Marron']],
     ];
 
     /** @var array<string, array{string, string, string, int}> reference => [book, publisher, ISBN, pages] */
@@ -69,9 +79,22 @@ final class BookFixtures extends Fixture
         self::GOOD_OMENS_JAI_LU => [self::GOOD_OMENS, self::JAI_LU, '9782290315101', 416],
     ];
 
+    /**
+     * Their pages are theoretical — the book's on paper, here its shortest print edition's —, what
+     * they earn by; « Le Bruit des pages » has none, and earns by the minute.
+     *
+     * @var array<string, array{string, string, string, int, ?int, list<string>}> reference => [book, publisher, ASIN, minutes, pages, narrators in order]
+     */
+    private const array AUDIO_EDITIONS = [
+        self::DUNE_AUDIO => [self::DUNE, self::AUDIOLIB, 'B0LISAR001', 1262, 712, ['Paul Lavoix']],
+        self::GOOD_OMENS_AUDIO => [self::GOOD_OMENS, self::AUDIOLIB, 'B0LISAR002', 750, 416, ['Inès Ondes', 'Marc Timbre']],
+        self::THE_SOUND_OF_PAGES_AUDIO => [self::THE_SOUND_OF_PAGES, self::AUDIOLIB, 'B0LISAR003', 300, null, ['Paul Lavoix']],
+    ];
+
     public function __construct(
         private readonly BookDataModelFactory $bookFactory,
         private readonly AuthorPersisterGateway $authorPersisterGateway,
+        private readonly NarratorPersisterGateway $narratorPersisterGateway,
         private readonly PublisherPersisterGateway $publisherPersisterGateway,
         private readonly BookPersisterGateway $bookPersisterGateway,
     ) {
@@ -83,6 +106,8 @@ final class BookFixtures extends Fixture
         $authors = [];
         /** @var array<string, PublisherDataModel> $publishers */
         $publishers = [];
+        /** @var array<string, NarratorDataModel> $narrators */
+        $narrators = [];
 
         foreach (self::BOOKS as $bookReference => [$title, $authorNames]) {
             $bookAuthors = [];
@@ -96,7 +121,18 @@ final class BookFixtures extends Fixture
                     continue;
                 }
                 $publisher = $publishers[$publisherName] ??= $this->publisherPersisterGateway->create($this->bookFactory->buildPublisher($publisherName));
-                $this->addReference($editionReference, $this->bookFactory->buildEdition($book, $publisher, $isbn, $pages));
+                $this->addReference($editionReference, $this->bookFactory->buildPrintEdition($book, $publisher, $isbn, $pages));
+            }
+            foreach (self::AUDIO_EDITIONS as $editionReference => [$editionBook, $publisherName, $asin, $minutes, $pages, $narratorNames]) {
+                if ($editionBook !== $bookReference) {
+                    continue;
+                }
+                $publisher = $publishers[$publisherName] ??= $this->publisherPersisterGateway->create($this->bookFactory->buildPublisher($publisherName));
+                $editionNarrators = [];
+                foreach ($narratorNames as $name) {
+                    $editionNarrators[] = $narrators[$name] ??= $this->narratorPersisterGateway->create($this->bookFactory->buildNarrator($name));
+                }
+                $this->addReference($editionReference, $this->bookFactory->buildAudioEdition($book, $publisher, $asin, null, $minutes, $pages, $editionNarrators));
             }
 
             $this->bookPersisterGateway->create($book);

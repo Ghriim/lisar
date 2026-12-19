@@ -26,8 +26,8 @@ final class UserBookOutputFactoryTest extends TestCase
     {
         $abandoned = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::ABANDONED, 300);
         $abandoned->id = 4;
-        $abandoned->currentPage = 120;
-        $abandoned->stoppedAtPage = 120;
+        $abandoned->currentPosition = 120;
+        $abandoned->stoppedAtPosition = 120;
         $abandoned->startedAt = new DateTimeImmutable('2026-11-01 20:00:00');
         $abandoned->endedAt = new DateTimeImmutable('2026-11-20 21:00:00');
         $abandoned->createdAt = new DateTimeImmutable('2026-10-30 08:00:00');
@@ -43,6 +43,7 @@ final class UserBookOutputFactoryTest extends TestCase
         $again = new ReadingDataModel();
         $again->id = 9;
         $again->userBook = $userBook;
+        $again->edition = $userBook->edition;
         $again->status = ReadingStatusRegistry::TO_READ;
         $userBook->readings->add($again);
 
@@ -51,14 +52,14 @@ final class UserBookOutputFactoryTest extends TestCase
         self::assertSame([3, 7, 'Long, mais.'], [$output->id, $output->rating, $output->review]);
         self::assertSame(['Dune', ['Frank Herbert'], 1], [$output->book->title, array_map(static fn ($author): string => $author->name, $output->book->authors), count($output->book->editions)]);
         self::assertSame(
-            [1, 'Robert Laffont', '9782221030101', 300, 'https://covers.example/dune.jpg'],
-            [$output->edition->id, $output->edition->publisher?->name, $output->edition->isbn, $output->edition->pageCount, $output->edition->coverUrl],
+            [1, 'print', 'Robert Laffont', '9782221030101', 300, null, 'https://covers.example/dune.jpg'],
+            [$output->edition->id, $output->edition->format, $output->edition->publisher?->name, $output->edition->isbn, $output->edition->pageCount, $output->edition->durationMinutes, $output->edition->coverUrl],
         );
         self::assertSame([9, 4], array_map(static fn ($reading): int => $reading->id, $output->readings));
         $reading = $output->readings[1];
         self::assertSame(
-            [ReadingStatusRegistry::ABANDONED, 120, 120, '2026-11-01T20:00:00+00:00', '2026-11-20T21:00:00+00:00', 1200, '2026-10-30T08:00:00+00:00', null],
-            [$reading->status, $reading->currentPage, $reading->stoppedAtPage, $reading->startedAt, $reading->endedAt, $reading->experience, $reading->createdAt, $reading->updatedAt],
+            [1, ReadingStatusRegistry::ABANDONED, 120, 120, '2026-11-01T20:00:00+00:00', '2026-11-20T21:00:00+00:00', 1200, '2026-10-30T08:00:00+00:00', null],
+            [$reading->editionId, $reading->status, $reading->currentPosition, $reading->stoppedAtPosition, $reading->startedAt, $reading->endedAt, $reading->experience, $reading->createdAt, $reading->updatedAt],
         );
     }
 

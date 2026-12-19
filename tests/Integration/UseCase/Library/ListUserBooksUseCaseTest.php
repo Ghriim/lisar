@@ -43,6 +43,7 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
         self::assertSame(
             [
                 ['Sapiens : Une brève histoire de l\'humanité', [[ReadingStatusRegistry::TO_READ, 5120 + 100]]],
+                ['De bons présages', [[ReadingStatusRegistry::READING, 3328 + 100]]],
                 ['Dune', [[ReadingStatusRegistry::READING, 7120 + 100]]],
                 ['L\'Étranger', [[ReadingStatusRegistry::READ, 1860 + 100], [ReadingStatusRegistry::READ, 1860 + 100]]],
                 ['Ulysse', [[ReadingStatusRegistry::ABANDONED, 1500]]],
@@ -56,7 +57,7 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
 
     public function testABookComesWithTheEditionOwnedAndWhatThePersonSaysOfIt(): void
     {
-        $theStranger = $this->useCase->execute($this->alice())[2];
+        $theStranger = $this->useCase->execute($this->alice())[3];
 
         self::assertSame(['Albert Camus'], array_map(static fn ($author): string => $author->name, $theStranger->book->authors));
         self::assertSame([186, 'Gallimard', 2], [$theStranger->edition->pageCount, $theStranger->edition->publisher?->name, count($theStranger->book->editions)]);
@@ -85,7 +86,7 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
             fn () => $this->alice(),
             fn (UserDataModel $currentUser) => $this->useCase->execute($currentUser),
             function (): void {
-                foreach ([[BookFixtures::CLEAN_CODE, BookFixtures::CLEAN_CODE_PEARSON], [BookFixtures::GOOD_OMENS, BookFixtures::GOOD_OMENS_JAI_LU]] as [$book, $edition]) {
+                foreach ([[BookFixtures::CLEAN_CODE, BookFixtures::CLEAN_CODE_PEARSON], [BookFixtures::THE_LITTLE_PRINCE, BookFixtures::THE_LITTLE_PRINCE_FOLIO]] as [$book, $edition]) {
                     self::getContainer()->get(CreateUserBookUseCase::class)->execute(
                         $this->alice(),
                         new CreateUserBookDataInput($this->bookId($book), $this->editionId($edition), ReadingStatusRegistry::TO_READ),

@@ -525,7 +525,7 @@ export function fetchStatus(): Promise<Status> {
     return request<Status>('/api/me/status')
 }
 
-/** The book catalogue, searched by title, author or ISBN, by title. */
+/** The book catalogue, searched by title, author, narrator, ISBN or ASIN, by title. */
 export function fetchBooks(search: string, page = 1): Promise<Page<Book>> {
     const params = new URLSearchParams({ page: String(page) })
     if (search.trim() !== '') {
@@ -564,8 +564,8 @@ export function createReading(userBookId: number, status: ReadingStatus): Promis
     return request<UserBook>(`/api/me/books/${userBookId}/readings`, { method: 'POST', body: { status } })
 }
 
-export function updateReadingPage(id: number, currentPage: number | null): Promise<UserBook> {
-    return request<UserBook>(`/api/me/readings/${id}/page`, { method: 'PUT', body: { currentPage } })
+export function updateReadingPosition(id: number, currentPosition: number | null): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/position`, { method: 'PUT', body: { currentPosition } })
 }
 
 export function startReading(id: number): Promise<UserBook> {
@@ -576,8 +576,8 @@ export function finishReading(id: number): Promise<UserBook> {
     return request<UserBook>(`/api/me/readings/${id}/finish`, { method: 'POST' })
 }
 
-export function abandonReading(id: number, stoppedAtPage: number | null): Promise<UserBook> {
-    return request<UserBook>(`/api/me/readings/${id}/abandon`, { method: 'POST', body: { stoppedAtPage } })
+export function abandonReading(id: number, stoppedAtPosition: number | null): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/abandon`, { method: 'POST', body: { stoppedAtPosition } })
 }
 
 export function reopenReading(id: number): Promise<UserBook> {

@@ -48,10 +48,10 @@ final readonly class AbandonReadingUseCase implements UseCaseInterface
 
         $this->validator->validate($currentUser, $reading, $input);
 
-        if (ReadingStatusRegistry::ABANDONED !== $reading->status || $input->stoppedAtPage !== $reading->stoppedAtPage) {
+        if (ReadingStatusRegistry::ABANDONED !== $reading->status || $input->stoppedAtPosition !== $reading->stoppedAtPosition) {
             $reading->status = ReadingStatusRegistry::ABANDONED;
-            $reading->stoppedAtPage = $input->stoppedAtPage;
-            $reading->currentPage = $input->stoppedAtPage;
+            $reading->stoppedAtPosition = $input->stoppedAtPosition;
+            $reading->currentPosition = $input->stoppedAtPosition;
             $reading->endedAt = DateTimeImmutable::createFromInterface($this->clock->now());
             $this->readingPersisterGateway->update($reading);
         }

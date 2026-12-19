@@ -5,7 +5,7 @@ import type { Reading, UserBook } from '../../api/types'
 import { humanise } from '../../api/violations'
 import { Alert, Chip, ConfirmDialog, DefinitionList, IconButton, ListItem, Row, SectionHeading, Stack } from '../../components'
 import { useDeleteReading, useDeleteUserBook, useReopenReading } from './queries'
-import { authorsOf, formatDate, formatExperience, isOpen, STATUS_LABELS } from './readingFormat'
+import { authorsOf, editionOf, formatDate, formatExperience, formatPosition, isOpen, lengthOf, narratorsOf, STATUS_LABELS } from './readingFormat'
 
 interface UserBookDetailsProps {
     userBook: UserBook
@@ -42,8 +42,14 @@ export function UserBookDetails({ userBook, onEdit, onReadAgain, onDone }: UserB
                 items={[
                     { label: book.authors.length > 1 ? 'Auteurs' : 'Auteur', value: authorsOf(book), placeholder: 'Auteur inconnu' },
                     { label: 'Éditeur', value: edition.publisher?.name, placeholder: 'Éditeur inconnu', width: 'half' },
-                    { label: 'Pages', value: edition.pageCount, placeholder: '—', width: 'quarter' },
+                    { label: edition.format === 'audio' ? 'Durée' : 'Pages', value: formatPosition(lengthOf(edition), edition), placeholder: '—', width: 'quarter' },
                     { label: 'Note', value: userBook.rating === null ? null : `${userBook.rating} / 10`, placeholder: 'Pas notée', width: 'quarter' },
+                    ...(edition.format === 'audio'
+                        ? [
+                              { label: edition.narrators.length > 1 ? 'Narrateurs' : 'Narrateur', value: narratorsOf(edition), placeholder: 'Narrateur inconnu', width: 'half' as const },
+                              { label: 'ASIN', value: edition.asin, placeholder: 'Sans ASIN', width: 'half' as const },
+                          ]
+                        : []),
                     { label: 'ISBN', value: edition.isbn, placeholder: 'Sans ISBN', width: 'half' },
                     { label: 'Ajouté le', value: formatDate(userBook.createdAt), placeholder: '—', width: 'half' },
                     { label: 'Critique', value: userBook.review, placeholder: 'Pas de critique' },
@@ -58,6 +64,7 @@ export function UserBookDetails({ userBook, onEdit, onReadAgain, onDone }: UserB
 
             <SectionHeading id="user-book-readings" title={userBook.readings.length > 1 ? `Lectures · ${userBook.readings.length}` : 'Lecture'} />
             {userBook.readings.map((reading) => {
+                const readIn = editionOf(reading, userBook)
                 const ended = !isOpen(reading)
                 const label = `la lecture du ${formatDate(reading.startedAt ?? reading.createdAt) ?? '—'}`
 
@@ -71,10 +78,14 @@ export function UserBookDetails({ userBook, onEdit, onReadAgain, onDone }: UserB
                                 <Chip tone="xp">{formatExperience(reading.experience)}</Chip>
                                 {reading.status === 'abandoned' && (
                                     <Chip>
-                                        Arrêté p. {reading.stoppedAtPage} / {edition.pageCount}
+                                        Arrêté {readIn.format === 'audio' ? 'à' : 'p.'} {formatPosition(reading.stoppedAtPosition ?? 0, readIn)} /{' '}
+                                        {formatPosition(lengthOf(readIn), readIn)}
                                     </Chip>
                                 )}
-                                {reading.status === 'reading' && reading.currentPage !== null && <Chip>Page {reading.currentPage}</Chip>}
+                                {reading.status === 'reading' && reading.currentPosition !== null && (
+                                    <Chip>{readIn.format === 'audio' ? formatPosition(reading.currentPosition, readIn) : `Page ${reading.currentPosition}`}</Chip>
+                                )}
+                                {readIn.id !== edition.id && <Chip>{readIn.format === 'audio' ? 'En audio' : 'Sur papier'}</Chip>}
                             </>
                         }
                         actions={

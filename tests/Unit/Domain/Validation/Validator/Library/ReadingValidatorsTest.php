@@ -7,22 +7,22 @@ namespace App\Tests\Unit\Domain\Validation\Validator\Library;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
 use App\Domain\DTO\Input\Library\ListBooksDataInput;
-use App\Domain\DTO\Input\Library\UpdateReadingPageDataInput;
+use App\Domain\DTO\Input\Library\UpdateReadingPositionDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
-use App\Domain\Validation\Constraint\Library\CurrentPageInBookConstraint;
+use App\Domain\Validation\Constraint\Library\CurrentPositionInEditionConstraint;
 use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
 use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
-use App\Domain\Validation\Constraint\Library\StoppingPageInBookConstraint;
+use App\Domain\Validation\Constraint\Library\StoppingPositionInEditionConstraint;
 use App\Domain\Validation\Validator\Library\AbandonReadingValidator;
 use App\Domain\Validation\Validator\Library\DeleteReadingValidator;
 use App\Domain\Validation\Validator\Library\FinishReadingValidator;
 use App\Domain\Validation\Validator\Library\ListBooksValidator;
 use App\Domain\Validation\Validator\Library\ReopenReadingValidator;
 use App\Domain\Validation\Validator\Library\StartReadingValidator;
-use App\Domain\Validation\Validator\Library\UpdateReadingPageValidator;
+use App\Domain\Validation\Validator\Library\UpdateReadingPositionValidator;
 use App\Tests\CurrentUserTrait;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
@@ -95,7 +95,7 @@ final class ReadingValidatorsTest extends TestCase
     {
         $this->assertRefused(
             AbandonReadingValidator::ERROR_CODE,
-            ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID], 'stoppedAtPage' => [StoppingPageInBookConstraint::STOPPED_AT_PAGE_BEYOND_BOOK]],
+            ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID], 'stoppedAtPosition' => [StoppingPositionInEditionConstraint::STOPPED_AT_POSITION_BEYOND_EDITION]],
             fn () => $this->abandonValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ, 300), new AbandonReadingDataInput(300)),
         );
     }
@@ -104,12 +104,12 @@ final class ReadingValidatorsTest extends TestCase
     {
         $this->assertRefused(
             AbandonReadingValidator::ERROR_CODE,
-            ['stoppedAtPage' => ['stopped_at_page_required']],
+            ['stoppedAtPosition' => ['stopped_at_position_required']],
             fn () => $this->abandonValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser()), new AbandonReadingDataInput()),
         );
         $this->assertRefused(
             AbandonReadingValidator::ERROR_CODE,
-            ['stoppedAtPage' => ['stopped_at_page_invalid']],
+            ['stoppedAtPosition' => ['stopped_at_position_invalid']],
             fn () => $this->abandonValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser()), new AbandonReadingDataInput(0)),
         );
     }
@@ -118,24 +118,24 @@ final class ReadingValidatorsTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $this->pageValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), pageCount: 300), new UpdateReadingPageDataInput(300));
+        $this->pageValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), pageCount: 300), new UpdateReadingPositionDataInput(300));
     }
 
     public function testUpdatePageRefusesAReadingNotStartedAndAPageBeyondTheBookAtOnce(): void
     {
         $this->assertRefused(
-            UpdateReadingPageValidator::ERROR_CODE,
-            ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID], 'currentPage' => [CurrentPageInBookConstraint::CURRENT_PAGE_BEYOND_BOOK]],
-            fn () => $this->pageValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::TO_READ, 300), new UpdateReadingPageDataInput(301)),
+            UpdateReadingPositionValidator::ERROR_CODE,
+            ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID], 'currentPosition' => [CurrentPositionInEditionConstraint::CURRENT_POSITION_BEYOND_EDITION]],
+            fn () => $this->pageValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::TO_READ, 300), new UpdateReadingPositionDataInput(301)),
         );
     }
 
     public function testUpdatePageRefusesANegativePage(): void
     {
         $this->assertRefused(
-            UpdateReadingPageValidator::ERROR_CODE,
-            ['currentPage' => ['current_page_invalid']],
-            fn () => $this->pageValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser()), new UpdateReadingPageDataInput(-1)),
+            UpdateReadingPositionValidator::ERROR_CODE,
+            ['currentPosition' => ['current_position_invalid']],
+            fn () => $this->pageValidator()->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser()), new UpdateReadingPositionDataInput(-1)),
         );
     }
 
@@ -184,7 +184,7 @@ final class ReadingValidatorsTest extends TestCase
         $this->assertRefused(StartReadingValidator::ERROR_CODE, $notAllowed, fn () => (new StartReadingValidator())->validate($me, $theirs));
         $this->assertRefused(FinishReadingValidator::ERROR_CODE, $notAllowed, fn () => (new FinishReadingValidator())->validate($me, $theirs));
         $this->assertRefused(AbandonReadingValidator::ERROR_CODE, $notAllowed, fn () => $this->abandonValidator()->validate($me, $theirs, new AbandonReadingDataInput(9999)));
-        $this->assertRefused(UpdateReadingPageValidator::ERROR_CODE, $notAllowed, fn () => $this->pageValidator()->validate($me, $theirs, new UpdateReadingPageDataInput(9999)));
+        $this->assertRefused(UpdateReadingPositionValidator::ERROR_CODE, $notAllowed, fn () => $this->pageValidator()->validate($me, $theirs, new UpdateReadingPositionDataInput(9999)));
         $this->assertRefused(ReopenReadingValidator::ERROR_CODE, $notAllowed, fn () => (new ReopenReadingValidator())->validate($me, $theirs));
         $this->assertRefused(DeleteReadingValidator::ERROR_CODE, $notAllowed, fn () => (new DeleteReadingValidator())->validate($me, $theirs));
     }
@@ -202,9 +202,9 @@ final class ReadingValidatorsTest extends TestCase
         return new AbandonReadingValidator($this->symfonyValidator);
     }
 
-    private function pageValidator(): UpdateReadingPageValidator
+    private function pageValidator(): UpdateReadingPositionValidator
     {
-        return new UpdateReadingPageValidator($this->symfonyValidator);
+        return new UpdateReadingPositionValidator($this->symfonyValidator);
     }
 
     /** @param array<string, list<string>> $violations */

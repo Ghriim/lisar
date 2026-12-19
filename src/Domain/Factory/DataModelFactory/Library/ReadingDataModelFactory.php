@@ -27,13 +27,14 @@ final readonly class ReadingDataModelFactory
     }
 
     /**
-     * A reading of a library book, added to its readings: « À lire » or « En cours » — started at
-     * that instant, then.
+     * A reading of a library book, in the edition owned, added to its readings: « À lire » or
+     * « En cours » — started at that instant, then.
      */
     public function build(UserBookDataModel $userBook, string $status, DateTimeImmutable $now): ReadingDataModel
     {
         $reading = new ReadingDataModel();
         $reading->userBook = $userBook;
+        $reading->edition = $userBook->edition;
         $reading->status = $status;
         $reading->startedAt = ReadingStatusRegistry::READING === $status ? $now : null;
         $userBook->readings->add($reading);

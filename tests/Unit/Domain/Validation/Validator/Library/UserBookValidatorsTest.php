@@ -10,6 +10,7 @@ use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\DTO\Input\Library\CreateUserBookDataInput;
 use App\Domain\DTO\Input\Library\UpdateUserBookDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Library\BookExistsConstraint;
@@ -134,8 +135,9 @@ final class UserBookValidatorsTest extends TestCase
     public function testUpdateRefusesAnEditionShorterThanThePageOfTheReadingEnCours(): void
     {
         $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READING, 300);
-        $reading->currentPage = 250;
+        $reading->currentPosition = 250;
         $shorter = new EditionDataModel();
+        $shorter->format = EditionFormatRegistry::PRINT;
         $shorter->id = 2;
         $shorter->book = $reading->userBook->book;
         $shorter->pageCount = 200;

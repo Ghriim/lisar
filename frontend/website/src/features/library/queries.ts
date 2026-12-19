@@ -13,7 +13,7 @@ export function useLibrary() {
     })
 }
 
-/** The catalogue, searched by title, author or ISBN; the previous answer stays while the next arrives. */
+/** The catalogue, searched by title, author, narrator, ISBN or ASIN; the previous answer stays while the next arrives. */
 export function useBooks(search: string) {
     return useQuery({
         queryKey: [...BOOKS, search.trim()],
@@ -52,8 +52,8 @@ export function useCreateReading() {
     return useLibraryMutation(({ userBookId, status }: { userBookId: number; status: ReadingStatus }) => api.createReading(userBookId, status))
 }
 
-export function useUpdateReadingPage() {
-    return useLibraryMutation(({ id, page }: { id: number; page: number | null }) => api.updateReadingPage(id, page))
+export function useUpdateReadingPosition() {
+    return useLibraryMutation(({ id, position }: { id: number; position: number | null }) => api.updateReadingPosition(id, position))
 }
 
 export function useStartReading() {
@@ -65,7 +65,7 @@ export function useFinishReading() {
 }
 
 export function useAbandonReading() {
-    return useLibraryMutation(({ id, page }: { id: number; page: number | null }) => api.abandonReading(id, page))
+    return useLibraryMutation(({ id, position }: { id: number; position: number | null }) => api.abandonReading(id, position))
 }
 
 export function useReopenReading() {

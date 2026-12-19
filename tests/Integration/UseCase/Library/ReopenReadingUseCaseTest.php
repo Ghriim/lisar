@@ -40,7 +40,7 @@ final class ReopenReadingUseCaseTest extends KernelTestCase
     {
         $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ)));
 
-        self::assertSame([ReadingStatusRegistry::READING, null, 186], [$output->status, $output->endedAt, $output->currentPage]);
+        self::assertSame([ReadingStatusRegistry::READING, null, 186], [$output->status, $output->endedAt, $output->currentPosition]);
         $reread = $this->reread($output->id);
         self::assertSame(ReadingStatusRegistry::READING, $reread?->status);
         self::assertNull($reread->endedAt);
@@ -55,7 +55,7 @@ final class ReopenReadingUseCaseTest extends KernelTestCase
     {
         $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED)));
 
-        self::assertSame([ReadingStatusRegistry::READING, 150, null], [$output->status, $output->currentPage, $output->stoppedAtPage]);
+        self::assertSame([ReadingStatusRegistry::READING, 150, null], [$output->status, $output->currentPosition, $output->stoppedAtPosition]);
     }
 
     public function testAnOpenReadingIsLeftAsItIs(): void

@@ -14,6 +14,7 @@ use App\Domain\DTO\DataModel\Tracking\HydrationDayDataModel;
 use App\Domain\DTO\DataModel\Tracking\HydrationEntryDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Registry\Todo\TodoStatusRegistry;
 use App\Domain\Registry\User\UserRoleRegistry;
@@ -63,6 +64,7 @@ trait CurrentUserTrait
         $edition = new EditionDataModel();
         $edition->id = 1;
         $edition->book = $book;
+        $edition->format = EditionFormatRegistry::PRINT;
         $edition->pageCount = $pageCount;
         $book->editions->add($edition);
 
@@ -73,8 +75,33 @@ trait CurrentUserTrait
 
         $reading = new ReadingDataModel();
         $reading->userBook = $userBook;
+        $reading->edition = $edition;
         $reading->status = $status;
         $userBook->readings->add($reading);
+
+        return $reading;
+    }
+
+    /**
+     * A reading of theirs heard in an audio edition of that many minutes, and of that many
+     * theoretical pages, unless null; the book has no other edition.
+     */
+    private function listeningOf(UserDataModel $owner, string $status = ReadingStatusRegistry::READING, int $minutes = 600, ?int $pages = 300): ReadingDataModel
+    {
+        $reading = $this->readingOf($owner, $status);
+        $book = $reading->userBook->book;
+        $book->editions->clear();
+
+        $audio = new EditionDataModel();
+        $audio->id = 2;
+        $audio->book = $book;
+        $audio->format = EditionFormatRegistry::AUDIO;
+        $audio->durationMinutes = $minutes;
+        $audio->pageCount = $pages;
+        $book->editions->add($audio);
+
+        $reading->userBook->edition = $audio;
+        $reading->edition = $audio;
 
         return $reading;
     }

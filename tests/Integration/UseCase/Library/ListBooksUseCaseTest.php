@@ -36,9 +36,9 @@ final class ListBooksUseCaseTest extends KernelTestCase
     {
         $page = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput());
 
-        self::assertSame(7, $page->total);
+        self::assertSame(8, $page->total);
         self::assertSame(
-            ['Clean Code', 'De bons présages', 'Dune', 'L\'Étranger', 'Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'],
+            ['Clean Code', 'De bons présages', 'Dune', 'L\'Étranger', 'Le Bruit des pages', 'Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'],
             array_map(static fn (BookDataOutput $book): string => $book->title, $page->items),
         );
     }
@@ -50,6 +50,9 @@ final class ListBooksUseCaseTest extends KernelTestCase
         // The second author too, and the book once though it has two editions.
         self::assertSame(['De bons présages'], $this->titles('gaiman'));
         self::assertSame(['L\'Étranger'], $this->titles('978207036'));
+        // A narrator, and an ASIN.
+        self::assertSame(['Dune', 'Le Bruit des pages'], $this->titles('lavoix'));
+        self::assertSame(['Le Bruit des pages'], $this->titles('B0LISAR003'));
         self::assertSame([], $this->titles('100%'));
     }
 
@@ -58,16 +61,25 @@ final class ListBooksUseCaseTest extends KernelTestCase
         $book = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('présages'))->items[0];
 
         self::assertSame(['Terry Pratchett', 'Neil Gaiman'], array_map(static fn ($author): string => $author->name, $book->authors));
-        self::assertSame([['J\'ai lu', 416]], array_map(static fn ($edition): array => [$edition->publisher?->name, $edition->pageCount], $book->editions));
-        self::assertCount(2, $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('dune'))->items[0]->editions);
+        self::assertSame(
+            [['print', 'J\'ai lu', 416, null, []], ['audio', 'Audiolib', 416, 750, ['Inès Ondes', 'Marc Timbre']]],
+            array_map(static fn ($edition): array => [
+                $edition->format,
+                $edition->publisher?->name,
+                $edition->pageCount,
+                $edition->durationMinutes,
+                array_map(static fn ($narrator): string => $narrator->name, $edition->narrators),
+            ], $book->editions),
+        );
+        self::assertCount(3, $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('dune'))->items[0]->editions);
     }
 
     public function testItPaginates(): void
     {
         $page = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput(page: 2, perPage: 4));
 
-        self::assertSame([7, 2, 4], [$page->total, $page->page, $page->perPage]);
-        self::assertSame(['Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'], array_map(static fn (BookDataOutput $book): string => $book->title, $page->items));
+        self::assertSame([8, 2, 4], [$page->total, $page->page, $page->perPage]);
+        self::assertSame(['Le Bruit des pages', 'Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'], array_map(static fn (BookDataOutput $book): string => $book->title, $page->items));
     }
 
     public function testItRefusesAPerPageAboveTheCap(): void

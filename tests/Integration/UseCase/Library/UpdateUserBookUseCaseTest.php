@@ -72,6 +72,17 @@ final class UpdateUserBookUseCaseTest extends KernelTestCase
         $this->assertNoEventRaised();
     }
 
+    /** From audio to paper, the reading « En cours » follows, its position unsaid: minutes are not pages. */
+    public function testTheOpenReadingFollowsTheEditionOwned(): void
+    {
+        $userBookId = $this->userBookId(ReadingFixtures::ALICE_GOOD_OMENS);
+
+        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::GOOD_OMENS_JAI_LU)));
+
+        $reading = $this->latestReading($output);
+        self::assertSame([$this->editionId(BookFixtures::GOOD_OMENS_JAI_LU), null, 4160 + 100], [$reading->editionId, $reading->currentPosition, $reading->experience]);
+    }
+
     public function testItRefusesAnEditionOfAnotherBook(): void
     {
         $this->assertRefused(

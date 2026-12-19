@@ -11,10 +11,11 @@ use App\Domain\DTO\DataModel\Library\PublisherDataModel;
 use App\Domain\DTO\Output\Library\AuthorDataOutput;
 use App\Domain\DTO\Output\Library\BookDataOutput;
 use App\Domain\DTO\Output\Library\EditionDataOutput;
+use App\Domain\DTO\Output\Library\NarratorDataOutput;
 use App\Domain\DTO\Output\Library\PublisherDataOutput;
 use App\Domain\DTO\Output\PaginatedListDataOutput;
 
-/** A book of the catalogue, its authors in order, its editions and their publishers. */
+/** A book of the catalogue, its authors in order, its editions with their publishers and narrators. */
 final readonly class BookOutputFactory
 {
     /**
@@ -51,9 +52,18 @@ final readonly class BookOutputFactory
     {
         $output = new EditionDataOutput();
         $output->id = (int) $edition->id;
+        $output->format = $edition->format;
         $output->publisher = null === $edition->publisher ? null : $this->buildPublisher($edition->publisher);
         $output->isbn = $edition->isbn;
+        $output->asin = $edition->asin;
         $output->pageCount = $edition->pageCount;
+        $output->durationMinutes = $edition->durationMinutes;
+        foreach ($edition->narrators as $editionNarrator) {
+            $narrator = new NarratorDataOutput();
+            $narrator->id = (int) $editionNarrator->narrator->id;
+            $narrator->name = $editionNarrator->narrator->name;
+            $output->narrators[] = $narrator;
+        }
         $output->coverUrl = $edition->coverUrl;
 
         return $output;

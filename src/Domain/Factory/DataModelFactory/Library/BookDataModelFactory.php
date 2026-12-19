@@ -8,9 +8,12 @@ use App\Domain\DTO\DataModel\Library\AuthorDataModel;
 use App\Domain\DTO\DataModel\Library\BookAuthorDataModel;
 use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\EditionDataModel;
+use App\Domain\DTO\DataModel\Library\EditionNarratorDataModel;
+use App\Domain\DTO\DataModel\Library\NarratorDataModel;
 use App\Domain\DTO\DataModel\Library\PublisherDataModel;
+use App\Domain\Registry\Library\EditionFormatRegistry;
 
-/** The catalogue's records: authors, publishers, books and their editions. */
+/** The catalogue's records: authors, narrators, publishers, books and their editions, print or audio. */
 final readonly class BookDataModelFactory
 {
     public function buildAuthor(string $name): AuthorDataModel
@@ -45,14 +48,53 @@ final readonly class BookDataModelFactory
         return $book;
     }
 
-    /** An edition of that book, added to its editions. */
-    public function buildEdition(BookDataModel $book, ?PublisherDataModel $publisher, ?string $isbn, int $pageCount, ?string $coverUrl = null): EditionDataModel
+    public function buildNarrator(string $name): NarratorDataModel
+    {
+        $narrator = new NarratorDataModel();
+        $narrator->name = $name;
+
+        return $narrator;
+    }
+
+    /** A print edition of that book, measured in pages, added to its editions. */
+    public function buildPrintEdition(BookDataModel $book, ?PublisherDataModel $publisher, ?string $isbn, int $pageCount, ?string $coverUrl = null): EditionDataModel
+    {
+        $edition = $this->buildEdition($book, EditionFormatRegistry::PRINT, $publisher, $isbn, $coverUrl);
+        $edition->pageCount = $pageCount;
+
+        return $edition;
+    }
+
+    /**
+     * An audio edition of that book, measured in minutes and read by its narrators, added to its
+     * editions. Its pages, when known, are theoretical: the book's on paper, what it earns by.
+     *
+     * @param list<NarratorDataModel> $narrators in the credits' order
+     */
+    public function buildAudioEdition(BookDataModel $book, ?PublisherDataModel $publisher, ?string $asin, ?string $isbn, int $durationMinutes, ?int $pageCount, array $narrators, ?string $coverUrl = null): EditionDataModel
+    {
+        $edition = $this->buildEdition($book, EditionFormatRegistry::AUDIO, $publisher, $isbn, $coverUrl);
+        $edition->asin = $asin;
+        $edition->durationMinutes = $durationMinutes;
+        $edition->pageCount = $pageCount;
+        foreach ($narrators as $position => $narrator) {
+            $editionNarrator = new EditionNarratorDataModel();
+            $editionNarrator->edition = $edition;
+            $editionNarrator->narrator = $narrator;
+            $editionNarrator->position = $position;
+            $edition->narrators->add($editionNarrator);
+        }
+
+        return $edition;
+    }
+
+    private function buildEdition(BookDataModel $book, string $format, ?PublisherDataModel $publisher, ?string $isbn, ?string $coverUrl): EditionDataModel
     {
         $edition = new EditionDataModel();
         $edition->book = $book;
+        $edition->format = $format;
         $edition->publisher = $publisher;
         $edition->isbn = $isbn;
-        $edition->pageCount = $pageCount;
         $edition->coverUrl = $coverUrl;
         $book->editions->add($edition);
 

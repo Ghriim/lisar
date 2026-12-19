@@ -3,13 +3,13 @@ import { useState } from 'react'
 import type { Reading, ReadingStatus, UserBook } from '../api/types'
 import { DataList, IconButton, Modal, Stack, SystemPanel, Tabs } from '../components'
 import { AddBookForm } from '../features/library/AddBookForm'
-import { PageForm } from '../features/library/PageForm'
+import { PositionForm } from '../features/library/PositionForm'
 import { ReadAgainForm } from '../features/library/ReadAgainForm'
 import { UserBookDetails } from '../features/library/UserBookDetails'
 import { UserBookForm } from '../features/library/UserBookForm'
 import { UserBookItem } from '../features/library/UserBookItem'
 import { useLibrary } from '../features/library/queries'
-import { shownReading } from '../features/library/readingFormat'
+import { editionOf, shownReading } from '../features/library/readingFormat'
 
 /** The tabs, in their order: what is being read first, open on arrival. */
 const TABS: ReadingStatus[] = ['reading', 'to_read', 'read', 'abandoned']
@@ -31,7 +31,7 @@ const EMPTY: Record<ReadingStatus, string> = {
 /** What is open over the page, if anything. The library book is named by its id: the window shows it as it now stands. */
 type Window =
     | { kind: 'add' }
-    | { kind: 'page'; userBookId: number; reading: Reading }
+    | { kind: 'position'; userBookId: number; reading: Reading }
     | { kind: 'abandon'; userBookId: number; reading: Reading }
     | { kind: 'details'; userBookId: number }
     | { kind: 'edit'; userBookId: number }
@@ -75,7 +75,7 @@ export function LibraryPage() {
                     renderItem={(userBook) => (
                         <UserBookItem
                             userBook={userBook}
-                            onNotePage={(one, reading) => setOpen({ kind: 'page', userBookId: one.id, reading })}
+                            onNotePosition={(one, reading) => setOpen({ kind: 'position', userBookId: one.id, reading })}
                             onAbandon={(one, reading) => setOpen({ kind: 'abandon', userBookId: one.id, reading })}
                             onView={(one) => setOpen({ kind: 'details', userBookId: one.id })}
                         />
@@ -88,14 +88,14 @@ export function LibraryPage() {
                     <AddBookForm library={all} onDone={close} />
                 </Modal>
             )}
-            {opened !== undefined && open?.kind === 'page' && (
-                <Modal title={`Noter la page · ${opened.book.title}`} onClose={close}>
-                    <PageForm reading={open.reading} edition={opened.edition} purpose="page" onDone={close} />
+            {opened !== undefined && open?.kind === 'position' && (
+                <Modal title={`Où en es-tu · ${opened.book.title}`} onClose={close}>
+                    <PositionForm reading={open.reading} edition={editionOf(open.reading, opened)} purpose="position" onDone={close} />
                 </Modal>
             )}
             {opened !== undefined && open?.kind === 'abandon' && (
                 <Modal title={`Abandonner · ${opened.book.title}`} onClose={close}>
-                    <PageForm reading={open.reading} edition={opened.edition} purpose="abandon" onDone={close} />
+                    <PositionForm reading={open.reading} edition={editionOf(open.reading, opened)} purpose="abandon" onDone={close} />
                 </Modal>
             )}
             {opened !== undefined && open?.kind === 'details' && (

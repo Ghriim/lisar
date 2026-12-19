@@ -14,14 +14,23 @@ its back-office pages then.
 | --- | --- |
 | **an author** | its name — its own record, for an author's page and a filter to come |
 | **a publisher** | its name — its own record, likewise |
+| **a narrator** | its name — its own record, likewise; an author who reads their own book has one too |
 | **a book** | its title, and its authors: one or more, **in the cover's order** |
-| **an edition** of a book | its publisher, its ISBN, its number of pages, its cover — a book has one or more |
+| **an edition** of a book | its format, its publisher, its ISBN, its cover, and its length — a book has one or more |
+
+**An edition is on paper or audio.** A print edition is measured **in pages**. An audio edition is
+measured **in minutes**, has its **narrators** — one or more, in the credits' order — and an
+**ASIN**, the identifier the audio catalogues go by; it often has no ISBN. It also carries, when
+known, **its theoretical number of pages** — the book's on paper —, which is what it earns by: it
+is never shown, and never measures a reading. Dune on paper at Robert
+Laffont, in pocket, and heard at Audiolib are three editions of one book.
 
 **A book in the person's library** links them to a book, once: the person never has the same book
 twice. It carries:
 
-- **the edition they own**, chosen as the book is added, and changeable afterwards. **Its number of
-  pages is what the readings are measured against**;
+- **the edition they own**, on paper or audio, chosen as the book is added, and changeable
+  afterwards. **Its length — pages, or minutes in audio — is what the readings are measured
+  against**;
 - **a rating, from 1 to 10**, and **a review**, a long text — both optional, written at any time,
   and earning nothing;
 - **its readings**: one or more, the latest first.
@@ -29,9 +38,12 @@ twice. It carries:
 **A reading is one time through the book.** Reading it again is a new reading of the same book of
 the library, which earns again; the earlier ones stay, as they were.
 
-**Changing the edition moves nothing earned**: what a reading earned stays as it was earned. A
-reading reopened then ended again counts the new edition's pages. The change is refused while a
-reading « En cours » stands at a page beyond the new edition's last.
+**A reading is read in one edition**: the one owned while it is open, the one it was read in once
+it has ended. **Changing the edition moves nothing earned**: a reading ended keeps its edition. The
+reading « En cours » follows the new edition — at the same page if both are on paper, at the same
+time if both are audio; from one format to the other its position is unsaid again, minutes not
+being pages. The change is refused while that reading stands beyond the end of a new edition of the
+same format. A reading reopened then ended again counts the edition owned then.
 
 ## A reading's statuses
 
@@ -40,17 +52,17 @@ reading « En cours » stands at a page beyond the new edition's last.
 | `to_read` | « À lire » | the person means to read it |
 | `reading` | « En cours » | started |
 | `read` | « Lu » | read to the end |
-| `abandoned` | « Abandonné » | given up on, at a page the person gives |
+| `abandoned` | « Abandonné » | given up on, at a page — or a time heard — the person gives |
 
 - A reading starts **« À lire »** or **« En cours »**, as the person adds the book or reads it again.
 - **« À lire » → « En cours »**: starting it. Its start date is that day.
 - **« À lire » or « En cours » → « Lu »**: finishing it. Its end date is that day.
-- **« À lire » or « En cours » → « Abandonné »**: giving up, which **asks the page it stopped
-  at** — from 1 to the edition's pages less one: stopping on the last page is having read it. The
-  page offered is the current page, when there is one.
+- **« À lire » or « En cours » → « Abandonné »**: giving up, which **asks where it stopped** — a
+  page from 1 to the edition's pages less one, or in audio a time heard before the end: stopping at
+  the end is having read it. What is offered is the current position, when there is one.
 - **« Lu » or « Abandonné » → « En cours »**: reopening it, at any time, as a task is reopened.
   It takes back what the reading earned; finishing it again earns by what holds then.
-- **A stopping page can be corrected** at any time: it is reopening and giving up again, in one
+- **A stopping point can be corrected** at any time: it is reopening and giving up again, in one
   step.
 - **Reading again** comes from the book's window, once its latest reading has ended:
   « Relire » makes a new reading, « À lire » or « En cours ».
@@ -60,19 +72,30 @@ reading « En cours » stands at a page beyond the new edition's last.
   book is not deleted alone**: « Retirer de la bibliothèque » takes the book out, with its readings,
   its rating and its review, and takes back what they earned.
 
-## The current page
+## Where the person is
 
-**A reading « En cours » carries the page the person is at**, which they update when they like:
-from 0 to the edition's pages. It draws the reading's progress bar, « 120 / 300 », and is the page
-offered when giving up. **It earns nothing by itself**: a reading earns when it ends.
+**A reading « En cours » carries where the person is**, which they update when they like: on paper
+the page, from 0 to the edition's pages; in audio the time heard, typed « 3:20 », from 0 to the
+edition's duration. It draws the reading's progress bar, « 120 / 300 » or « 3 h 20 / 12 h 30 », and
+is what is offered when giving up. **It earns nothing by itself**: a reading earns when it ends.
 
 ## What a reading earns
 
-**A reading earns when it ends**, to Intelligence:
+**A reading earns when it ends**, to Intelligence. On paper:
 
 - **read**: **10 per page** of the edition it was read in — a 300-page edition earns 3 000;
 - **abandoned**: **10 per page read**, up to its stopping page — stopped at page 120, it earns
-  1 200;
+  1 200.
+
+In audio, **80 % of what the book earns on paper**:
+
+- **heard to the end**: 80 % of **its theoretical pages** × 10 — Dune heard, at 712 pages, earns
+  5 696, however long its narration. **An audio edition with no pages known** earns **4 per
+  minute** instead — 300 pages are some 10 hours heard, and 600 minutes × 4 is 80 % of 3 000;
+- **abandoned**: that much **in proportion to the time heard** — stopped at 3 hours of 10, 30 %.
+
+Either way:
+
 - **read to the end** also earns **100 to Volonté**: finishing what one started. An abandoned
   reading does not.
 
@@ -88,16 +111,20 @@ are in its window.
 
 - **A book's line**: the owned edition's cover (a plain placeholder without one), the title, the
   authors, then by the status of the reading it is shown by:
-  - « En cours »: the progress bar and « 120 / 300 », and the actions to note the page, finish it,
-    give up;
+  - « En cours »: the progress bar and « 120 / 300 » — « 3 h 20 / 12 h 30 » in audio —, and the
+    actions to note where the person is, finish it, give up;
   - « À lire »: « Commencer », and the actions to finish it or give up straight away;
   - « Lu »: its end date and what it earned, « +3 000 XP »;
-  - « Abandonné »: its stopping page, « Arrêté p. 120 / 300 », its end date and what it earned;
+  - « Abandonné »: where it stopped, « Arrêté p. 120 / 300 » or « Arrêté à 3 h 00 / 10 h 00 », its
+    end date and what it earned;
+  - « Audio », for a book heard;
   - its rating, « 8 / 10 », once given.
-- **The book's window** shows every field of the book and of the owned edition, the rating, the
+- **The book's window** shows every field of the book and of the owned edition — in audio its
+  duration, narrators and ASIN —, the rating, the
   review, and the readings, the latest first. From there: change the edition, rate it, review it;
   reopen or delete a reading; « Relire »; « Retirer de la bibliothèque », which asks first.
-- **« Ajouter un livre »** opens a window searching the catalogue by title, author or ISBN; the
+- **« Ajouter un livre »** opens a window searching the catalogue by title, author, narrator, ISBN
+  or ASIN; the
   person picks a book, the edition they own, and whether it goes in « À lire » or « En cours » —
   nothing is preselected. A book already in the library says so, and is read again from its own
   window.
@@ -106,6 +133,8 @@ are in its window.
 
 ## Not here yet
 
-The third-party book API and the back-office catalogue pages; the author and publisher pages and the filters by them; genres, and a base per genre; reading
+The third-party book API — for audio, Audnexus, which mirrors Audible's catalogue by ASIN with
+durations and narrators — and the back-office catalogue pages; the author, publisher and narrator
+pages and the filters by them; genres, and a base per genre; reading
 sessions and time spent; reading on the dashboard; reviews, ratings, notes or quotes; anything
 shared with friends.

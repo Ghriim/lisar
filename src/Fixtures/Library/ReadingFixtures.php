@@ -19,8 +19,9 @@ use Doctrine\Persistence\ObjectManager;
 
 /**
  * Alice's library, a book in each status: Dune « En cours » at page 120, Sapiens « À lire »,
- * L'Étranger « Lu » twice — rated and reviewed —, Ulysse « Abandonné » at page 150. Bob reads
- * Le Petit Prince, which is nobody else's business.
+ * L'Étranger « Lu » twice — rated and reviewed —, Ulysse « Abandonné » at page 150; and De bons
+ * présages heard in audio, « En cours » at 4 hours. Bob reads Le Petit Prince, which is nobody
+ * else's business.
  *
  * Created as they stand, as the task fixtures are: the ended readings earned nothing here — the
  * experience gains are the gamification fixtures' to set.
@@ -31,6 +32,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     public const string ALICE_SAPIENS = 'user-book-alice-sapiens';
     public const string ALICE_THE_STRANGER = 'user-book-alice-the-stranger';
     public const string ALICE_ULYSSES = 'user-book-alice-ulysses';
+    public const string ALICE_GOOD_OMENS = 'user-book-alice-good-omens';
     public const string BOB_THE_LITTLE_PRINCE = 'user-book-bob-the-little-prince';
 
     public const string ALICE_READING = 'reading-alice-reading';
@@ -38,6 +40,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     public const string ALICE_READ = 'reading-alice-read';
     public const string ALICE_READ_BEFORE = 'reading-alice-read-before';
     public const string ALICE_ABANDONED = 'reading-alice-abandoned';
+    public const string ALICE_LISTENING = 'reading-alice-listening';
     public const string BOB_READING = 'reading-bob-reading';
 
     public function __construct(
@@ -57,7 +60,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $bob = $this->getReference(UserFixtures::BOB_DEACTIVATED, UserDataModel::class);
 
         $dune = $this->userBook($alice, BookFixtures::DUNE, BookFixtures::DUNE_LAFFONT);
-        $this->addReference(self::ALICE_READING, $this->reading($dune, ReadingStatusRegistry::READING, currentPage: 120, startedAt: new DateTimeImmutable('2026-11-20 21:00:00')));
+        $this->addReference(self::ALICE_READING, $this->reading($dune, ReadingStatusRegistry::READING, currentPosition: 120, startedAt: new DateTimeImmutable('2026-11-20 21:00:00')));
         $this->create(self::ALICE_DUNE, $dune);
 
         $sapiens = $this->userBook($alice, BookFixtures::SAPIENS, BookFixtures::SAPIENS_ALBIN_MICHEL);
@@ -68,14 +71,14 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $this->addReference(self::ALICE_READ_BEFORE, $this->reading(
             $theStranger,
             ReadingStatusRegistry::READ,
-            currentPage: 186,
+            currentPosition: 186,
             startedAt: new DateTimeImmutable('2024-07-01 20:00:00'),
             endedAt: new DateTimeImmutable('2024-07-04 22:00:00'),
         ));
         $this->addReference(self::ALICE_READ, $this->reading(
             $theStranger,
             ReadingStatusRegistry::READ,
-            currentPage: 186,
+            currentPosition: 186,
             startedAt: new DateTimeImmutable('2026-10-01 20:00:00'),
             endedAt: new DateTimeImmutable('2026-10-05 22:30:00'),
         ));
@@ -85,12 +88,16 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $this->addReference(self::ALICE_ABANDONED, $this->reading(
             $ulysses,
             ReadingStatusRegistry::ABANDONED,
-            currentPage: 150,
-            stoppedAtPage: 150,
+            currentPosition: 150,
+            stoppedAtPosition: 150,
             startedAt: new DateTimeImmutable('2026-08-10 20:00:00'),
             endedAt: new DateTimeImmutable('2026-09-02 21:00:00'),
         ));
         $this->create(self::ALICE_ULYSSES, $ulysses);
+
+        $goodOmens = $this->userBook($alice, BookFixtures::GOOD_OMENS, BookFixtures::GOOD_OMENS_AUDIO);
+        $this->addReference(self::ALICE_LISTENING, $this->reading($goodOmens, ReadingStatusRegistry::READING, currentPosition: 240, startedAt: new DateTimeImmutable('2026-12-10 08:00:00')));
+        $this->create(self::ALICE_GOOD_OMENS, $goodOmens);
 
         $theLittlePrince = $this->userBook($bob, BookFixtures::THE_LITTLE_PRINCE, BookFixtures::THE_LITTLE_PRINCE_FOLIO);
         $this->addReference(self::BOB_READING, $this->reading($theLittlePrince, ReadingStatusRegistry::READING, startedAt: new DateTimeImmutable('2026-11-01 20:00:00')));
@@ -112,16 +119,17 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     private function reading(
         UserBookDataModel $userBook,
         string $status,
-        ?int $currentPage = null,
-        ?int $stoppedAtPage = null,
+        ?int $currentPosition = null,
+        ?int $stoppedAtPosition = null,
         ?DateTimeImmutable $startedAt = null,
         ?DateTimeImmutable $endedAt = null,
     ): ReadingDataModel {
         $reading = new ReadingDataModel();
         $reading->userBook = $userBook;
+        $reading->edition = $userBook->edition;
         $reading->status = $status;
-        $reading->currentPage = $currentPage;
-        $reading->stoppedAtPage = $stoppedAtPage;
+        $reading->currentPosition = $currentPosition;
+        $reading->stoppedAtPosition = $stoppedAtPosition;
         $reading->startedAt = $startedAt;
         $reading->endedAt = $endedAt;
         $userBook->readings->add($reading);

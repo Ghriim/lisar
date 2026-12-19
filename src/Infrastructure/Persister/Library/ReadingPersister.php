@@ -34,11 +34,11 @@ final class ReadingPersister extends AbstractBaseMysqlPersister implements Readi
         // Read before the flush forgets them: how it ended, if it had, says whether this write
         // ends it, ends it otherwise, or reopens it.
         $wasStatus = $this->originalValueOf($reading, 'status');
-        $wasStoppedAtPage = $this->originalValueOf($reading, 'stoppedAtPage');
+        $wasStoppedAtPosition = $this->originalValueOf($reading, 'stoppedAtPosition');
         $wasEnded = in_array($wasStatus, ReadingStatusRegistry::ENDED, true);
         $isEnded = in_array($reading->status, ReadingStatusRegistry::ENDED, true);
         $endsOtherwise = true === $wasEnded && true === $isEnded
-            && ($wasStatus !== $reading->status || $wasStoppedAtPage !== $reading->stoppedAtPage);
+            && ($wasStatus !== $reading->status || $wasStoppedAtPosition !== $reading->stoppedAtPosition);
 
         $ends = (false === $wasEnded && true === $isEnded) || true === $endsOtherwise;
         $takesBack = (true === $wasEnded && false === $isEnded) || true === $endsOtherwise;

@@ -11,7 +11,7 @@ use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
 use App\Domain\DTO\Input\Library\CreateReadingDataInput;
-use App\Domain\DTO\Input\Library\UpdateReadingPageDataInput;
+use App\Domain\DTO\Input\Library\UpdateReadingPositionDataInput;
 use App\Domain\Gateway\Provider\Gamification\ExperienceGainProviderGateway;
 use App\Domain\Registry\Gamification\StatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
@@ -28,7 +28,7 @@ use App\UseCase\Library\DeleteReadingUseCase;
 use App\UseCase\Library\DeleteUserBookUseCase;
 use App\UseCase\Library\FinishReadingUseCase;
 use App\UseCase\Library\ReopenReadingUseCase;
-use App\UseCase\Library\UpdateReadingPageUseCase;
+use App\UseCase\Library\UpdateReadingPositionUseCase;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -98,10 +98,10 @@ final class EarnReadingExperienceEventHandlerTest extends KernelTestCase
 
     public function testMovingThePageMovesNothing(): void
     {
-        $event = $this->eventRaisedBy(ReadingUpdatedEvent::class, fn () => self::getContainer()->get(UpdateReadingPageUseCase::class)->execute(
+        $event = $this->eventRaisedBy(ReadingUpdatedEvent::class, fn () => self::getContainer()->get(UpdateReadingPositionUseCase::class)->execute(
             $this->currentUser($this->aliceId),
             $this->readingId(),
-            new UpdateReadingPageDataInput(200),
+            new UpdateReadingPositionDataInput(200),
         ));
 
         $this->assertQueryCountAtMost(fn () => $event, fn (EventInterface $event) => $this->handle($event), max: 0);

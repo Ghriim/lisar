@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Controller\Library;
 
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
-use App\Domain\DTO\Input\Library\UpdateReadingPageDataInput;
+use App\Domain\DTO\Input\Library\UpdateReadingPositionDataInput;
 use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Infrastructure\Controller\AbstractBaseController;
 use App\Infrastructure\HttpKernel\Attribute\MapDataInput;
@@ -14,7 +14,7 @@ use App\UseCase\Library\DeleteReadingUseCase;
 use App\UseCase\Library\FinishReadingUseCase;
 use App\UseCase\Library\ReopenReadingUseCase;
 use App\UseCase\Library\StartReadingUseCase;
-use App\UseCase\Library\UpdateReadingPageUseCase;
+use App\UseCase\Library\UpdateReadingPositionUseCase;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -42,16 +42,16 @@ final class ReadingController extends AbstractBaseController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/api/me/readings/{id}/page', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[Route('/api/me/readings/{id}/position', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
-    #[OA\RequestBody(required: true, content: new Model(type: UpdateReadingPageDataInput::class))]
+    #[OA\RequestBody(required: true, content: new Model(type: UpdateReadingPositionDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The reading, at its new page.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such reading on this account.')]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Not « En cours », or a page beyond the edition owned.')]
-    public function updateReadingPage(
+    public function updateReadingPosition(
         int $id,
-        #[MapDataInput] UpdateReadingPageDataInput $input,
-        UpdateReadingPageUseCase $useCase,
+        #[MapDataInput] UpdateReadingPositionDataInput $input,
+        UpdateReadingPositionUseCase $useCase,
     ): JsonResponse {
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }

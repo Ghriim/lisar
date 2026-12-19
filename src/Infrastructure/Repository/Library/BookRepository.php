@@ -59,6 +59,7 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
             ->addOrderBy('book.id', 'ASC')
             ->addOrderBy('bookAuthor.position', 'ASC')
             ->addOrderBy('edition.id', 'ASC')
+            ->addOrderBy('editionNarrator.position', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -80,14 +81,16 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
                 ->leftJoin('book.authors', 'searchedBookAuthor')
                 ->leftJoin('searchedBookAuthor.author', 'searchedAuthor')
                 ->leftJoin('book.editions', 'searchedEdition')
-                ->andWhere('book.title LIKE :search OR searchedAuthor.name LIKE :search OR searchedEdition.isbn LIKE :search')
+                ->leftJoin('searchedEdition.narrators', 'searchedEditionNarrator')
+                ->leftJoin('searchedEditionNarrator.narrator', 'searchedNarrator')
+                ->andWhere('book.title LIKE :search OR searchedAuthor.name LIKE :search OR searchedNarrator.name LIKE :search OR searchedEdition.isbn LIKE :search OR searchedEdition.asin LIKE :search')
                 ->setParameter('search', sprintf('%%%s%%', addcslashes($search, '%_\\')));
         }
 
         return $queryBuilder;
     }
 
-    /** Everything a book is shown with: its authors in order, its editions and their publishers. */
+    /** Everything a book is shown with: its authors in order, its editions with their publishers and narrators. */
     private function withEverything(QueryBuilder $queryBuilder): QueryBuilder
     {
         return $queryBuilder
@@ -98,6 +101,10 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
             ->leftJoin('book.editions', 'edition')
             ->addSelect('edition')
             ->leftJoin('edition.publisher', 'publisher')
-            ->addSelect('publisher');
+            ->addSelect('publisher')
+            ->leftJoin('edition.narrators', 'editionNarrator')
+            ->addSelect('editionNarrator')
+            ->leftJoin('editionNarrator.narrator', 'narrator')
+            ->addSelect('narrator');
     }
 }

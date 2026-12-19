@@ -8,14 +8,17 @@ final class ReadingDataOutput
 {
     public int $id;
 
+    /** The edition it is read in: the one owned while open, the one it was read in once ended. */
+    public int $editionId;
+
     /** One of ReadingStatusRegistry. */
     public string $status;
 
-    /** Where the person is, while « En cours »; null until they say. */
-    public ?int $currentPage = null;
+    /** Where the person is, while « En cours », in its edition's unit — a page, or a minute; null until they say. */
+    public ?int $currentPosition = null;
 
-    /** Where it stopped, when « Abandonné ». */
-    public ?int $stoppedAtPage = null;
+    /** Where it stopped, when « Abandonné », in its edition's unit. */
+    public ?int $stoppedAtPosition = null;
 
     public ?string $startedAt = null;
 

@@ -136,7 +136,10 @@ Intelligence**:
 
 - **read**: every page of the edition it was read in — 300 pages earn 3 000;
 - **abandoned**: the pages up to the one it stopped at — stopped at page 120, it earns 1 200;
-- **read to the end also earns 100 to Volonté**; an abandoned reading does not.
+- **heard, in audio**: 80 % of what its theoretical pages — the book's on paper, carried by the
+  audio edition — earn, or with none known 4 per minute, in proportion to the time heard when abandoned;
+- **read to the end also earns 100 to Volonté**, on paper as in audio; an abandoned reading does
+  not.
 
 The order of magnitude is the workouts': a 300-page book is about five and a half hours of
 reading, and a workout earns some 600 to 1 000 for an hour. A single base for every book is a

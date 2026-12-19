@@ -11,9 +11,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class AbandonReadingDataInput implements DataInputInterface
 {
     public function __construct(
-        #[Assert\NotNull(message: 'stopped_at_page_required')]
-        #[Assert\Positive(message: 'stopped_at_page_invalid')]
-        public ?int $stoppedAtPage = null,
+        #[Assert\NotNull(message: 'stopped_at_position_required')]
+        #[Assert\Positive(message: 'stopped_at_position_invalid')]
+        public ?int $stoppedAtPosition = null,
     ) {
     }
 }

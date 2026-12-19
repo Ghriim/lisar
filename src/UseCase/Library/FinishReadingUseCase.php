@@ -11,6 +11,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
 use App\Domain\Gateway\Persister\Library\ReadingPersisterGateway;
 use App\Domain\Gateway\Provider\Library\ReadingProviderGateway;
+use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Validator\Library\FinishReadingValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
@@ -19,7 +20,7 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
 /**
- * Finishing a reading, « À lire » or « En cours »: « Lu » from that instant, every page read. It
+ * Finishing a reading, « À lire » or « En cours »: « Lu » from that instant, at the end of its edition. It
  * earns then — its pages to Intelligence, 100 to Volonté. One already read is left as it is.
  */
 final readonly class FinishReadingUseCase implements UseCaseInterface
@@ -48,7 +49,7 @@ final readonly class FinishReadingUseCase implements UseCaseInterface
 
         if (ReadingStatusRegistry::READ !== $reading->status) {
             $reading->status = ReadingStatusRegistry::READ;
-            $reading->currentPage = $reading->userBook->edition->pageCount;
+            $reading->currentPosition = EditionFormatRegistry::AUDIO === $reading->edition->format ? $reading->edition->durationMinutes : $reading->edition->pageCount;
             $reading->endedAt = DateTimeImmutable::createFromInterface($this->clock->now());
             $this->readingPersisterGateway->update($reading);
         }

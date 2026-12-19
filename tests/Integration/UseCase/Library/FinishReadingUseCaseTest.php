@@ -39,7 +39,7 @@ final class FinishReadingUseCaseTest extends KernelTestCase
     {
         $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING)));
 
-        self::assertSame([ReadingStatusRegistry::READ, 712], [$output->status, $output->currentPage]);
+        self::assertSame([ReadingStatusRegistry::READ, 712], [$output->status, $output->currentPosition]);
         self::assertNotNull($output->endedAt);
         $reread = $this->reread($output->id);
         self::assertSame(ReadingStatusRegistry::READ, $reread?->status);

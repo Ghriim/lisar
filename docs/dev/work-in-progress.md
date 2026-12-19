@@ -102,7 +102,8 @@ day's drinks (`HydrationPanel`).
 1. Try the planning by hand in a browser, the three kinds together.
 2. The mental side of the gamification, started with the [library](../product/website/library.md):
    books and readings, earning to Intelligence when a reading ends. Still to come for it: the
-   third-party book API feeding the catalogue (Open Library first, Google Books as a fallback),
+   third-party book API feeding the catalogue (Open Library first, Google Books as a fallback;
+   for audio editions Audnexus, by ASIN, the only open source of durations and narrators),
    and the catalogue's back-office page with it. Then the three others the user kept: mental
    training (mental arithmetic, puzzles, sudoku), the journal, flashcard revision.
 3. Then, to settle with the user: the gamification's gains (above), filters on

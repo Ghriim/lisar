@@ -13,6 +13,7 @@ use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
 use App\Domain\Gateway\Persister\Library\UserBookPersisterGateway;
 use App\Domain\Gateway\Provider\Library\EditionProviderGateway;
 use App\Domain\Gateway\Provider\Library\UserBookProviderGateway;
+use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Validator\Library\UpdateUserBookValidator;
 use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
@@ -20,7 +21,8 @@ use LogicException;
 
 /**
  * What the person says of a book of their library: the edition owned, the rating, the review. None
- * of them moves what was earned: a reading ended earned by the edition it was read in.
+ * of them moves what was earned: a reading ended keeps the edition it was read in; the open one
+ * follows the edition owned.
  */
 final readonly class UpdateUserBookUseCase implements UseCaseInterface
 {
@@ -48,6 +50,13 @@ final readonly class UpdateUserBookUseCase implements UseCaseInterface
         $this->validator->validate($currentUser, $userBook, $input, $edition);
 
         $userBook->edition = $edition ?? throw new LogicException('The validator lets no library book through without its edition.');
+        // The open reading follows the edition owned; across formats its position does not carry over.
+        foreach ($userBook->readings as $reading) {
+            if (true === in_array($reading->status, ReadingStatusRegistry::OPEN, true) && $reading->edition !== $edition) {
+                $reading->currentPosition = $reading->edition->format === $edition->format ? $reading->currentPosition : null;
+                $reading->edition = $edition;
+            }
+        }
         $userBook->rating = $input->rating;
         // A blank review is no review.
         $userBook->review = null !== $input->review && '' !== trim($input->review) ? $input->review : null;

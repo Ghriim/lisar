@@ -7,16 +7,17 @@ namespace App\Tests\Unit\Domain\Validation\Constraint\Library;
 use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\EditionDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
+use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Library\BookExistsConstraint;
 use App\Domain\Validation\Constraint\Library\BookNotInLibraryConstraint;
-use App\Domain\Validation\Constraint\Library\CurrentPageInBookConstraint;
+use App\Domain\Validation\Constraint\Library\CurrentPositionInEditionConstraint;
 use App\Domain\Validation\Constraint\Library\EditionFitsReadingsConstraint;
 use App\Domain\Validation\Constraint\Library\EditionOfBookConstraint;
 use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
 use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
-use App\Domain\Validation\Constraint\Library\StoppingPageInBookConstraint;
+use App\Domain\Validation\Constraint\Library\StoppingPositionInEditionConstraint;
 use App\Tests\CurrentUserTrait;
 use PHPUnit\Framework\TestCase;
 
@@ -55,8 +56,9 @@ final class LibraryConstraintsTest extends TestCase
     public function testAnEditionReachesThePageOfTheReadingEnCours(): void
     {
         $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READING, 300);
-        $reading->currentPage = 250;
+        $reading->currentPosition = 250;
         $edition = new EditionDataModel();
+        $edition->format = EditionFormatRegistry::PRINT;
         $edition->pageCount = 250;
 
         self::assertSame([], EditionFitsReadingsConstraint::validate($edition, $reading->userBook));
@@ -101,12 +103,12 @@ final class LibraryConstraintsTest extends TestCase
     {
         $edition = $this->readingOf($this->anyCurrentUser(), pageCount: 300)->userBook->edition;
 
-        self::assertSame([], CurrentPageInBookConstraint::validate(0, $edition));
-        self::assertSame([], CurrentPageInBookConstraint::validate(300, $edition));
-        self::assertSame([], CurrentPageInBookConstraint::validate(null, $edition));
+        self::assertSame([], CurrentPositionInEditionConstraint::validate(0, $edition));
+        self::assertSame([], CurrentPositionInEditionConstraint::validate(300, $edition));
+        self::assertSame([], CurrentPositionInEditionConstraint::validate(null, $edition));
         self::assertSame(
-            ['currentPage' => [CurrentPageInBookConstraint::CURRENT_PAGE_BEYOND_BOOK]],
-            CurrentPageInBookConstraint::validate(301, $edition),
+            ['currentPosition' => [CurrentPositionInEditionConstraint::CURRENT_POSITION_BEYOND_EDITION]],
+            CurrentPositionInEditionConstraint::validate(301, $edition),
         );
     }
 
@@ -115,11 +117,35 @@ final class LibraryConstraintsTest extends TestCase
     {
         $edition = $this->readingOf($this->anyCurrentUser(), pageCount: 300)->userBook->edition;
 
-        self::assertSame([], StoppingPageInBookConstraint::validate(299, $edition));
-        self::assertSame([], StoppingPageInBookConstraint::validate(null, $edition));
+        self::assertSame([], StoppingPositionInEditionConstraint::validate(299, $edition));
+        self::assertSame([], StoppingPositionInEditionConstraint::validate(null, $edition));
         self::assertSame(
-            ['stoppedAtPage' => [StoppingPageInBookConstraint::STOPPED_AT_PAGE_BEYOND_BOOK]],
-            StoppingPageInBookConstraint::validate(300, $edition),
+            ['stoppedAtPosition' => [StoppingPositionInEditionConstraint::STOPPED_AT_POSITION_BEYOND_EDITION]],
+            StoppingPositionInEditionConstraint::validate(300, $edition),
         );
+    }
+
+    /** In audio, a position is a minute: up to the last one, a stop before it. */
+    public function testAnAudioEditionIsMeasuredInMinutes(): void
+    {
+        // Its 300 theoretical pages bound nothing.
+        $edition = $this->listeningOf($this->anyCurrentUser(), minutes: 600, pages: 300)->edition;
+
+        self::assertSame([], CurrentPositionInEditionConstraint::validate(600, $edition));
+        self::assertSame(['currentPosition' => [CurrentPositionInEditionConstraint::CURRENT_POSITION_BEYOND_EDITION]], CurrentPositionInEditionConstraint::validate(601, $edition));
+        self::assertSame([], StoppingPositionInEditionConstraint::validate(599, $edition));
+        self::assertSame(['stoppedAtPosition' => [StoppingPositionInEditionConstraint::STOPPED_AT_POSITION_BEYOND_EDITION]], StoppingPositionInEditionConstraint::validate(600, $edition));
+    }
+
+    /** From paper to audio the position does not carry over: nothing to fit. */
+    public function testAnEditionOfAnotherFormatAlwaysFits(): void
+    {
+        $reading = $this->listeningOf($this->anyCurrentUser(), ReadingStatusRegistry::READING, minutes: 600);
+        $reading->currentPosition = 500;
+        $print = new EditionDataModel();
+        $print->format = EditionFormatRegistry::PRINT;
+        $print->pageCount = 300;
+
+        self::assertSame([], EditionFitsReadingsConstraint::validate($print, $reading->userBook));
     }
 }

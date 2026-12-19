@@ -10,9 +10,10 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * One time through a book of a person's library. Reading it again is a new reading of the same
- * library book; the earlier ones stay as they were. Its pages are those of the edition the person
- * owns.
+ * One time through a book of a person's library, in one edition: the one owned while it is open,
+ * the one it was read in once it has ended. Reading it again is a new reading of the same library
+ * book; the earlier ones stay as they were. Its position and stopping point are in its edition's
+ * unit: pages on paper, minutes in audio.
  *
  * A reading earns when it ends, « Lu » or « Abandonné » (ReadingXpEvaluator), and takes it back
  * when it is reopened or deleted: deleting it deletes its gains.
@@ -29,17 +30,22 @@ class ReadingDataModel implements DataModelInterface
     #[ORM\JoinColumn(name: 'user_book_id', nullable: false, onDelete: 'CASCADE')]
     public UserBookDataModel $userBook;
 
+    // Follows the edition owned while open; stays the one it was read in once ended.
+    #[ORM\ManyToOne(targetEntity: EditionDataModel::class)]
+    #[ORM\JoinColumn(name: 'edition_id', nullable: false, onDelete: 'RESTRICT')]
+    public EditionDataModel $edition;
+
     /** One of ReadingStatusRegistry::ALL. */
     #[ORM\Column(length: 16)]
     public string $status;
 
-    // Where the person is, from 0 to the edition's pages; null until they say. It earns nothing.
+    // Where the person is, from 0 to its edition's length — a page, or a minute in audio; null until they say. It earns nothing.
     #[ORM\Column(nullable: true)]
-    public ?int $currentPage = null;
+    public ?int $currentPosition = null;
 
-    // The page an abandoned reading stopped at, from 1 to the edition's pages less one; null otherwise.
+    // Where an abandoned reading stopped, from 1 to its edition's length less one — a page, or a minute in audio; null otherwise.
     #[ORM\Column(nullable: true)]
-    public ?int $stoppedAtPage = null;
+    public ?int $stoppedAtPosition = null;
 
     // The instant it was started, in UTC; null while « À lire ».
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]

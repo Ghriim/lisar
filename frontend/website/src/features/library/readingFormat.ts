@@ -24,11 +24,59 @@ export function authorsOf(book: Book): string {
     return book.authors.map((author) => author.name).join(', ')
 }
 
-/** « Gallimard · 186 pages · ISBN 9782070360024 »: what tells one edition from another. */
+/**
+ * An edition's length in its unit: its pages, or its minutes in audio — whose theoretical pages are
+ * what it earns by, never shown.
+ */
+export function lengthOf(edition: Edition): number {
+    return (edition.format === 'audio' ? edition.durationMinutes : edition.pageCount) ?? 0
+}
+
+/** « 12 h 30 », « 45 min ». */
+export function formatMinutes(minutes: number): string {
+    const hours = Math.floor(minutes / 60)
+    const rest = minutes % 60
+    if (hours === 0) {
+        return `${rest} min`
+    }
+
+    return `${hours} h ${String(rest).padStart(2, '0')}`
+}
+
+/** A position in the edition's unit: « 120 », or « 3 h 20 » in audio. */
+export function formatPosition(position: number, edition: Edition): string {
+    return edition.format === 'audio' ? formatMinutes(position) : String(position)
+}
+
+/** « 416 pages », « 12 h 30 d’écoute ». */
+export function formatLength(edition: Edition): string {
+    return edition.format === 'audio' ? `${formatMinutes(lengthOf(edition))} d’écoute` : `${lengthOf(edition)} pages`
+}
+
+/** « Inès Ondes, Marc Timbre », in the credits' order. */
+export function narratorsOf(edition: Edition): string {
+    return edition.narrators.map((narrator) => narrator.name).join(', ')
+}
+
+/**
+ * « Gallimard · 186 pages · ISBN 9782070360024 », « Audio · Audiolib · 12 h 30 d’écoute · lu par
+ * Inès Ondes »: what tells one edition from another.
+ */
 export function editionLabel(edition: Edition): string {
-    return [edition.publisher?.name ?? 'Éditeur inconnu', `${edition.pageCount} pages`, edition.isbn === null ? null : `ISBN ${edition.isbn}`]
+    return [
+        edition.format === 'audio' ? 'Audio' : null,
+        edition.publisher?.name ?? 'Éditeur inconnu',
+        formatLength(edition),
+        edition.narrators.length > 0 ? `lu par ${narratorsOf(edition)}` : null,
+        edition.isbn === null ? null : `ISBN ${edition.isbn}`,
+    ]
         .filter((part) => part !== null)
         .join(' · ')
+}
+
+/** The edition a reading is read in: the one owned while open, the one it was read in once ended. */
+export function editionOf(reading: Reading, userBook: UserBook): Edition {
+    return userBook.book.editions.find((edition) => edition.id === reading.editionId) ?? userBook.edition
 }
 
 /** « +3 000 XP »: a book earns in thousands. */
@@ -43,12 +91,35 @@ export function formatDate(instant: string | null): string | null {
         : new Date(instant).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-/** « 120 / 300 »: where the person is, 0 until they say, in the edition they own. */
+/** « 120 / 300 », « 3 h 20 / 12 h 30 »: where the person is, 0 until they say. */
 export function progressOf(reading: Reading, edition: Edition): string {
-    return `${reading.currentPage ?? 0} / ${edition.pageCount}`
+    return `${formatPosition(reading.currentPosition ?? 0, edition)} / ${formatPosition(lengthOf(edition), edition)}`
 }
 
-/** A number typed in a field, or null when it holds none. */
+/** A page typed in a field, or null when it holds none. */
 export function parsePage(value: string): number | null {
     return value.trim() === '' ? null : Number(value)
+}
+
+/** A time typed as « 3:20 », « 3h20 » or « 200 » (minutes), in minutes; null when it holds none, NaN when unreadable. */
+export function parseMinutes(value: string): number | null {
+    const typed = value.trim()
+    if (typed === '') {
+        return null
+    }
+    const clock = /^(\d+)\s*[:h]\s*(\d{1,2})?$/i.exec(typed)
+    if (clock !== null) {
+        return Number(clock[1]) * 60 + Number(clock[2] ?? 0)
+    }
+
+    return /^\d+$/.test(typed) ? Number(typed) : Number.NaN
+}
+
+/** A position in the field's text: the page, or « 3:20 » in audio. */
+export function positionText(position: number | null, edition: Edition): string {
+    if (position === null) {
+        return ''
+    }
+
+    return edition.format === 'audio' ? `${Math.floor(position / 60)}:${String(position % 60).padStart(2, '0')}` : String(position)
 }

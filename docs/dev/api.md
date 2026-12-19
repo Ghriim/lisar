@@ -827,17 +827,17 @@ Errors: `404` No such habit, or not subscribed to it.
 
 👤 `user` · **listBooks** · `BookController` (`App\Infrastructure\Controller\Library\BookController`)
 
-Searching the common book catalogue, by title, author or ISBN, to add a book to one's library. Paginated: the catalogue will grow with the third-party book API.
+Searching the common book catalogue, by title, author, narrator, ISBN or ASIN, to add a book to one's library. Paginated: the catalogue will grow with the third-party book API.
 
 Use case: `ListBooksUseCase`.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
-| `search` | query | string | no | Matched against the title, every author's name and every edition's ISBN. |
+| `search` | query | string | no | Matched against the title, every author's and narrator's name, and every edition's ISBN and ASIN. |
 | `page` | query | integer | no | default `1` |
 | `perPage` | query | integer | no | default `25`, at most `100` |
 
-**`200`** — The matching books, by title, each with its authors in the cover's order and its editions, in the paginated envelope.
+**`200`** — The matching books, by title, each with its authors in the cover's order and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown —, in the paginated envelope.
 
 ```json
 {
@@ -852,9 +852,27 @@ Use case: `ListBooksUseCase`.
             "editions": [
                 {
                     "id": 9,
+                    "format": "print",
                     "publisher": { "id": 6, "name": "J'ai lu" },
                     "isbn": "9782290315101",
+                    "asin": null,
                     "pageCount": 416,
+                    "durationMinutes": null,
+                    "narrators": [],
+                    "coverUrl": null
+                },
+                {
+                    "id": 11,
+                    "format": "audio",
+                    "publisher": { "id": 7, "name": "Audiolib" },
+                    "isbn": null,
+                    "asin": "B0LISAR002",
+                    "pageCount": 416,
+                    "durationMinutes": 750,
+                    "narrators": [
+                        { "id": 2, "name": "Inès Ondes" },
+                        { "id": 3, "name": "Marc Timbre" }
+                    ],
                     "coverUrl": null
                 }
             ]
@@ -887,19 +905,20 @@ Use case: `ListUserBooksUseCase`.
             "title": "L'Étranger",
             "authors": [{ "id": 3, "name": "Albert Camus" }],
             "editions": [
-                { "id": 4, "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070360024", "pageCount": 186, "coverUrl": null },
-                { "id": 5, "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070211500", "pageCount": 160, "coverUrl": null }
+                { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
+                { "id": 5, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070211500", "asin": null, "pageCount": 160, "durationMinutes": null, "narrators": [], "coverUrl": null }
             ]
         },
-        "edition": { "id": 4, "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070360024", "pageCount": 186, "coverUrl": null },
+        "edition": { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
         "rating": 9,
         "review": "Sec, lumineux, et cette dernière page.",
         "readings": [
             {
                 "id": 4,
+                "editionId": 4,
                 "status": "read",
-                "currentPage": 186,
-                "stoppedAtPage": null,
+                "currentPosition": 186,
+                "stoppedAtPosition": null,
                 "startedAt": "2026-10-01T20:00:00+00:00",
                 "endedAt": "2026-10-05T22:30:00+00:00",
                 "experience": 1960,
@@ -913,7 +932,7 @@ Use case: `ListUserBooksUseCase`.
 ]
 ```
 
-A reading's `experience` is what it earned, ended — by the edition it was read in —, and what finishing it would earn, open.
+A reading's `editionId` is the edition it is read in: the one owned while open, the one it was read in once ended. Its `currentPosition` and `stoppedAtPosition` are in that edition's unit — a page, or a minute in audio. Its `experience` is what it earned, ended, and what finishing it would earn, open.
 
 Errors: none beyond the shared ones.
 
@@ -939,7 +958,7 @@ Errors: `422` Invalid payload, unknown book (`book_unknown`), an edition not of 
 
 👤 `user` · **updateUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-What the person says of a book of their library, sent as a whole: the edition owned, the rating, the review. None of them moves what was earned.
+What the person says of a book of their library, sent as a whole: the edition owned, the rating, the review. None of them moves what was earned: a reading ended keeps its edition. The open reading follows the new edition — its position unsaid again across formats.
 
 Use case: `UpdateUserBookUseCase`.
 
@@ -952,7 +971,7 @@ Use case: `UpdateUserBookUseCase`.
 
 **`200`** — The library book, as `GET /api/me/books` lists them.
 
-Errors: `404` No such library book on this account. · `422` Invalid payload (`rating_invalid`, `review_too_long`), an edition not of the book (`edition_unknown`), or one shorter than the page of its reading « En cours » (`edition_too_short`).
+Errors: `404` No such library book on this account. · `422` Invalid payload (`rating_invalid`, `review_too_long`), an edition not of the book (`edition_unknown`), or one of the same format ending before the position of its reading « En cours » (`edition_too_short`).
 
 ### `DELETE /api/me/books/{id}`
 
@@ -1007,22 +1026,22 @@ No body.
 
 Errors: `404` No such reading on this account. · `422` The book's last reading (`last_reading`).
 
-### `PUT /api/me/readings/{id}/page`
+### `PUT /api/me/readings/{id}/position`
 
-👤 `user` · **updateReadingPage** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+👤 `user` · **updateReadingPosition** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
 
-Moving the page a reading « En cours » is at. It earns nothing: a reading earns when it ends.
+Moving where a reading « En cours » is: a page, or a minute heard in audio. It earns nothing: a reading earns when it ends.
 
-Use case: `UpdateReadingPageUseCase`.
+Use case: `UpdateReadingPositionUseCase`.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `id` | path | integer | yes |  |
-| `currentPage` | body | integer | yes | ≥ 0, at most the edition owned's last page |
+| `currentPosition` | body | integer | yes | ≥ 0, at most the end of its edition: its last page, or its duration in minutes |
 
 **`200`** — The library book the reading is of, as `GET /api/me/books` lists them.
 
-Errors: `404` No such reading on this account. · `422` Not « En cours » (`reading_status_invalid`), or a page beyond the edition owned (`current_page_beyond_book`).
+Errors: `404` No such reading on this account. · `422` Not « En cours » (`reading_status_invalid`), or a position beyond the end of its edition (`current_position_beyond_edition`).
 
 ### `POST /api/me/readings/{id}/start`
 
@@ -1044,7 +1063,7 @@ Errors: `404` No such reading on this account. · `422` Ended: reopened, not sta
 
 👤 `user` · **finishReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
 
-Finishing a reading, « À lire » or « En cours »: « Lu » from that instant, at the last page of the edition owned. It earns then — its pages to Intelligence, 100 to Volonté. One already read is left as it is.
+Finishing a reading, « À lire » or « En cours »: « Lu » from that instant, at the end of its edition. It earns then — its pages to Intelligence, or in audio 80 % of the edition's theoretical pages (4 per minute with none), and 100 to Volonté. One already read is left as it is.
 
 Use case: `FinishReadingUseCase`.
 
@@ -1060,24 +1079,24 @@ Errors: `404` No such reading on this account. · `422` « Abandonné »: reopen
 
 👤 `user` · **abandonReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
 
-Giving a reading up at a page, or correcting the page an abandoned one stopped at. It earns the pages up to there, to Intelligence, and no bonus.
+Giving a reading up at a page — a minute in audio —, or correcting where an abandoned one stopped. It earns the pages up to there — in audio, its whole in proportion to the time heard —, to Intelligence, and no bonus.
 
 Use case: `AbandonReadingUseCase`.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `id` | path | integer | yes |  |
-| `stoppedAtPage` | body | integer | yes | ≥ 1, before the edition owned's last page |
+| `stoppedAtPosition` | body | integer | yes | ≥ 1, before the end of its edition |
 
 **`200`** — The library book the reading is of, as `GET /api/me/books` lists them: the reading earned.
 
-Errors: `404` No such reading on this account. · `422` « Lu »: reopened first (`reading_status_invalid`); or a stopping page not before the edition's last (`stopped_at_page_beyond_book`).
+Errors: `404` No such reading on this account. · `422` « Lu »: reopened first (`reading_status_invalid`); or a stopping point not before the end of its edition (`stopped_at_position_beyond_edition`).
 
 ### `POST /api/me/readings/{id}/reopen`
 
 👤 `user` · **reopenReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
 
-Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, back at the page it stopped at, and what it earned goes back. One still open is left as it is.
+Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, in the edition owned — back where it stopped if that is the edition it was read in —, and what it earned goes back. One still open is left as it is.
 
 Use case: `ReopenReadingUseCase`.
 

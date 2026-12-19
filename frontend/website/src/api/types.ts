@@ -637,13 +637,28 @@ export interface Publisher {
     name: string
 }
 
-/** One edition of a book: what a person owns, and what their readings are measured against. */
+export interface Narrator {
+    id: number
+    name: string
+}
+
+export type EditionFormat = 'print' | 'audio'
+
+/** One edition of a book, on paper or audio: what a person owns, and what their readings are measured against. */
 export interface Edition {
     id: number
+    /** On paper, measured in pages; audio, in minutes. */
+    format: EditionFormat
     publisher: Publisher | null
     /** ISBN-13, digits only. */
     isbn: string | null
-    pageCount: number
+    /** Amazon's identifier, which the audio catalogues go by. */
+    asin: string | null
+    /** On paper, its length; in audio, theoretical — the book's on paper, what it earns by: not shown. */
+    pageCount: number | null
+    durationMinutes: number | null
+    /** An audio edition's, in the credits' order. */
+    narrators: Narrator[]
     coverUrl: string | null
 }
 
@@ -661,11 +676,13 @@ export type ReadingStatus = 'to_read' | 'reading' | 'read' | 'abandoned'
 /** One time through a book of the person's library. */
 export interface Reading {
     id: number
+    /** The edition it is read in: the one owned while open, the one it was read in once ended. */
+    editionId: number
     status: ReadingStatus
-    /** Where the person is, while « En cours »; null until they say. */
-    currentPage: number | null
-    /** Where it stopped, when « Abandonné ». */
-    stoppedAtPage: number | null
+    /** Where the person is, while « En cours », in its edition's unit — a page, or a minute; null until they say. */
+    currentPosition: number | null
+    /** Where it stopped, when « Abandonné », in its edition's unit. */
+    stoppedAtPosition: number | null
     startedAt: string | null
     /** When it was read or abandoned. */
     endedAt: string | null

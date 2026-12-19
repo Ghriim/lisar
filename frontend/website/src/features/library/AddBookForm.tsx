@@ -44,7 +44,7 @@ export function AddBookForm({ library, onDone }: AddBookFormProps) {
 
     return (
         <Form onSubmit={submit}>
-            <TextField label="Chercher" value={search} placeholder="Un titre, un auteur, un ISBN…" autoFocus onChange={setSearch} />
+            <TextField label="Chercher" value={search} placeholder="Un titre, un auteur, un narrateur, un ISBN…" autoFocus onChange={setSearch} />
 
             {/* What scrolls, in its fixed-height window: the search above and the buttons below stay put. */}
             <div className="modal-scroll">

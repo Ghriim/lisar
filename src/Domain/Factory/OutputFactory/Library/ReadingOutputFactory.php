@@ -20,9 +20,10 @@ final readonly class ReadingOutputFactory
     {
         $output = new ReadingDataOutput();
         $output->id = (int) $reading->id;
+        $output->editionId = (int) $reading->edition->id;
         $output->status = $reading->status;
-        $output->currentPage = $reading->currentPage;
-        $output->stoppedAtPage = $reading->stoppedAtPage;
+        $output->currentPosition = $reading->currentPosition;
+        $output->stoppedAtPosition = $reading->stoppedAtPosition;
         $output->startedAt = DateDataTransformer::dateToString($reading->startedAt);
         $output->endedAt = DateDataTransformer::dateToString($reading->endedAt);
         $output->experience = array_sum(array_map(
