@@ -44,6 +44,7 @@ app — the same action never wears two faces, and two actions never wear the sa
 | `RotateCcw` | rouvrir, réactiver | the undo of `Check`, and of `Archive` |
 | `Eye` | consulter | opens something read-only |
 | `Ban` | abandonner | gives a reading up, at the page it stopped at — which ends it and earns; it is reopened with `RotateCcw` |
+| `BookMinus` | retirer de la bibliothèque | takes a book out of the library with its readings; **always `variant="danger"`**, and asks first |
 | `Play` | reprendre, démarrer | goes back to something under way, or starts it from its blueprint — a workout from a routine |
 | `Repeat` | refaire | starts something new laid out like a past one — a workout done again |
 | `Copy` | dupliquer | makes a second one of the same, to change on its own — a routine copied |

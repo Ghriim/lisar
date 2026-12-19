@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Domain\DTO\DataModel\Library\BookDataModel;
+use App\Domain\DTO\DataModel\Library\EditionDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
+use App\Domain\DTO\DataModel\Library\UserBookDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\Todo\TodoDataModel;
 use App\Domain\DTO\DataModel\Tracking\HydrationDayDataModel;
@@ -51,18 +53,28 @@ trait CurrentUserTrait
         return $workout;
     }
 
-    /** A reading of theirs, of a book of that many pages. */
+    /** A reading of theirs, the only one of a book of their library, in an edition of that many pages. */
     private function readingOf(UserDataModel $owner, string $status = ReadingStatusRegistry::READING, int $pageCount = 300): ReadingDataModel
     {
         $book = new BookDataModel();
+        $book->id = 1;
         $book->title = 'Dune';
-        $book->author = 'Frank Herbert';
-        $book->pageCount = $pageCount;
+
+        $edition = new EditionDataModel();
+        $edition->id = 1;
+        $edition->book = $book;
+        $edition->pageCount = $pageCount;
+        $book->editions->add($edition);
+
+        $userBook = new UserBookDataModel();
+        $userBook->owner = $owner;
+        $userBook->book = $book;
+        $userBook->edition = $edition;
 
         $reading = new ReadingDataModel();
-        $reading->owner = $owner;
-        $reading->book = $book;
+        $reading->userBook = $userBook;
         $reading->status = $status;
+        $userBook->readings->add($reading);
 
         return $reading;
     }

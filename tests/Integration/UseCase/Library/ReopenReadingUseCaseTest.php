@@ -8,6 +8,8 @@ use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
+use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
+use App\Domain\Validation\Validator\Library\ReopenReadingValidator;
 use App\Fixtures\Library\ReadingFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -36,7 +38,7 @@ final class ReopenReadingUseCaseTest extends KernelTestCase
 
     public function testItReopensAReadReading(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ)));
 
         self::assertSame([ReadingStatusRegistry::READING, null, 186], [$output->status, $output->endedAt, $output->currentPage]);
         $reread = $this->reread($output->id);
@@ -51,17 +53,31 @@ final class ReopenReadingUseCaseTest extends KernelTestCase
     /** Back at the page it stopped at. */
     public function testAnAbandonedReadingResumesWhereItStopped(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED)));
 
         self::assertSame([ReadingStatusRegistry::READING, 150, null], [$output->status, $output->currentPage, $output->stoppedAtPage]);
     }
 
     public function testAnOpenReadingIsLeftAsItIs(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_TO_READ));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_TO_READ)));
 
         self::assertSame(ReadingStatusRegistry::TO_READ, $output->status);
         $this->assertNoEventRaised();
+    }
+
+    /** A book is read one time at once: the earlier reading stays ended while the latest is open. */
+    public function testItRefusesAReadingWhileAnotherOfTheBookIsOpen(): void
+    {
+        $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ));
+
+        try {
+            $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ_BEFORE));
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(ReopenReadingValidator::ERROR_CODE, $exception->errorCode);
+            self::assertSame(['id' => [NoOtherOpenReadingConstraint::READING_STILL_OPEN]], $exception->violations);
+        }
     }
 
     public function testItRefusesAnotherAccountsReading(): void

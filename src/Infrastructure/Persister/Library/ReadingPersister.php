@@ -53,6 +53,7 @@ final class ReadingPersister extends AbstractBaseMysqlPersister implements Readi
 
     public function delete(ReadingDataModel $reading): void
     {
+        $reading->userBook->readings->removeElement($reading);
         $this->persistDelete($reading);
     }
 }

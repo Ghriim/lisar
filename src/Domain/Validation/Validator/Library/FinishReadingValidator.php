@@ -23,7 +23,7 @@ final readonly class FinishReadingValidator
      */
     public function validate(UserDataModel $currentUser, ReadingDataModel $reading): void
     {
-        $access = IsOwnerConstraint::validate($currentUser, $reading->owner);
+        $access = IsOwnerConstraint::validate($currentUser, $reading->userBook->owner);
         if ([] !== $access) {
             throw new ValidationException(self::ERROR_CODE, $access);
         }

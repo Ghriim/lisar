@@ -1,8 +1,8 @@
 import { request, setAccessToken } from './client'
 import type {
     Book,
-    Reading,
     ReadingStatus,
+    UserBook,
     HabitPlanning,
     HabitPlanningEntry,
     HabitPlanningEntryPayload,
@@ -525,7 +525,7 @@ export function fetchStatus(): Promise<Status> {
     return request<Status>('/api/me/status')
 }
 
-/** The book catalogue, searched by title or author, by title. */
+/** The book catalogue, searched by title, author or ISBN, by title. */
 export function fetchBooks(search: string, page = 1): Promise<Page<Book>> {
     const params = new URLSearchParams({ page: String(page) })
     if (search.trim() !== '') {
@@ -536,32 +536,52 @@ export function fetchBooks(search: string, page = 1): Promise<Page<Book>> {
 }
 
 /** The whole library: the latest ended, started or added first. */
-export function fetchReadings(): Promise<Reading[]> {
-    return request<Reading[]>('/api/me/readings')
+/** The whole library, each book with its readings: the page's four tabs are drawn from it. */
+export function fetchUserBooks(): Promise<UserBook[]> {
+    return request<UserBook[]>('/api/me/books')
 }
 
-export function createReading(bookId: number, status: ReadingStatus): Promise<Reading> {
-    return request<Reading>('/api/me/readings', { method: 'POST', body: { bookId, status } })
+export function createUserBook(bookId: number, editionId: number, status: ReadingStatus): Promise<UserBook> {
+    return request<UserBook>('/api/me/books', { method: 'POST', body: { bookId, editionId, status } })
 }
 
-export function updateReadingPage(id: number, currentPage: number | null): Promise<Reading> {
-    return request<Reading>(`/api/me/readings/${id}/page`, { method: 'PUT', body: { currentPage } })
+export interface UserBookChanges {
+    editionId: number
+    rating: number | null
+    review: string | null
 }
 
-export function startReading(id: number): Promise<Reading> {
-    return request<Reading>(`/api/me/readings/${id}/start`, { method: 'POST' })
+export function updateUserBook(id: number, changes: UserBookChanges): Promise<UserBook> {
+    return request<UserBook>(`/api/me/books/${id}`, { method: 'PUT', body: changes })
 }
 
-export function finishReading(id: number): Promise<Reading> {
-    return request<Reading>(`/api/me/readings/${id}/finish`, { method: 'POST' })
+export function deleteUserBook(id: number): Promise<void> {
+    return request<void>(`/api/me/books/${id}`, { method: 'DELETE' })
 }
 
-export function abandonReading(id: number, stoppedAtPage: number | null): Promise<Reading> {
-    return request<Reading>(`/api/me/readings/${id}/abandon`, { method: 'POST', body: { stoppedAtPage } })
+/** Reading a book of the library again. */
+export function createReading(userBookId: number, status: ReadingStatus): Promise<UserBook> {
+    return request<UserBook>(`/api/me/books/${userBookId}/readings`, { method: 'POST', body: { status } })
 }
 
-export function reopenReading(id: number): Promise<Reading> {
-    return request<Reading>(`/api/me/readings/${id}/reopen`, { method: 'POST' })
+export function updateReadingPage(id: number, currentPage: number | null): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/page`, { method: 'PUT', body: { currentPage } })
+}
+
+export function startReading(id: number): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/start`, { method: 'POST' })
+}
+
+export function finishReading(id: number): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/finish`, { method: 'POST' })
+}
+
+export function abandonReading(id: number, stoppedAtPage: number | null): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/abandon`, { method: 'POST', body: { stoppedAtPage } })
+}
+
+export function reopenReading(id: number): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/reopen`, { method: 'POST' })
 }
 
 export function deleteReading(id: number): Promise<void> {

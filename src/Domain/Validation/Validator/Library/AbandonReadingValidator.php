@@ -17,7 +17,7 @@ use App\Domain\Validation\Validator\AbstractBaseValidator;
 /**
  * What `AbandonReadingUseCase` checks before it acts: that the reading is the caller's, open — or
  * « Abandonné » already, its stopping page being corrected: « Lu » is reopened first — and that it
- * stops before the book's last page.
+ * stops before the last page of the edition owned.
  *
  * @extends AbstractBaseValidator<AbandonReadingDataInput>
  */
@@ -30,14 +30,14 @@ final readonly class AbandonReadingValidator extends AbstractBaseValidator
      */
     public function validate(UserDataModel $currentUser, ReadingDataModel $reading, AbandonReadingDataInput $input): void
     {
-        $access = IsOwnerConstraint::validate($currentUser, $reading->owner);
+        $access = IsOwnerConstraint::validate($currentUser, $reading->userBook->owner);
         if ([] !== $access) {
             throw new ValidationException(self::ERROR_CODE, $access);
         }
 
         $violations = $this->getViolations($input);
         $violations = ReadingInStatusConstraint::validate($reading, [...ReadingStatusRegistry::OPEN, ReadingStatusRegistry::ABANDONED], $violations);
-        $violations = StoppingPageInBookConstraint::validate($input->stoppedAtPage, $reading->book, $violations);
+        $violations = StoppingPageInBookConstraint::validate($input->stoppedAtPage, $reading->userBook->edition, $violations);
 
         if (false === empty($violations)) {
             throw new ValidationException(self::ERROR_CODE, $violations);

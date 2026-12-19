@@ -9,7 +9,7 @@ use App\Domain\Gateway\Persister\Library\BookPersisterGateway;
 use App\Infrastructure\Persister\AbstractBaseMysqlPersister;
 
 /**
- * The seed data's only, until the third-party book API fills the catalogue.
+ * The seed data's only, until the third-party book API fills the catalogue. A book goes in with its authors and its editions: they cascade.
  *
  * @extends AbstractBaseMysqlPersister<BookDataModel>
  */

@@ -15,30 +15,44 @@ final class ReadingDataModelFactoryTest extends TestCase
 {
     use CurrentUserTrait;
 
-    public function testABookIsBuiltAsGiven(): void
+    public function testABookKeepsItsAuthorsInTheCoversOrderAndItsEditions(): void
     {
-        $book = (new BookDataModelFactory())->build('Dune', 'Frank Herbert', 712, 'https://covers.example/dune.jpg');
+        $factory = new BookDataModelFactory();
+        $pratchett = $factory->buildAuthor('Terry Pratchett');
+        $gaiman = $factory->buildAuthor('Neil Gaiman');
 
-        self::assertSame(['Dune', 'Frank Herbert', 712, 'https://covers.example/dune.jpg'], [$book->title, $book->author, $book->pageCount, $book->coverUrl]);
+        $book = $factory->build('De bons présages', [$pratchett, $gaiman]);
+        $edition = $factory->buildEdition($book, $factory->buildPublisher('J\'ai lu'), '9782290315103', 416, 'https://covers.example/omens.jpg');
+
+        self::assertSame('De bons présages', $book->title);
+        self::assertSame(
+            [['Terry Pratchett', 0], ['Neil Gaiman', 1]],
+            array_map(static fn ($bookAuthor): array => [$bookAuthor->author->name, $bookAuthor->position], $book->authors->toArray()),
+        );
+        self::assertSame([$edition], $book->editions->toArray());
+        self::assertSame(['J\'ai lu', '9782290315103', 416, 'https://covers.example/omens.jpg'], [$edition->publisher?->name, $edition->isbn, $edition->pageCount, $edition->coverUrl]);
     }
 
-    public function testAReadingAddedEnCoursIsStartedThen(): void
+    public function testABookAddedEnCoursHasItsFirstReadingStartedThen(): void
     {
         $now = new DateTimeImmutable('2026-12-19 10:00:00');
-        $book = (new BookDataModelFactory())->build('Dune', 'Frank Herbert', 712);
+        $edition = $this->readingOf($this->anyCurrentUser())->userBook->edition;
 
-        $reading = (new ReadingDataModelFactory())->build($this->anyCurrentUser(), $book, ReadingStatusRegistry::READING, $now);
+        $userBook = (new ReadingDataModelFactory())->buildUserBook($this->anyCurrentUser(), $edition->book, $edition, ReadingStatusRegistry::READING, $now);
 
-        self::assertSame([ReadingStatusRegistry::READING, $now, null, null, null], [$reading->status, $reading->startedAt, $reading->endedAt, $reading->currentPage, $reading->stoppedAtPage]);
-        self::assertSame($book, $reading->book);
+        self::assertSame([$edition->book, $edition, null, null], [$userBook->book, $userBook->edition, $userBook->rating, $userBook->review]);
+        self::assertCount(1, $userBook->readings);
+        $reading = $userBook->readings->first() ?: self::fail('No reading.');
+        self::assertSame([$userBook, ReadingStatusRegistry::READING, $now, null, null, null], [$reading->userBook, $reading->status, $reading->startedAt, $reading->endedAt, $reading->currentPage, $reading->stoppedAtPage]);
     }
 
-    public function testAReadingAddedToReadIsNotStarted(): void
+    public function testAReadingToReadIsNotStartedAndJoinsTheOthers(): void
     {
-        $book = (new BookDataModelFactory())->build('Dune', 'Frank Herbert', 712);
+        $userBook = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ)->userBook;
 
-        $reading = (new ReadingDataModelFactory())->build($this->anyCurrentUser(), $book, ReadingStatusRegistry::TO_READ, new DateTimeImmutable());
+        $reading = (new ReadingDataModelFactory())->build($userBook, ReadingStatusRegistry::TO_READ, new DateTimeImmutable());
 
         self::assertNull($reading->startedAt);
+        self::assertCount(2, $userBook->readings);
     }
 }

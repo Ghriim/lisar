@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Domain\Validation\Validator\Library;
 
-use App\Domain\DTO\DataModel\Library\BookDataModel;
+use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
-use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\DTO\Input\Library\ListBooksDataInput;
 use App\Domain\DTO\Input\Library\UpdateReadingPageDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
-use App\Domain\Validation\Constraint\Library\BookExistsConstraint;
-use App\Domain\Validation\Constraint\Library\BookNotInLibraryConstraint;
 use App\Domain\Validation\Constraint\Library\CurrentPageInBookConstraint;
+use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
+use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
 use App\Domain\Validation\Constraint\Library\StoppingPageInBookConstraint;
 use App\Domain\Validation\Validator\Library\AbandonReadingValidator;
-use App\Domain\Validation\Validator\Library\CreateReadingValidator;
 use App\Domain\Validation\Validator\Library\DeleteReadingValidator;
 use App\Domain\Validation\Validator\Library\FinishReadingValidator;
 use App\Domain\Validation\Validator\Library\ListBooksValidator;
@@ -51,56 +49,6 @@ final class ReadingValidatorsTest extends TestCase
             ListBooksValidator::ERROR_CODE,
             ['page' => ['page_invalid']],
             fn () => (new ListBooksValidator($this->symfonyValidator))->validate($this->anyCurrentUser(), new ListBooksDataInput(page: 0)),
-        );
-    }
-
-    public function testCreateLetsABookOfTheCatalogueThrough(): void
-    {
-        $this->expectNotToPerformAssertions();
-
-        $this->createValidator()->validate($this->anyCurrentUser(), new CreateReadingDataInput(1, ReadingStatusRegistry::TO_READ), new BookDataModel(), null);
-    }
-
-    /** Nothing is preselected: neither the book nor where it goes. */
-    public function testCreateRefusesWhatIsLeftOut(): void
-    {
-        $this->assertRefused(
-            CreateReadingValidator::ERROR_CODE,
-            ['bookId' => ['book_required'], 'status' => ['status_required']],
-            fn () => $this->createValidator()->validate($this->anyCurrentUser(), new CreateReadingDataInput(), null, null),
-        );
-    }
-
-    /** A reading starts open: it ends by finishing or giving up, never as it is added. */
-    public function testCreateRefusesAnEndedStatus(): void
-    {
-        $this->assertRefused(
-            CreateReadingValidator::ERROR_CODE,
-            ['status' => ['status_invalid']],
-            fn () => $this->createValidator()->validate($this->anyCurrentUser(), new CreateReadingDataInput(1, ReadingStatusRegistry::READ), new BookDataModel(), null),
-        );
-    }
-
-    public function testCreateRefusesAnUnknownBook(): void
-    {
-        $this->assertRefused(
-            CreateReadingValidator::ERROR_CODE,
-            ['bookId' => [BookExistsConstraint::BOOK_UNKNOWN]],
-            fn () => $this->createValidator()->validate($this->anyCurrentUser(), new CreateReadingDataInput(99, ReadingStatusRegistry::TO_READ), null, null),
-        );
-    }
-
-    public function testCreateRefusesABookStillOpenInTheLibraryAndSaysEverythingAtOnce(): void
-    {
-        $this->assertRefused(
-            CreateReadingValidator::ERROR_CODE,
-            ['status' => ['status_invalid'], 'bookId' => [BookNotInLibraryConstraint::BOOK_ALREADY_IN_LIBRARY]],
-            fn () => $this->createValidator()->validate(
-                $this->anyCurrentUser(),
-                new CreateReadingDataInput(1, 'nope'),
-                new BookDataModel(),
-                $this->readingOf($this->anyCurrentUser()),
-            ),
         );
     }
 
@@ -197,8 +145,33 @@ final class ReadingValidatorsTest extends TestCase
 
         foreach (ReadingStatusRegistry::ALL as $status) {
             (new ReopenReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), $status));
-            (new DeleteReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), $status));
+            $reading = $this->readingOf($this->anyCurrentUser(), $status);
+            $this->anotherReadingOf($reading, ReadingStatusRegistry::READ);
+            (new DeleteReadingValidator())->validate($this->anyCurrentUser(), $reading);
         }
+    }
+
+    /** A book is read one time at once. */
+    public function testReopenRefusesAnEndedReadingWhileAnotherIsOpen(): void
+    {
+        $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ);
+        $this->anotherReadingOf($reading, ReadingStatusRegistry::TO_READ);
+
+        $this->assertRefused(
+            ReopenReadingValidator::ERROR_CODE,
+            ['id' => [NoOtherOpenReadingConstraint::READING_STILL_OPEN]],
+            fn () => (new ReopenReadingValidator())->validate($this->anyCurrentUser(), $reading),
+        );
+    }
+
+    /** The last one goes with the book. */
+    public function testDeleteRefusesTheBooksLastReading(): void
+    {
+        $this->assertRefused(
+            DeleteReadingValidator::ERROR_CODE,
+            ['id' => [NotLastReadingConstraint::LAST_READING]],
+            fn () => (new DeleteReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser())),
+        );
     }
 
     /** Someone else's reading: refused on that alone, whatever else the call carries. */
@@ -216,9 +189,12 @@ final class ReadingValidatorsTest extends TestCase
         $this->assertRefused(DeleteReadingValidator::ERROR_CODE, $notAllowed, fn () => (new DeleteReadingValidator())->validate($me, $theirs));
     }
 
-    private function createValidator(): CreateReadingValidator
+    private function anotherReadingOf(ReadingDataModel $reading, string $status): void
     {
-        return new CreateReadingValidator($this->symfonyValidator);
+        $other = new ReadingDataModel();
+        $other->userBook = $reading->userBook;
+        $other->status = $status;
+        $reading->userBook->readings->add($other);
     }
 
     private function abandonValidator(): AbandonReadingValidator

@@ -96,8 +96,10 @@ the write ends the reading (`ends`) and whether what it earned goes back (`takes
 stopping page — does both. `EarnReadingExperienceEventHandler` deletes the reading's gains in one
 statement on `takesBack`, then writes those `ReadingXpEvaluator` gives it on `ends` (10 per page
 read to Intelligence, and read to the end 100 to Volonté), linked to the reading. Starting it or
-moving its page moves nothing. Deleting a reading takes its gains with it (`ON DELETE CASCADE`):
-it could be reopened at any time, so kept gains would let it earn twice.
+moving its page moves nothing, and so does changing the edition owned: a reading read earned by
+its own last page, the edition it was read in. Deleting a reading takes its gains with it (`ON
+DELETE CASCADE`): it could be reopened at any time, so kept gains would let it earn twice. Taking a
+book out of the library deletes its readings, and their gains, the same way: nothing is raised.
 
 ### What a habit day earns
 

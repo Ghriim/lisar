@@ -47,7 +47,7 @@ final readonly class ExperienceGainDataModelFactory
     public function buildForReading(ReadingDataModel $reading, string $stat, int $amount, DateTimeImmutable $earnedAt): ExperienceGainDataModel
     {
         $gain = $this->build($stat, $amount, $earnedAt);
-        $gain->owner = $reading->owner;
+        $gain->owner = $reading->userBook->owner;
         $gain->reading = $reading;
 
         return $gain;

@@ -312,7 +312,7 @@ same names everywhere:
 | `Gamification/` | the stats and the level curve, the experience gains, the status; a movement's stats are codes of `StatRegistry` |
 | `Category/` | the categories every domain sorts things into — common ones and personal ones |
 | `Todo/` | tasks; priorities are a registry |
-| `Library/` | the common book catalogue and each person's readings of it; reading statuses are a registry |
+| `Library/` | the common book catalogue — authors, publishers, books, their editions — and each person's library: the books they own an edition of, rate and review, and their readings of them; reading statuses are a registry |
 | `User/` | accounts, identities, sessions, admin comments |
 
 - **What the back-office alone uses goes in an `Admin/` sub-folder of its perimeter**

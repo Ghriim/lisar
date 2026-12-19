@@ -8,5 +8,6 @@ use App\Domain\DTO\DataModel\Library\BookDataModel;
 
 interface BookPersisterGateway
 {
+    /** With its authors and editions, in the same flush. */
     public function create(BookDataModel $book): BookDataModel;
 }

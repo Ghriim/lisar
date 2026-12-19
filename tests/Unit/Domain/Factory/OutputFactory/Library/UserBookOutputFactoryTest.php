@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Domain\Factory\OutputFactory\Library;
+
+use App\Domain\DTO\DataModel\Library\ReadingDataModel;
+use App\Domain\Evaluator\Gamification\ReadingXpEvaluator;
+use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
+use App\Domain\Factory\DataModelFactory\Library\BookDataModelFactory;
+use App\Domain\Factory\OutputFactory\Library\BookOutputFactory;
+use App\Domain\Factory\OutputFactory\Library\ReadingOutputFactory;
+use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
+use App\Domain\Registry\Library\ReadingStatusRegistry;
+use App\Infrastructure\Clock\DayClock;
+use App\Tests\CurrentUserTrait;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+
+final class UserBookOutputFactoryTest extends TestCase
+{
+    use CurrentUserTrait;
+
+    public function testItCarriesTheBookTheEditionOwnedWhatThePersonSaysAndTheReadingsLatestFirst(): void
+    {
+        $abandoned = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::ABANDONED, 300);
+        $abandoned->id = 4;
+        $abandoned->currentPage = 120;
+        $abandoned->stoppedAtPage = 120;
+        $abandoned->startedAt = new DateTimeImmutable('2026-11-01 20:00:00');
+        $abandoned->endedAt = new DateTimeImmutable('2026-11-20 21:00:00');
+        $abandoned->createdAt = new DateTimeImmutable('2026-10-30 08:00:00');
+        $userBook = $abandoned->userBook;
+        $userBook->id = 3;
+        $userBook->rating = 7;
+        $userBook->review = 'Long, mais.';
+        $userBook->edition->isbn = '9782221030101';
+        $userBook->edition->coverUrl = 'https://covers.example/dune.jpg';
+        $userBook->edition->publisher = (new BookDataModelFactory())->buildPublisher('Robert Laffont');
+        $userBook->book->authors->add((new BookDataModelFactory())->build('Dune', [(new BookDataModelFactory())->buildAuthor('Frank Herbert')])->authors->first() ?: self::fail('No author.'));
+        // Added after the abandoned one, but listed first: the latest.
+        $again = new ReadingDataModel();
+        $again->id = 9;
+        $again->userBook = $userBook;
+        $again->status = ReadingStatusRegistry::TO_READ;
+        $userBook->readings->add($again);
+
+        $output = $this->factory()->buildMany([$userBook])[0];
+
+        self::assertSame([3, 7, 'Long, mais.'], [$output->id, $output->rating, $output->review]);
+        self::assertSame(['Dune', ['Frank Herbert'], 1], [$output->book->title, array_map(static fn ($author): string => $author->name, $output->book->authors), count($output->book->editions)]);
+        self::assertSame(
+            [1, 'Robert Laffont', '9782221030101', 300, 'https://covers.example/dune.jpg'],
+            [$output->edition->id, $output->edition->publisher?->name, $output->edition->isbn, $output->edition->pageCount, $output->edition->coverUrl],
+        );
+        self::assertSame([9, 4], array_map(static fn ($reading): int => $reading->id, $output->readings));
+        $reading = $output->readings[1];
+        self::assertSame(
+            [ReadingStatusRegistry::ABANDONED, 120, 120, '2026-11-01T20:00:00+00:00', '2026-11-20T21:00:00+00:00', 1200, '2026-10-30T08:00:00+00:00', null],
+            [$reading->status, $reading->currentPage, $reading->stoppedAtPage, $reading->startedAt, $reading->endedAt, $reading->experience, $reading->createdAt, $reading->updatedAt],
+        );
+    }
+
+    public function testThePaginatedCatalogueCarriesItsEnvelope(): void
+    {
+        $book = $this->readingOf($this->anyCurrentUser())->userBook->book;
+
+        $page = (new BookOutputFactory())->buildPaginated([$book], 31, 2, 10);
+
+        self::assertSame([1, 31, 2, 10], [count($page->items), $page->total, $page->page, $page->perPage]);
+        self::assertSame(['Dune', 300], [$page->items[0]->title, $page->items[0]->editions[0]->pageCount]);
+    }
+
+    private function factory(): UserBookOutputFactory
+    {
+        $clock = new DayClock(new MockClock(new DateTimeImmutable('2026-12-19T10:00:00+00:00')), 'Europe/Paris');
+
+        return new UserBookOutputFactory(new BookOutputFactory(), new ReadingOutputFactory(new ReadingXpEvaluator(new ExperienceGainDataModelFactory(), $clock)));
+    }
+}

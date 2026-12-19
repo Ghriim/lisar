@@ -6,9 +6,9 @@ namespace App\UseCase\Library;
 
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
-use App\Domain\DTO\Output\Library\ReadingDataOutput;
+use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Domain\Exception\ValidationException;
-use App\Domain\Factory\OutputFactory\Library\ReadingOutputFactory;
+use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
 use App\Domain\Gateway\Persister\Library\ReadingPersisterGateway;
 use App\Domain\Gateway\Provider\Library\ReadingProviderGateway;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
@@ -28,7 +28,7 @@ final readonly class FinishReadingUseCase implements UseCaseInterface
         private FinishReadingValidator $validator,
         private ReadingProviderGateway $readingProviderGateway,
         private ReadingPersisterGateway $readingPersisterGateway,
-        private ReadingOutputFactory $outputFactory,
+        private UserBookOutputFactory $outputFactory,
         private ClockInterface $clock,
     ) {
     }
@@ -37,7 +37,7 @@ final readonly class FinishReadingUseCase implements UseCaseInterface
      * @throws DataModelNotFoundException
      * @throws ValidationException
      */
-    public function execute(UserDataModel $currentUser, int $readingId): ReadingDataOutput
+    public function execute(UserDataModel $currentUser, int $readingId): UserBookDataOutput
     {
         $reading = $this->readingProviderGateway->findOneById($readingId);
         if (null === $reading) {
@@ -48,11 +48,11 @@ final readonly class FinishReadingUseCase implements UseCaseInterface
 
         if (ReadingStatusRegistry::READ !== $reading->status) {
             $reading->status = ReadingStatusRegistry::READ;
-            $reading->currentPage = $reading->book->pageCount;
+            $reading->currentPage = $reading->userBook->edition->pageCount;
             $reading->endedAt = DateTimeImmutable::createFromInterface($this->clock->now());
             $this->readingPersisterGateway->update($reading);
         }
 
-        return $this->outputFactory->buildOne($reading);
+        return $this->outputFactory->buildOne($reading->userBook);
     }
 }

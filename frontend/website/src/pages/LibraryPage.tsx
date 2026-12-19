@@ -1,12 +1,15 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import type { Reading, ReadingStatus } from '../api/types'
+import type { Reading, ReadingStatus, UserBook } from '../api/types'
 import { DataList, IconButton, Modal, Stack, SystemPanel, Tabs } from '../components'
 import { AddBookForm } from '../features/library/AddBookForm'
 import { PageForm } from '../features/library/PageForm'
-import { ReadingDetails } from '../features/library/ReadingDetails'
-import { ReadingItem } from '../features/library/ReadingItem'
-import { useReadings } from '../features/library/queries'
+import { ReadAgainForm } from '../features/library/ReadAgainForm'
+import { UserBookDetails } from '../features/library/UserBookDetails'
+import { UserBookForm } from '../features/library/UserBookForm'
+import { UserBookItem } from '../features/library/UserBookItem'
+import { useLibrary } from '../features/library/queries'
+import { shownReading } from '../features/library/readingFormat'
 
 /** The tabs, in their order: what is being read first, open on arrival. */
 const TABS: ReadingStatus[] = ['reading', 'to_read', 'read', 'abandoned']
@@ -25,26 +28,28 @@ const EMPTY: Record<ReadingStatus, string> = {
     abandoned: 'Aucun livre abandonné.',
 }
 
-/** What is open over the page, if anything. */
+/** What is open over the page, if anything. The library book is named by its id: the window shows it as it now stands. */
 type Window =
     | { kind: 'add' }
-    | { kind: 'page'; reading: Reading }
-    | { kind: 'abandon'; reading: Reading }
-    | { kind: 'details'; reading: Reading }
+    | { kind: 'page'; userBookId: number; reading: Reading }
+    | { kind: 'abandon'; userBookId: number; reading: Reading }
+    | { kind: 'details'; userBookId: number }
+    | { kind: 'edit'; userBookId: number }
+    | { kind: 'again'; userBookId: number }
 
 /**
  * The library: the books read, being read, given up on or meant to be read, in four tabs drawn
- * from one call — switching tabs asks the server nothing. Each line acts on its reading; a book of
- * the catalogue is added from the heading.
+ * from one call — switching tabs asks the server nothing. A book shows once, in the tab of the
+ * reading it is shown by; a book of the catalogue is added from the heading.
  */
 export function LibraryPage() {
-    const readings = useReadings()
+    const library = useLibrary()
     const [tab, setTab] = useState<ReadingStatus>('reading')
     const [open, setOpen] = useState<Window | null>(null)
-    const all = readings.data ?? []
+    const all = library.data ?? []
     const close = () => setOpen(null)
-
-    const countOf = (status: ReadingStatus) => all.filter((reading) => reading.status === status).length
+    const inTab = (status: ReadingStatus) => all.filter((userBook) => shownReading(userBook).status === status)
+    const opened = open !== null && 'userBookId' in open ? all.find((userBook) => userBook.id === open.userBookId) : undefined
 
     return (
         <SystemPanel
@@ -55,24 +60,24 @@ export function LibraryPage() {
                 <Tabs<ReadingStatus>
                     tabs={TABS.map((status) => ({
                         value: status,
-                        label: readings.isSuccess ? `${TAB_LABELS[status]} · ${countOf(status)}` : TAB_LABELS[status],
+                        label: library.isSuccess ? `${TAB_LABELS[status]} · ${inTab(status).length}` : TAB_LABELS[status],
                     }))}
                     current={tab}
                     onChange={setTab}
                 />
 
-                <DataList<Reading>
-                    groups={[{ items: all.filter((reading) => reading.status === tab) }]}
-                    keyOf={(reading) => reading.id}
-                    loading={readings.isPending}
-                    error={readings.isError ? 'Le System ne répond pas. Réessaie dans un instant.' : null}
+                <DataList<UserBook>
+                    groups={[{ items: inTab(tab) }]}
+                    keyOf={(userBook) => userBook.id}
+                    loading={library.isPending}
+                    error={library.isError ? 'Le System ne répond pas. Réessaie dans un instant.' : null}
                     emptyText={EMPTY[tab]}
-                    renderItem={(reading) => (
-                        <ReadingItem
-                            reading={reading}
-                            onNotePage={(one) => setOpen({ kind: 'page', reading: one })}
-                            onAbandon={(one) => setOpen({ kind: 'abandon', reading: one })}
-                            onView={(one) => setOpen({ kind: 'details', reading: one })}
+                    renderItem={(userBook) => (
+                        <UserBookItem
+                            userBook={userBook}
+                            onNotePage={(one, reading) => setOpen({ kind: 'page', userBookId: one.id, reading })}
+                            onAbandon={(one, reading) => setOpen({ kind: 'abandon', userBookId: one.id, reading })}
+                            onView={(one) => setOpen({ kind: 'details', userBookId: one.id })}
                         />
                     )}
                 />
@@ -80,22 +85,37 @@ export function LibraryPage() {
 
             {open?.kind === 'add' && (
                 <Modal title="Ajouter un livre" onClose={close} tall>
-                    <AddBookForm readings={all} onDone={close} />
+                    <AddBookForm library={all} onDone={close} />
                 </Modal>
             )}
-            {open?.kind === 'page' && (
-                <Modal title={`Noter la page · ${open.reading.book.title}`} onClose={close}>
-                    <PageForm reading={open.reading} purpose="page" onDone={close} />
+            {opened !== undefined && open?.kind === 'page' && (
+                <Modal title={`Noter la page · ${opened.book.title}`} onClose={close}>
+                    <PageForm reading={open.reading} edition={opened.edition} purpose="page" onDone={close} />
                 </Modal>
             )}
-            {open?.kind === 'abandon' && (
-                <Modal title={`Abandonner · ${open.reading.book.title}`} onClose={close}>
-                    <PageForm reading={open.reading} purpose="abandon" onDone={close} />
+            {opened !== undefined && open?.kind === 'abandon' && (
+                <Modal title={`Abandonner · ${opened.book.title}`} onClose={close}>
+                    <PageForm reading={open.reading} edition={opened.edition} purpose="abandon" onDone={close} />
                 </Modal>
             )}
-            {open?.kind === 'details' && (
-                <Modal title={open.reading.book.title} onClose={close}>
-                    <ReadingDetails reading={all.find((one) => one.id === open.reading.id) ?? open.reading} onDone={close} />
+            {opened !== undefined && open?.kind === 'details' && (
+                <Modal title={opened.book.title} onClose={close}>
+                    <UserBookDetails
+                        userBook={opened}
+                        onEdit={() => setOpen({ kind: 'edit', userBookId: opened.id })}
+                        onReadAgain={() => setOpen({ kind: 'again', userBookId: opened.id })}
+                        onDone={close}
+                    />
+                </Modal>
+            )}
+            {opened !== undefined && open?.kind === 'edit' && (
+                <Modal title={`Modifier · ${opened.book.title}`} onClose={() => setOpen({ kind: 'details', userBookId: opened.id })}>
+                    <UserBookForm userBook={opened} onDone={() => setOpen({ kind: 'details', userBookId: opened.id })} />
+                </Modal>
+            )}
+            {opened !== undefined && open?.kind === 'again' && (
+                <Modal title={`Relire · ${opened.book.title}`} onClose={() => setOpen({ kind: 'details', userBookId: opened.id })}>
+                    <ReadAgainForm userBook={opened} onDone={() => setOpen({ kind: 'details', userBookId: opened.id })} />
                 </Modal>
             )}
         </SystemPanel>

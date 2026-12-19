@@ -10,9 +10,9 @@ final class BookDataOutput
 
     public string $title;
 
-    public string $author;
+    /** @var list<AuthorDataOutput> in the cover's order */
+    public array $authors = [];
 
-    public int $pageCount;
-
-    public ?string $coverUrl = null;
+    /** @var list<EditionDataOutput> */
+    public array $editions = [];
 }

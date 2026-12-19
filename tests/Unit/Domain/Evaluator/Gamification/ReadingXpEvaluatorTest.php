@@ -42,9 +42,18 @@ final class ReadingXpEvaluatorTest extends TestCase
         self::assertSame([StatRegistry::INTELLIGENCE => 3000, StatRegistry::WILLPOWER => 100], $this->byStat($gains));
         foreach ($gains as $gain) {
             self::assertSame($reading, $gain->reading);
-            self::assertSame($reading->owner, $gain->owner);
+            self::assertSame($reading->userBook->owner, $gain->owner);
             self::assertEquals($reading->endedAt, $gain->earnedAt);
         }
+    }
+
+    /** Read in a 186-page edition, then the person says they own the 160-page one: it earned 1 860 all the same. */
+    public function testAReadBookEarnsByTheEditionItWasReadIn(): void
+    {
+        $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ, pageCount: 160);
+        $reading->currentPage = 186;
+
+        self::assertSame([StatRegistry::INTELLIGENCE => 1860, StatRegistry::WILLPOWER => 100], $this->byStat($this->evaluator->evaluate($reading)));
     }
 
     public function testAnAbandonedBookEarnsThePagesUpToItsStoppingPageAndNoBonus(): void

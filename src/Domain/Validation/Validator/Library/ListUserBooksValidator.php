@@ -7,10 +7,10 @@ namespace App\Domain\Validation\Validator\Library;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 
 /**
- * What `ListReadingsUseCase` checks before it acts. Nothing yet: the next rule lands here, as a
+ * What `ListUserBooksUseCase` checks before it acts. Nothing yet: the next rule lands here, as a
  * Constraint.
  */
-final readonly class ListReadingsValidator
+final readonly class ListUserBooksValidator
 {
     public function validate(UserDataModel $currentUser): void
     {

@@ -14,9 +14,9 @@ use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
 
 /**
- * Deleting a reading, whatever its status. It takes back what it earned — the database deletes
- * its gains with it — since a reading can be reopened at any time: kept, deleting then adding the
- * book again would earn it twice.
+ * Deleting a reading, whatever its status, but not a book's last: that one goes with the book. It
+ * takes back what it earned — the database deletes its gains with it — since a reading can be
+ * reopened at any time: kept, deleting then reading the book again would earn it twice.
  */
 final readonly class DeleteReadingUseCase implements UseCaseInterface
 {

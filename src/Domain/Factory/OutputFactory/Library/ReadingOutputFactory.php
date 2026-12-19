@@ -12,32 +12,14 @@ use App\Domain\Evaluator\Gamification\ReadingXpEvaluator;
 
 final readonly class ReadingOutputFactory
 {
-    public function __construct(
-        private BookOutputFactory $bookOutputFactory,
-        private ReadingXpEvaluator $readingXpEvaluator,
-    ) {
-    }
-
-    /**
-     * @param ReadingDataModel[] $readings
-     *
-     * @return list<ReadingDataOutput>
-     */
-    public function buildMany(array $readings): array
+    public function __construct(private ReadingXpEvaluator $readingXpEvaluator)
     {
-        $outputs = [];
-        foreach ($readings as $reading) {
-            $outputs[] = $this->buildOne($reading);
-        }
-
-        return $outputs;
     }
 
     public function buildOne(ReadingDataModel $reading): ReadingDataOutput
     {
         $output = new ReadingDataOutput();
         $output->id = (int) $reading->id;
-        $output->book = $this->bookOutputFactory->buildOne($reading->book);
         $output->status = $reading->status;
         $output->currentPage = $reading->currentPage;
         $output->stoppedAtPage = $reading->stoppedAtPage;

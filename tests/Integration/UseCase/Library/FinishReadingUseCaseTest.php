@@ -37,7 +37,7 @@ final class FinishReadingUseCaseTest extends KernelTestCase
 
     public function testItFinishesAReadingEveryPageRead(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING)));
 
         self::assertSame([ReadingStatusRegistry::READ, 712], [$output->status, $output->currentPage]);
         self::assertNotNull($output->endedAt);
@@ -53,7 +53,7 @@ final class FinishReadingUseCaseTest extends KernelTestCase
     /** « À lire » can be finished straight away: it was never said to be started. */
     public function testAReadingToReadIsFinishedStraightAway(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_TO_READ));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_TO_READ)));
 
         self::assertSame(ReadingStatusRegistry::READ, $output->status);
         self::assertNull($output->startedAt);
@@ -61,7 +61,7 @@ final class FinishReadingUseCaseTest extends KernelTestCase
 
     public function testAReadingReadAlreadyIsLeftAsItIs(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READ)));
 
         self::assertSame('2026-10-05T22:30:00+00:00', $output->endedAt);
         $this->assertNoEventRaised();

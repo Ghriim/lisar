@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Repository\Library;
 
-use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
-use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Gateway\Provider\Library\ReadingProviderGateway;
-use App\Domain\Registry\Library\ReadingStatusRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -24,42 +21,32 @@ final class ReadingRepository extends ServiceEntityRepository implements Reading
 
     public function findOneById(int $id): ?ReadingDataModel
     {
-        return $this->createQueryBuilder('reading')
-            ->innerJoin('reading.owner', 'owner')
+        return $this->createQueryBuilder('target')
+            ->innerJoin('target.userBook', 'userBook')
+            ->addSelect('userBook')
+            ->innerJoin('userBook.owner', 'owner')
             ->addSelect('owner')
-            ->innerJoin('reading.book', 'book')
+            ->innerJoin('userBook.book', 'book')
             ->addSelect('book')
-            ->andWhere('reading.id = :id')
+            ->leftJoin('book.authors', 'bookAuthor')
+            ->addSelect('bookAuthor')
+            ->leftJoin('bookAuthor.author', 'author')
+            ->addSelect('author')
+            ->leftJoin('book.editions', 'edition')
+            ->addSelect('edition')
+            ->leftJoin('edition.publisher', 'publisher')
+            ->addSelect('publisher')
+            ->innerJoin('userBook.edition', 'ownedEdition')
+            ->addSelect('ownedEdition')
+            ->leftJoin('ownedEdition.publisher', 'ownedPublisher')
+            ->addSelect('ownedPublisher')
+            ->leftJoin('userBook.readings', 'reading')
+            ->addSelect('reading')
+            ->andWhere('target.id = :id')
             ->setParameter('id', $id)
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
-
-    public function findAllForOwner(UserDataModel $owner): array
-    {
-        return $this->createQueryBuilder('reading')
-            ->innerJoin('reading.book', 'book')
-            ->addSelect('book')
-            ->andWhere('reading.owner = :owner')
-            ->setParameter('owner', $owner)
-            // The latest thing that happened to it: ended, else started, else added.
-            ->addSelect('COALESCE(reading.endedAt, reading.startedAt, reading.createdAt) AS HIDDEN latest')
-            ->orderBy('latest', 'DESC')
+            ->addOrderBy('bookAuthor.position', 'ASC')
+            ->addOrderBy('edition.id', 'ASC')
             ->addOrderBy('reading.id', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    public function findOneOpenForOwnerAndBook(UserDataModel $owner, BookDataModel $book): ?ReadingDataModel
-    {
-        return $this->createQueryBuilder('reading')
-            ->andWhere('reading.owner = :owner')
-            ->andWhere('reading.book = :book')
-            ->andWhere('reading.status IN (:open)')
-            ->setParameter('owner', $owner)
-            ->setParameter('book', $book)
-            ->setParameter('open', ReadingStatusRegistry::OPEN)
-            ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
     }

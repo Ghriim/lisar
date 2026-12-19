@@ -8,8 +8,6 @@ final class ReadingDataOutput
 {
     public int $id;
 
-    public BookDataOutput $book;
-
     /** One of ReadingStatusRegistry. */
     public string $status;
 

@@ -38,7 +38,7 @@ final class UpdateReadingPageUseCaseTest extends KernelTestCase
 
     public function testItMovesThePage(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING), new UpdateReadingPageDataInput(250));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING), new UpdateReadingPageDataInput(250)));
 
         self::assertSame(250, $output->currentPage);
         self::assertSame(250, $this->reread($output->id)?->currentPage);

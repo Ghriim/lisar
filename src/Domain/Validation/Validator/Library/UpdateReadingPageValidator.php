@@ -29,14 +29,14 @@ final readonly class UpdateReadingPageValidator extends AbstractBaseValidator
      */
     public function validate(UserDataModel $currentUser, ReadingDataModel $reading, UpdateReadingPageDataInput $input): void
     {
-        $access = IsOwnerConstraint::validate($currentUser, $reading->owner);
+        $access = IsOwnerConstraint::validate($currentUser, $reading->userBook->owner);
         if ([] !== $access) {
             throw new ValidationException(self::ERROR_CODE, $access);
         }
 
         $violations = $this->getViolations($input);
         $violations = ReadingInStatusConstraint::validate($reading, [ReadingStatusRegistry::READING], $violations);
-        $violations = CurrentPageInBookConstraint::validate($input->currentPage, $reading->book, $violations);
+        $violations = CurrentPageInBookConstraint::validate($input->currentPage, $reading->userBook->edition, $violations);
 
         if (false === empty($violations)) {
             throw new ValidationException(self::ERROR_CODE, $violations);

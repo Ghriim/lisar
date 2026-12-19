@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Infrastructure\EventHandler\Gamification;
 
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
+use App\Domain\DTO\DataModel\Library\UserBookDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
+use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\DTO\Input\Library\UpdateReadingPageDataInput;
 use App\Domain\Gateway\Provider\Gamification\ExperienceGainProviderGateway;
 use App\Domain\Registry\Gamification\StatRegistry;
+use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Fixtures\Library\ReadingFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Infrastructure\EventHandler\Gamification\EarnReadingExperienceEventHandler;
@@ -20,7 +23,9 @@ use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Library\AbandonReadingUseCase;
+use App\UseCase\Library\CreateReadingUseCase;
 use App\UseCase\Library\DeleteReadingUseCase;
+use App\UseCase\Library\DeleteUserBookUseCase;
 use App\UseCase\Library\FinishReadingUseCase;
 use App\UseCase\Library\ReopenReadingUseCase;
 use App\UseCase\Library\UpdateReadingPageUseCase;
@@ -108,7 +113,20 @@ final class EarnReadingExperienceEventHandlerTest extends KernelTestCase
     {
         $this->withHandlers(fn () => $this->finish());
 
+        // Read again: the finished reading is no longer the book's only one.
+        self::getContainer()->get(CreateReadingUseCase::class)->execute($this->currentUser($this->aliceId), $this->userBookId(), new CreateReadingDataInput(ReadingStatusRegistry::TO_READ));
+
         $this->withHandlers(fn () => self::getContainer()->get(DeleteReadingUseCase::class)->execute($this->currentUser($this->aliceId), $this->readingId()));
+
+        self::assertSame([], $this->experience());
+    }
+
+    /** The book out of the library, its readings go, and what they earned with them. */
+    public function testTakingTheBookOutTakesBackWhatItsReadingsEarned(): void
+    {
+        $this->withHandlers(fn () => $this->finish());
+
+        self::getContainer()->get(DeleteUserBookUseCase::class)->execute($this->currentUser($this->aliceId), $this->userBookId());
 
         self::assertSame([], $this->experience());
     }
@@ -143,6 +161,11 @@ final class EarnReadingExperienceEventHandlerTest extends KernelTestCase
     private function readingId(): int
     {
         return $this->getReference(ReadingFixtures::ALICE_READING, ReadingDataModel::class)->id ?? throw new LogicException('No id.');
+    }
+
+    private function userBookId(): int
+    {
+        return $this->getReference(ReadingFixtures::ALICE_DUNE, UserBookDataModel::class)->id ?? throw new LogicException('No id.');
     }
 
     private function finish(): void

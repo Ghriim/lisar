@@ -1,40 +1,41 @@
 import { useState } from 'react'
-import type { Reading, ReadingStatus } from '../../api/types'
+import type { ReadingStatus, UserBook } from '../../api/types'
 import { Alert, Button, ChoiceField, EmptyState, Form, FormActions, Loader, TextField, useViolations } from '../../components'
-import { useBooks, useCreateReading } from './queries'
-import { STATUS_LABELS } from './readingFormat'
+import { useBooks, useCreateUserBook } from './queries'
+import { authorsOf, editionLabel, STATUS_LABELS } from './readingFormat'
 
 interface AddBookFormProps {
-    /** The library as it stands: a book still open in it says so, and is not picked again. */
-    readings: Reading[]
+    /** The library as it stands: a book already in it says so, and is not picked again. */
+    library: UserBook[]
     onDone: () => void
 }
 
 const STARTS: ReadingStatus[] = ['to_read', 'reading']
 
 /**
- * A book of the catalogue, searched by title or author, and where it goes — « À lire » or « En
- * cours ». Neither is chosen until the person chooses (frontend-conventions §4).
+ * A book of the catalogue, searched by title, author or ISBN, the edition the person owns, and
+ * where it goes — « À lire » or « En cours ». None is chosen until the person chooses
+ * (frontend-conventions §4), even a book's only edition.
  */
-export function AddBookForm({ readings, onDone }: AddBookFormProps) {
+export function AddBookForm({ library, onDone }: AddBookFormProps) {
     const [search, setSearch] = useState('')
     const [bookId, setBookId] = useState<number | null>(null)
+    const [editionId, setEditionId] = useState<number | null>(null)
     const [status, setStatus] = useState<ReadingStatus | null>(null)
     const books = useBooks(search)
-    const create = useCreateReading()
+    const create = useCreateUserBook()
     const violations = useViolations(create.error)
 
-    const openByBook = new Map(
-        readings.filter((reading) => reading.status === 'to_read' || reading.status === 'reading').map((reading) => [reading.book.id, reading.status]),
-    )
+    const inLibrary = new Set(library.map((userBook) => userBook.book.id))
     const found = books.data?.items ?? []
+    const chosenBook = found.find((book) => book.id === bookId)
 
     const submit = async () => {
-        if (bookId === null || status === null) {
+        if (bookId === null || editionId === null || status === null) {
             return
         }
         try {
-            await create.mutateAsync({ bookId, status })
+            await create.mutateAsync({ bookId, editionId, status })
             onDone()
         } catch {
             // The violations are on the mutation, and the fields below read them.
@@ -43,7 +44,7 @@ export function AddBookForm({ readings, onDone }: AddBookFormProps) {
 
     return (
         <Form onSubmit={submit}>
-            <TextField label="Chercher" value={search} placeholder="Un titre, un auteur…" autoFocus onChange={setSearch} />
+            <TextField label="Chercher" value={search} placeholder="Un titre, un auteur, un ISBN…" autoFocus onChange={setSearch} />
 
             {/* What scrolls, in its fixed-height window: the search above and the buttons below stay put. */}
             <div className="modal-scroll">
@@ -51,18 +52,15 @@ export function AddBookForm({ readings, onDone }: AddBookFormProps) {
                     label="Livre"
                     isMandatory
                     errors={violations.for('bookId')}
-                    choices={found.map((book) => {
-                        const open = openByBook.get(book.id)
-
-                        return {
-                            value: book.id,
-                            label: `${book.title} · ${book.author}${open === undefined ? '' : ` — déjà ${STATUS_LABELS[open].toLowerCase()}`}`,
-                        }
-                    })}
+                    choices={found.map((book) => ({
+                        value: book.id,
+                        label: `${book.title} · ${authorsOf(book)}${inLibrary.has(book.id) ? ' — déjà dans ta bibliothèque' : ''}`,
+                    }))}
                     chosen={bookId === null ? [] : [bookId]}
                     onToggle={(id) => {
-                        if (!openByBook.has(id)) {
+                        if (!inLibrary.has(id)) {
                             setBookId(bookId === id ? null : id)
+                            setEditionId(null)
                         }
                     }}
                     empty={books.isPending ? <Loader /> : <EmptyState>Aucun livre ne correspond.</EmptyState>}
@@ -73,6 +71,17 @@ export function AddBookForm({ readings, onDone }: AddBookFormProps) {
                     </p>
                 )}
             </div>
+
+            {chosenBook !== undefined && (
+                <ChoiceField<number>
+                    label="Ton édition"
+                    isMandatory
+                    errors={violations.for('editionId')}
+                    choices={chosenBook.editions.map((edition) => ({ value: edition.id, label: editionLabel(edition) }))}
+                    chosen={editionId === null ? [] : [editionId]}
+                    onToggle={(id) => setEditionId(editionId === id ? null : id)}
+                />
+            )}
 
             <ChoiceField<ReadingStatus>
                 label="Où le ranger"
@@ -89,7 +98,7 @@ export function AddBookForm({ readings, onDone }: AddBookFormProps) {
                 <Button variant="quiet" onClick={onDone}>
                     Annuler
                 </Button>
-                <Button submit disabled={create.isPending || bookId === null || status === null}>
+                <Button submit disabled={create.isPending || bookId === null || editionId === null || status === null}>
                     {create.isPending ? 'Ajouter…' : 'Ajouter'}
                 </Button>
             </FormActions>

@@ -627,20 +627,40 @@ export interface Status {
 }
 
 /** A book of the common catalogue: nobody owns it, every reader shares it. */
-export interface Book {
+export interface Author {
     id: number
-    title: string
-    author: string
+    name: string
+}
+
+export interface Publisher {
+    id: number
+    name: string
+}
+
+/** One edition of a book: what a person owns, and what their readings are measured against. */
+export interface Edition {
+    id: number
+    publisher: Publisher | null
+    /** ISBN-13, digits only. */
+    isbn: string | null
     pageCount: number
     coverUrl: string | null
 }
 
+/** A book of the common catalogue. */
+export interface Book {
+    id: number
+    title: string
+    /** In the cover's order. */
+    authors: Author[]
+    editions: Edition[]
+}
+
 export type ReadingStatus = 'to_read' | 'reading' | 'read' | 'abandoned'
 
-/** One person reading one book. */
+/** One time through a book of the person's library. */
 export interface Reading {
     id: number
-    book: Book
     status: ReadingStatus
     /** Where the person is, while « En cours »; null until they say. */
     currentPage: number | null
@@ -651,6 +671,20 @@ export interface Reading {
     endedAt: string | null
     /** What it earned, ended; what finishing it would earn, open. */
     experience: number
+    createdAt: string | null
+    updatedAt: string | null
+}
+
+/** A book in the person's library: the edition they own, what they say of it, their readings. */
+export interface UserBook {
+    id: number
+    book: Book
+    edition: Edition
+    /** From 1 to 10. */
+    rating: number | null
+    review: string | null
+    /** One or more, the latest first. */
+    readings: Reading[]
     createdAt: string | null
     updatedAt: string | null
 }

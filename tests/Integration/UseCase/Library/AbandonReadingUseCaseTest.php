@@ -39,7 +39,7 @@ final class AbandonReadingUseCaseTest extends KernelTestCase
 
     public function testItGivesAReadingUpAtAPage(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING), new AbandonReadingDataInput(300));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING), new AbandonReadingDataInput(300)));
 
         self::assertSame([ReadingStatusRegistry::ABANDONED, 300, 300, 3000], [$output->status, $output->stoppedAtPage, $output->currentPage, $output->experience]);
         self::assertNotNull($output->endedAt);
@@ -54,7 +54,7 @@ final class AbandonReadingUseCaseTest extends KernelTestCase
     /** Correcting the stopping page: what it earned goes back, and it earns by the new page. */
     public function testItCorrectsTheStoppingPageOfAnAbandonedReading(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED), new AbandonReadingDataInput(400));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED), new AbandonReadingDataInput(400)));
 
         self::assertSame([400, 4000], [$output->stoppedAtPage, $output->experience]);
         $event = $this->assertEventRaised(ReadingUpdatedEvent::class);
@@ -64,7 +64,7 @@ final class AbandonReadingUseCaseTest extends KernelTestCase
 
     public function testTheSameStoppingPageAgainChangesNothing(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED), new AbandonReadingDataInput(150));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_ABANDONED), new AbandonReadingDataInput(150)));
 
         self::assertSame('2026-09-02T21:00:00+00:00', $output->endedAt);
         $this->assertNoEventRaised();

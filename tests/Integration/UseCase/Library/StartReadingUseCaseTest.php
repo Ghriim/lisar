@@ -39,7 +39,7 @@ final class StartReadingUseCaseTest extends KernelTestCase
 
     public function testItStartsAReadingToRead(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_TO_READ));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_TO_READ)));
 
         self::assertSame(ReadingStatusRegistry::READING, $output->status);
         self::assertNotNull($output->startedAt);
@@ -55,7 +55,7 @@ final class StartReadingUseCaseTest extends KernelTestCase
 
     public function testAReadingStartedAlreadyIsLeftAsItIs(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING));
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING)));
 
         self::assertSame('2026-11-20T21:00:00+00:00', $output->startedAt);
         $this->assertNoEventRaised();

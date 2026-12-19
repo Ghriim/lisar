@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\Library;
 
+use App\Domain\DTO\DataModel\Library\AuthorDataModel;
 use App\Domain\DTO\DataModel\Library\BookDataModel;
+use App\Domain\DTO\DataModel\Library\EditionDataModel;
+use App\Domain\DTO\DataModel\Library\PublisherDataModel;
+use App\Domain\DTO\Output\Library\AuthorDataOutput;
 use App\Domain\DTO\Output\Library\BookDataOutput;
+use App\Domain\DTO\Output\Library\EditionDataOutput;
+use App\Domain\DTO\Output\Library\PublisherDataOutput;
 use App\Domain\DTO\Output\PaginatedListDataOutput;
 
+/** A book of the catalogue, its authors in order, its editions and their publishers. */
 final readonly class BookOutputFactory
 {
     /**
@@ -30,9 +37,24 @@ final readonly class BookOutputFactory
         $output = new BookDataOutput();
         $output->id = (int) $book->id;
         $output->title = $book->title;
-        $output->author = $book->author;
-        $output->pageCount = $book->pageCount;
-        $output->coverUrl = $book->coverUrl;
+        foreach ($book->authors as $bookAuthor) {
+            $output->authors[] = $this->buildAuthor($bookAuthor->author);
+        }
+        foreach ($book->editions as $edition) {
+            $output->editions[] = $this->buildEdition($edition);
+        }
+
+        return $output;
+    }
+
+    public function buildEdition(EditionDataModel $edition): EditionDataOutput
+    {
+        $output = new EditionDataOutput();
+        $output->id = (int) $edition->id;
+        $output->publisher = null === $edition->publisher ? null : $this->buildPublisher($edition->publisher);
+        $output->isbn = $edition->isbn;
+        $output->pageCount = $edition->pageCount;
+        $output->coverUrl = $edition->coverUrl;
 
         return $output;
     }
@@ -50,6 +72,24 @@ final readonly class BookOutputFactory
         $output->total = $total;
         $output->page = $page;
         $output->perPage = $perPage;
+
+        return $output;
+    }
+
+    private function buildAuthor(AuthorDataModel $author): AuthorDataOutput
+    {
+        $output = new AuthorDataOutput();
+        $output->id = (int) $author->id;
+        $output->name = $author->name;
+
+        return $output;
+    }
+
+    private function buildPublisher(PublisherDataModel $publisher): PublisherDataOutput
+    {
+        $output = new PublisherDataOutput();
+        $output->id = (int) $publisher->id;
+        $output->name = $publisher->name;
 
         return $output;
     }

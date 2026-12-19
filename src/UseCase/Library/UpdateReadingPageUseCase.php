@@ -7,9 +7,9 @@ namespace App\UseCase\Library;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Library\UpdateReadingPageDataInput;
-use App\Domain\DTO\Output\Library\ReadingDataOutput;
+use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Domain\Exception\ValidationException;
-use App\Domain\Factory\OutputFactory\Library\ReadingOutputFactory;
+use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
 use App\Domain\Gateway\Persister\Library\ReadingPersisterGateway;
 use App\Domain\Gateway\Provider\Library\ReadingProviderGateway;
 use App\Domain\Validation\Validator\Library\UpdateReadingPageValidator;
@@ -25,7 +25,7 @@ final readonly class UpdateReadingPageUseCase implements UseCaseInterface
         private UpdateReadingPageValidator $validator,
         private ReadingProviderGateway $readingProviderGateway,
         private ReadingPersisterGateway $readingPersisterGateway,
-        private ReadingOutputFactory $outputFactory,
+        private UserBookOutputFactory $outputFactory,
     ) {
     }
 
@@ -33,7 +33,7 @@ final readonly class UpdateReadingPageUseCase implements UseCaseInterface
      * @throws DataModelNotFoundException
      * @throws ValidationException
      */
-    public function execute(UserDataModel $currentUser, int $readingId, UpdateReadingPageDataInput $input): ReadingDataOutput
+    public function execute(UserDataModel $currentUser, int $readingId, UpdateReadingPageDataInput $input): UserBookDataOutput
     {
         $reading = $this->readingProviderGateway->findOneById($readingId);
         if (null === $reading) {
@@ -45,6 +45,6 @@ final readonly class UpdateReadingPageUseCase implements UseCaseInterface
         $reading->currentPage = $input->currentPage;
         $this->readingPersisterGateway->update($reading);
 
-        return $this->outputFactory->buildOne($reading);
+        return $this->outputFactory->buildOne($reading->userBook);
     }
 }

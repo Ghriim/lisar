@@ -4,56 +4,58 @@ declare(strict_types=1);
 
 namespace App\UseCase\Library;
 
+use App\Domain\DTO\DataModel\Library\UserBookDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Input\Library\CreateReadingDataInput;
-use App\Domain\DTO\Output\Library\ReadingDataOutput;
+use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Factory\DataModelFactory\Library\ReadingDataModelFactory;
-use App\Domain\Factory\OutputFactory\Library\ReadingOutputFactory;
+use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
 use App\Domain\Gateway\Persister\Library\ReadingPersisterGateway;
-use App\Domain\Gateway\Provider\Library\BookProviderGateway;
-use App\Domain\Gateway\Provider\Library\ReadingProviderGateway;
+use App\Domain\Gateway\Provider\Library\UserBookProviderGateway;
 use App\Domain\Validation\Validator\Library\CreateReadingValidator;
+use App\Infrastructure\Exception\DataModelNotFoundException;
 use App\UseCase\UseCaseInterface;
 use DateTimeImmutable;
 use LogicException;
 use Psr\Clock\ClockInterface;
 
 /**
- * Adding a book of the catalogue to one's library, « À lire » or « En cours ». A book already
- * open in it is refused; one read or abandoned before is read again, as a new reading.
+ * Reading a book of one's library again, once its latest reading has ended: a new reading,
+ * « À lire » or « En cours », which earns again. The earlier ones stay as they were.
  */
 final readonly class CreateReadingUseCase implements UseCaseInterface
 {
     public function __construct(
         private CreateReadingValidator $validator,
-        private BookProviderGateway $bookProviderGateway,
-        private ReadingProviderGateway $readingProviderGateway,
+        private UserBookProviderGateway $userBookProviderGateway,
         private ReadingPersisterGateway $readingPersisterGateway,
         private ReadingDataModelFactory $readingDataModelFactory,
-        private ReadingOutputFactory $outputFactory,
+        private UserBookOutputFactory $outputFactory,
         private ClockInterface $clock,
     ) {
     }
 
     /**
+     * @throws DataModelNotFoundException
      * @throws ValidationException
      */
-    public function execute(UserDataModel $currentUser, CreateReadingDataInput $input): ReadingDataOutput
+    public function execute(UserDataModel $currentUser, int $userBookId, CreateReadingDataInput $input): UserBookDataOutput
     {
-        $book = null !== $input->bookId && $input->bookId > 0 ? $this->bookProviderGateway->findOneById($input->bookId) : null;
-        $openReading = null !== $book ? $this->readingProviderGateway->findOneOpenForOwnerAndBook($currentUser, $book) : null;
+        $userBook = $this->userBookProviderGateway->findOneById($userBookId);
+        if (null === $userBook) {
+            throw new DataModelNotFoundException(UserBookDataModel::class);
+        }
 
-        $this->validator->validate($currentUser, $input, $book, $openReading);
+        $this->validator->validate($currentUser, $userBook, $input);
 
         $reading = $this->readingDataModelFactory->build(
-            $currentUser,
-            $book ?? throw new LogicException('The validator lets no reading through without its book.'),
+            $userBook,
             $input->status ?? throw new LogicException('The validator lets no reading through without its status.'),
             DateTimeImmutable::createFromInterface($this->clock->now()),
         );
         $this->readingPersisterGateway->create($reading);
 
-        return $this->outputFactory->buildOne($reading);
+        return $this->outputFactory->buildOne($userBook);
     }
 }

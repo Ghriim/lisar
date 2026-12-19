@@ -8,17 +8,10 @@ use App\Domain\DTO\Input\DataInputInterface;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Adding a book of the catalogue to one's library. Both are chosen by the person: nothing is
- * preselected, so absent is refused.
- */
+/** Reading a book of one's library again: where the new reading goes, chosen by the person. */
 final readonly class CreateReadingDataInput implements DataInputInterface
 {
     public function __construct(
-        #[Assert\NotNull(message: 'book_required')]
-        #[Assert\Positive(message: 'book_invalid')]
-        public ?int $bookId = null,
-
         // « À lire » or « En cours »: a reading starts open.
         #[Assert\NotNull(message: 'status_required')]
         #[Assert\Choice(choices: ReadingStatusRegistry::OPEN, message: 'status_invalid')]

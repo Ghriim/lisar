@@ -134,7 +134,7 @@ earned**, the 50 of Volonté included, whatever its day.
 **A [reading](library.md) earns when it ends**, « Lu » or « Abandonné », **10 per page read to
 Intelligence**:
 
-- **read**: every page of the book, as the catalogue gives them — 300 pages earn 3 000;
+- **read**: every page of the edition it was read in — 300 pages earn 3 000;
 - **abandoned**: the pages up to the one it stopped at — stopped at page 120, it earns 1 200;
 - **read to the end also earns 100 to Volonté**; an abandoned reading does not.
 

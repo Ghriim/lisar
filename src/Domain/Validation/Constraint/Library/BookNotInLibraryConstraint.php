@@ -4,25 +4,21 @@ declare(strict_types=1);
 
 namespace App\Domain\Validation\Constraint\Library;
 
-use App\Domain\DTO\DataModel\Library\ReadingDataModel;
+use App\Domain\DTO\DataModel\Library\UserBookDataModel;
 
-/**
- * A book cannot be added while the person's reading of it is still « À lire » or « En cours »:
- * reading it again comes once that one has ended.
- */
+/** A book is in a person's library once: one already there is read again from its own window. */
 final readonly class BookNotInLibraryConstraint
 {
     public const string BOOK_ALREADY_IN_LIBRARY = 'book_already_in_library';
 
     /**
-     * @param ReadingDataModel|null       $openReading the person's open reading of that book, if any
      * @param array<string, list<string>> $violations
      *
      * @return array<string, list<string>>
      */
-    public static function validate(?ReadingDataModel $openReading, array $violations = []): array
+    public static function validate(?UserBookDataModel $userBook, array $violations = []): array
     {
-        if (null !== $openReading) {
+        if (null !== $userBook) {
             $violations['bookId'][] = self::BOOK_ALREADY_IN_LIBRARY;
         }
 

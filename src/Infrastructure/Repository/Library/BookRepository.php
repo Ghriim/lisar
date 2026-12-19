@@ -24,16 +24,41 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
 
     public function findOneById(int $id): ?BookDataModel
     {
-        return $this->find($id);
+        return $this->withEverything($this->createQueryBuilder('book'))
+            ->andWhere('book.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     public function findAllForSearch(?string $search, int $limit, int $offset): array
     {
-        return $this->buildSearchQuery($search)
+        // The page is cut on the books first: cut on the joined rows, it would count an author or
+        // an edition as a book.
+        /** @var list<int> $ids */
+        $ids = array_map('intval', array_column(
+            $this->buildSearchQuery($search)
+                ->select('book.id, book.title')
+                ->distinct()
+                ->orderBy('book.title', 'ASC')
+                ->addOrderBy('book.id', 'ASC')
+                ->setMaxResults($limit)
+                ->setFirstResult($offset)
+                ->getQuery()
+                ->getScalarResult(),
+            'id',
+        ));
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->withEverything($this->createQueryBuilder('book'))
+            ->andWhere('book.id IN (:ids)')
+            ->setParameter('ids', $ids)
             ->orderBy('book.title', 'ASC')
             ->addOrderBy('book.id', 'ASC')
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+            ->addOrderBy('bookAuthor.position', 'ASC')
+            ->addOrderBy('edition.id', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -41,7 +66,7 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
     public function countAllForSearch(?string $search): int
     {
         return (int) $this->buildSearchQuery($search)
-            ->select('COUNT(book.id)')
+            ->select('COUNT(DISTINCT book.id)')
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -52,10 +77,27 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
 
         if (null !== $search && '' !== $search) {
             $queryBuilder
-                ->andWhere('book.title LIKE :search OR book.author LIKE :search')
+                ->leftJoin('book.authors', 'searchedBookAuthor')
+                ->leftJoin('searchedBookAuthor.author', 'searchedAuthor')
+                ->leftJoin('book.editions', 'searchedEdition')
+                ->andWhere('book.title LIKE :search OR searchedAuthor.name LIKE :search OR searchedEdition.isbn LIKE :search')
                 ->setParameter('search', sprintf('%%%s%%', addcslashes($search, '%_\\')));
         }
 
         return $queryBuilder;
+    }
+
+    /** Everything a book is shown with: its authors in order, its editions and their publishers. */
+    private function withEverything(QueryBuilder $queryBuilder): QueryBuilder
+    {
+        return $queryBuilder
+            ->leftJoin('book.authors', 'bookAuthor')
+            ->addSelect('bookAuthor')
+            ->leftJoin('bookAuthor.author', 'author')
+            ->addSelect('author')
+            ->leftJoin('book.editions', 'edition')
+            ->addSelect('edition')
+            ->leftJoin('edition.publisher', 'publisher')
+            ->addSelect('publisher');
     }
 }

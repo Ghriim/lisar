@@ -13,11 +13,15 @@ use App\Domain\Registry\Library\ReadingStatusRegistry;
 
 /**
  * What an ended reading earns, and where: 10 per page read to Intelligence — every page of the
- * book when it is read, the pages up to its stopping page when it is abandoned — and, read to the
- * end, 100 to Volonté for finishing what was started. One base for every book: a base per genre
- * may come.
+ * edition it was read in when it is read, the pages up to its stopping page when it is abandoned —
+ * and, read to the end, 100 to Volonté for finishing what was started. One base for every book: a
+ * base per genre may come.
  *
- * A reading still open is answered as read now: what finishing it would earn.
+ * A reading read stands at the last page of the edition it was read in: its current page, set as
+ * it is finished. That page, not the edition owned now, is what it earned by — the person may
+ * change editions since, and what was earned does not move.
+ *
+ * A reading still open is answered as read now, in the edition owned: what finishing it would earn.
  *
  * @implements XpEvaluatorInterface<ReadingDataModel>
  */
@@ -40,7 +44,11 @@ final readonly class ReadingXpEvaluator implements XpEvaluatorInterface
     public function evaluate(DataModelInterface $source): array
     {
         $isAbandoned = ReadingStatusRegistry::ABANDONED === $source->status;
-        $pagesRead = true === $isAbandoned ? $source->stoppedAtPage ?? 0 : $source->book->pageCount;
+        $pagesRead = match ($source->status) {
+            ReadingStatusRegistry::ABANDONED => $source->stoppedAtPage ?? 0,
+            ReadingStatusRegistry::READ => $source->currentPage ?? $source->userBook->edition->pageCount,
+            default => $source->userBook->edition->pageCount,
+        };
         $earnedAt = $source->endedAt ?? $this->clock->now();
 
         $gains = [];

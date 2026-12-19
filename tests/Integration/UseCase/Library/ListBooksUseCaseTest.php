@@ -36,26 +36,38 @@ final class ListBooksUseCaseTest extends KernelTestCase
     {
         $page = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput());
 
-        self::assertSame(6, $page->total);
+        self::assertSame(7, $page->total);
         self::assertSame(
-            ['Clean Code', 'Dune', 'L\'Étranger', 'Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'],
+            ['Clean Code', 'De bons présages', 'Dune', 'L\'Étranger', 'Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'],
             array_map(static fn (BookDataOutput $book): string => $book->title, $page->items),
         );
     }
 
-    public function testItSearchesTheTitleAndTheAuthor(): void
+    public function testItSearchesTheTitleAnAuthorAndAnIsbn(): void
     {
         self::assertSame(['Dune'], $this->titles('dun'));
         self::assertSame(['L\'Étranger'], $this->titles('camus'));
+        // The second author too, and the book once though it has two editions.
+        self::assertSame(['De bons présages'], $this->titles('gaiman'));
+        self::assertSame(['L\'Étranger'], $this->titles('978207036'));
         self::assertSame([], $this->titles('100%'));
+    }
+
+    public function testABookComesWithItsAuthorsInOrderAndItsEditions(): void
+    {
+        $book = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('présages'))->items[0];
+
+        self::assertSame(['Terry Pratchett', 'Neil Gaiman'], array_map(static fn ($author): string => $author->name, $book->authors));
+        self::assertSame([['J\'ai lu', 416]], array_map(static fn ($edition): array => [$edition->publisher?->name, $edition->pageCount], $book->editions));
+        self::assertCount(2, $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('dune'))->items[0]->editions);
     }
 
     public function testItPaginates(): void
     {
         $page = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput(page: 2, perPage: 4));
 
-        self::assertSame([6, 2, 4], [$page->total, $page->page, $page->perPage]);
-        self::assertSame(['Sapiens : Une brève histoire de l\'humanité', 'Ulysse'], array_map(static fn (BookDataOutput $book): string => $book->title, $page->items));
+        self::assertSame([7, 2, 4], [$page->total, $page->page, $page->perPage]);
+        self::assertSame(['Le Petit Prince', 'Sapiens : Une brève histoire de l\'humanité', 'Ulysse'], array_map(static fn (BookDataOutput $book): string => $book->title, $page->items));
     }
 
     public function testItRefusesAPerPageAboveTheCap(): void
@@ -74,8 +86,8 @@ final class ListBooksUseCaseTest extends KernelTestCase
         $this->assertQueryCountAtMost(
             fn () => $this->anyCurrentUser(),
             fn ($currentUser) => $this->useCase->execute($currentUser, new ListBooksDataInput('du')),
-            // The page, and its count.
-            max: 2,
+            // The page's books, then the books with their authors and editions, then the count.
+            max: 3,
         );
     }
 
