@@ -21,7 +21,10 @@ interface TaskComposerProps {
     parent: Task | null
     /** Set when editing rather than creating. */
     editing: Task | null
-    /** The TODO a new task starts in: the one the list shows, or « A faire » on the dashboard. */
+    /**
+     * The TODO a new task starts in: the one the list shows. Null on the dashboard, where it falls
+     * to « A faire » once the TODOs are read — here, not before the window opens.
+     */
     defaultTodoId: number | null
     onDone: () => void
 }
@@ -71,6 +74,8 @@ export function TaskComposer({ parent, editing, defaultTodoId, onDone }: TaskCom
     const [form, setForm] = useState<FormState>(() => (editing === null ? empty(defaultTodoId) : fromTask(editing)))
     const categories = useCategories()
     const todos = useActiveTodos()
+    // Nothing named yet: « A faire », as soon as the TODOs are known.
+    const todoId = form.todoId !== '' ? form.todoId : String(todos.data?.find((todo) => todo.isDefault)?.id ?? '')
     // A subtask sits in its parent's TODO: nothing to choose.
     const isSubtask = parent !== null || (editing !== null && editing.parentId !== null)
     const create = useCreateTask()
@@ -89,7 +94,7 @@ export function TaskComposer({ parent, editing, defaultTodoId, onDone }: TaskCom
             dueDate: form.dueDate === '' ? null : form.dueDate,
             priority: form.priority === '' ? null : form.priority,
             categoryId: form.categoryId === '' ? null : Number(form.categoryId),
-            todoId: isSubtask || form.todoId === '' ? null : Number(form.todoId),
+            todoId: isSubtask || todoId === '' ? null : Number(todoId),
         }
 
         try {
@@ -124,7 +129,7 @@ export function TaskComposer({ parent, editing, defaultTodoId, onDone }: TaskCom
                     label="TODO"
                     isMandatory
                     errors={violations.for('todoId')}
-                    value={form.todoId}
+                    value={todoId}
                     onChange={set('todoId')}
                     placeholder="Choisir une TODO"
                     // « A faire » first, then by title: the API's order.

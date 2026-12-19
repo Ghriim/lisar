@@ -70,14 +70,26 @@ As soon as a task is due today or late it moves to « Aujourd'hui » and out of 
 **A task ticked off today stays where it is, ticked** — in « Aujourd'hui » or in its category —
 until the day turns: what was done today stays in sight. The done tab is the categories alone.
 
-**On the dashboard** there are no tabs, and the tasks come from every active TODO: « Aujourd'hui »
-— the tasks due today or late, those ticked off today still ticked — then **« Favorites »**, a
-section headed like « Aujourd'hui » — a star, the accent, an accent rule, and on the right the same
-`{done} / {total}` — holding the favourite tasks whatever their date, **by category inside it**;
-empty, it says « Aucune tâche en favori. » on one line. A favourite due today sits in
-« Aujourd'hui », once. A favourite ticked off today stays, ticked, until the day turns; done
-before, it leaves the dashboard — the finished tasks are on this page. Which tasks these are is the
-API's to say (`GET /api/me/tasks/overview`).
+**On the dashboard** the tasks come from every active TODO, in **three tabs**: **« Favorites »**,
+**« Aujourd'hui »** and **« En retard »**, « Aujourd'hui » open on arrival.
+
+| Tab | Holds |
+| --- | --- |
+| « Favorites » | the favourite tasks, whatever their date |
+| « Aujourd'hui » | the tasks due today |
+| « En retard » | the tasks due before today |
+
+- **A task shows in every tab it belongs to**: a favourite due today is in « Favorites » and in
+  « Aujourd'hui », a favourite late in « Favorites » and in « En retard ».
+- **A task ticked off today stays in each of its tabs, ticked**, until the day turns — a late one
+  included. Done before today, it leaves the dashboard: the finished tasks are on this page.
+- Each tab's label carries its `{done} / {total}`: « Aujourd'hui · 2 / 5 ».
+- Inside a tab, the tasks are **by category**, then by priority — the folding groups of this page.
+- An empty tab says so on one line: « Aucune tâche en favori. », « Rien pour aujourd'hui. »,
+  « Aucune tâche en retard. ».
+- **The three tabs come from one call**, `GET /api/me/tasks/overview`, which answers every task any
+  of them holds; switching tabs asks the server nothing. Which tasks those are is the API's to
+  say, which tab each goes in is the page's.
 
 ## Favourites
 

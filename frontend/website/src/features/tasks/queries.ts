@@ -17,11 +17,15 @@ export function useTasks(isDone: boolean, todoId: number | null, enabled = true)
     })
 }
 
-/** What the dashboard shows, across the TODOs: the API says which tasks those are. */
-export function useOverviewTasks() {
+/**
+ * What the dashboard shows, across the TODOs: every task its three tabs hold, in one call. The API
+ * says which tasks those are; the dashboard, which tab each goes in.
+ */
+export function useOverviewTasks(enabled = true) {
     return useQuery({
         queryKey: [...TASKS, 'overview'],
         queryFn: api.fetchOverviewTasks,
+        enabled,
     })
 }
 

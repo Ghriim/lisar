@@ -1,4 +1,4 @@
-import { FolderCog, Plus, Star, Sun } from 'lucide-react'
+import { FolderCog, Plus, Sun } from 'lucide-react'
 import { useState } from 'react'
 import type { Task, Todo } from '../../api/types'
 import { Alert, EmptyState, FoldGroup, IconButton, Loader, Modal, SectionHeading, SystemPanel, Tabs } from '../../components'
@@ -6,7 +6,6 @@ import { CategoryManager } from '../categories/CategoryManager'
 import { groupByCategory } from '../categories/groupByCategory'
 import { TaskComposer } from './TaskComposer'
 import { TaskDetail } from './TaskDetail'
-import { useActiveTodos } from '../todos/queries'
 import { TaskItem } from './TaskItem'
 import { useOverviewTasks, useTasks } from './queries'
 import { countTasks, formatTodayHeading, isDoneToday, isDueByToday, today } from './taskDisplay'
@@ -25,6 +24,9 @@ type Panel =
 
 type View = 'open' | 'done'
 
+/** The dashboard's three tabs. A task shows in each it belongs to. */
+type DashboardTab = 'favorites' | 'today' | 'late'
+
 /**
  * Where the list's tasks come from: one TODO — the TODOs page — or the overview the API answers
  * across the active ones, for the dashboard.
@@ -41,15 +43,18 @@ const FAILURE = 'Le System ne répond pas. Réessaie dans un instant.'
 
 /**
  * The task list, with every window it opens. One TODO on the TODOs page, with its two tabs; the
- * overview on the dashboard, open tasks only — one component, so the two can never drift apart.
+ * overview on the dashboard, with its three — one component, so the two can never drift apart.
  *
- * Tasks come in two places, never both: « Aujourd'hui » holds the ones due today or late, and
- * those of them ticked off today, ticked; each category holds the rest — on a TODO's page, no
- * date or a date to come; on the dashboard, the starred ones. A category left with nothing is not
- * shown.
+ * On a TODO's page, tasks come in two places, never both: « Aujourd'hui » holds the ones due today
+ * or late, and those of them ticked off today, ticked; each category holds the rest, no date or a
+ * date to come. A category left with nothing is not shown.
+ *
+ * On the dashboard, « Favorites », « Aujourd'hui » and « En retard » are read off one call, and a
+ * task shows in every tab it belongs to — each tab by category.
  */
 export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
     const [view, setView] = useState<View>('open')
+    const [dashboardTab, setDashboardTab] = useState<DashboardTab>('today')
     const [panel, setPanel] = useState<Panel>(null)
     const [managingCategories, setManagingCategories] = useState(false)
 
@@ -60,13 +65,9 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
     // « Aujourd'hui » keeps the ones ticked off today, ticked. The overview holds both at once.
     const open = useTasks(false, todoId, isTodo)
     const done = useTasks(true, todoId, isTodo)
-    const overview = useOverviewTasks()
+    const overview = useOverviewTasks(!isTodo)
     const shownView = isTodo ? view : 'open'
     const shown = !isTodo ? overview : shownView === 'open' ? open : done
-
-    // A task created from here goes in this TODO; from the dashboard, in « A faire ».
-    const todos = useActiveTodos()
-    const defaultTodoId = todoId ?? todos.data?.find((todo) => todo.isDefault)?.id ?? null
 
     const close = () => setPanel(null)
     const onView = (task: Task) => setPanel({ mode: 'view', task })
@@ -76,10 +77,24 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
     // What is listed: the open tasks, and those ticked off today — still shown, ticked, so the day's
     // work stays in sight.
     const listed = all.filter((task) => task.state !== 'done' || isDoneToday(task, day))
-    // « Aujourd'hui »: due today or late, open or ticked off today. The rest goes in the categories —
-    // on a TODO's page its undated or later tasks, on the dashboard the favourites.
+    // A TODO's « Aujourd'hui »: due today or late, open or ticked off today. Its undated or later
+    // tasks go in the categories.
     const todayTasks = listed.filter((task) => isDueByToday(task, day))
-    const rest = listed.filter((task) => !isDueByToday(task, day))
+
+    // The dashboard's tabs, each read off the same answer: one call, and switching asks nothing.
+    const dashboardTasks: Record<DashboardTab, Task[]> = {
+        favorites: listed.filter((task) => task.isFavorite),
+        today: listed.filter((task) => task.dueDate === day),
+        late: listed.filter((task) => task.dueDate !== null && task.dueDate < day),
+    }
+    const tabLabel = (label: string, tab: DashboardTab) => {
+        if (!overview.isSuccess) {
+            return label
+        }
+        const tasks = dashboardTasks[tab]
+
+        return `${label} · ${tasks.filter((task) => task.state === 'done').length} / ${tasks.length}`
+    }
 
     const categoryGroups = groupByCategory(listed, (task) => task.category).map((group) => {
         const left = group.items.filter((task) => !isDueByToday(task, day))
@@ -118,6 +133,18 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
             />
 
             <SystemPanel className="task-board">
+                {!isTodo && (
+                    <Tabs<DashboardTab>
+                        current={dashboardTab}
+                        onChange={setDashboardTab}
+                        tabs={[
+                            { value: 'favorites', label: tabLabel('Favorites', 'favorites') },
+                            { value: 'today', label: tabLabel('Aujourd’hui', 'today') },
+                            { value: 'late', label: tabLabel('En retard', 'late') },
+                        ]}
+                    />
+                )}
+
                 {isTodo && (
                     <Tabs<View>
                         current={view}
@@ -132,7 +159,11 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
                 {shown.isPending && <Loader />}
                 {shown.isError && <Alert>{FAILURE}</Alert>}
 
-                {shown.isSuccess && shownView === 'open' && (
+                {!isTodo && overview.isSuccess && (
+                    <ByCategory tasks={dashboardTasks[dashboardTab]} empty={DASHBOARD_EMPTY[dashboardTab]} onView={onView} />
+                )}
+
+                {isTodo && shown.isSuccess && shownView === 'open' && (
                     <>
                         <div className="task-group">
                             <div className="task-today-heading">
@@ -148,19 +179,7 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
                             )}
                         </div>
 
-                        {isTodo ? (
-                            categoryGroups
-                        ) : (
-                            // On the dashboard, the rest is the starred tasks: a section of their own, lit like « Aujourd'hui », its categories inside.
-                            <div className="task-group">
-                                <div className="task-today-heading">
-                                    <Star size={14} strokeWidth={2} className="task-today-icon" aria-hidden />
-                                    <span className="task-today-title">Favorites</span>
-                                    <GroupProgress tasks={rest} />
-                                </div>
-                                {rest.length === 0 ? <p className="task-group-empty">Aucune tâche en favori.</p> : categoryGroups}
-                            </div>
-                        )}
+                        {categoryGroups}
                     </>
                 )}
 
@@ -197,13 +216,38 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
                         <TaskComposer
                             parent={panel.mode === 'create' ? panel.parent : null}
                             editing={panel.mode === 'edit' ? panel.task : null}
-                            defaultTodoId={defaultTodoId}
+                            defaultTodoId={todoId}
                             onDone={close}
                         />
                     )}
                 </Modal>
             )}
         </section>
+    )
+}
+
+const DASHBOARD_EMPTY: Record<DashboardTab, string> = {
+    favorites: 'Aucune tâche en favori.',
+    today: 'Rien pour aujourd’hui.',
+    late: 'Aucune tâche en retard.',
+}
+
+/** A dashboard tab's tasks, by category then by priority — the order the API answers in. */
+function ByCategory({ tasks, empty, onView }: { tasks: Task[]; empty: string; onView: (task: Task) => void }) {
+    if (tasks.length === 0) {
+        return <p className="task-group-empty">{empty}</p>
+    }
+
+    return (
+        <>
+            {groupByCategory(tasks, (task) => task.category).map((group) => (
+                <FoldGroup key={group.label} label={group.label} count={countTasks(group.items.length)}>
+                    {group.items.map((task) => (
+                        <TaskItem key={task.id} task={task} onView={onView} />
+                    ))}
+                </FoldGroup>
+            ))}
+        </>
     )
 }
 
