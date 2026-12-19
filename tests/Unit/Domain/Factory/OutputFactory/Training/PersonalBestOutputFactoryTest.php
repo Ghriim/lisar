@@ -11,8 +11,6 @@ use App\Domain\Factory\OutputFactory\Training\PersonalBestOutputFactory;
 use App\Domain\Registry\Training\PersonalBestKindRegistry as Kind;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 use function array_map;
 
@@ -98,6 +96,6 @@ final class PersonalBestOutputFactoryTest extends TestCase
 
     private function factory(): PersonalBestOutputFactory
     {
-        return new PersonalBestOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()));
+        return new PersonalBestOutputFactory();
     }
 }

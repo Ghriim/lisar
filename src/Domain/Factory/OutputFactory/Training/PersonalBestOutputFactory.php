@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\Training;
 
+use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Training\MovementDataModel;
 use App\Domain\DTO\DataModel\Training\PersonalBestDataModel;
 use App\Domain\DTO\Output\Training\MovementPersonalBestsDataOutput;
@@ -12,7 +13,6 @@ use App\Domain\DTO\Output\Training\PersonalBestDataOutput;
 use App\Domain\DTO\Output\Training\PersonalBestRecordDataOutput;
 use App\Domain\Registry\Training\PersonalBestKindRegistry as Kind;
 use App\Domain\Registry\Training\PersonalBestTierRegistry as Tier;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 use function array_search;
 use function strcmp;
@@ -20,10 +20,6 @@ use function usort;
 
 final readonly class PersonalBestOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * In the order records are listed in.
      *
@@ -44,11 +40,16 @@ final readonly class PersonalBestOutputFactory
 
     public function buildOne(PersonalBestDataModel $row): PersonalBestDataOutput
     {
-        $output = $this->mapper->map($row, PersonalBestDataOutput::class);
+        $output = new PersonalBestDataOutput();
+        $output->id = (int) $row->id;
+        $output->kind = $row->kind;
+        $output->tier = $row->tier;
+        $output->value = $row->value;
         $output->movementId = $row->movement?->id;
         $output->movementName = $row->movement?->name;
         $output->workoutId = (int) $row->workout->id;
         $output->setId = $row->set?->id;
+        $output->achievedAt = DateDataTransformer::dateToString($row->achievedAt);
 
         return $output;
     }

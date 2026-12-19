@@ -6,14 +6,9 @@ namespace App\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\DataModel\Training\RoutineDataModel;
 use App\Domain\DTO\Output\Training\RoutineSummaryDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class RoutineSummaryOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param list<RoutineDataModel> $routines
      *
@@ -31,7 +26,9 @@ final readonly class RoutineSummaryOutputFactory
 
     public function buildOne(RoutineDataModel $routine): RoutineSummaryDataOutput
     {
-        $output = $this->mapper->map($routine, RoutineSummaryDataOutput::class);
+        $output = new RoutineSummaryDataOutput();
+        $output->id = (int) $routine->id;
+        $output->name = $routine->name;
         $output->movementCount = $this->countExercises($routine);
 
         return $output;

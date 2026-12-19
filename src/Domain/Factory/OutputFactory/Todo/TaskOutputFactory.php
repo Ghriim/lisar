@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\Todo;
 
+use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\Output\Todo\TaskDataOutput;
 use App\Domain\Evaluator\Gamification\TaskXpEvaluator;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
 use App\Domain\Registry\Todo\TaskStateRegistry;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 use function count;
 
 final readonly class TaskOutputFactory
 {
     public function __construct(
-        private ObjectMapperInterface $mapper,
         private CategoryOutputFactory $categoryOutputFactory,
         private TaskXpEvaluator $taskXpEvaluator,
     ) {
@@ -40,16 +39,23 @@ final readonly class TaskOutputFactory
 
     public function buildOne(TaskDataModel $task): TaskDataOutput
     {
-        $output = $this->mapper->map($task, TaskDataOutput::class);
-
+        $output = new TaskDataOutput();
+        $output->id = (int) $task->id;
+        $output->title = $task->title;
+        $output->description = $task->description;
+        $output->dueDate = DateDataTransformer::dateToDayString($task->dueDate);
         $output->state = $this->stateOf($task);
-        $output->parentId = $task->parent?->id;
-        $output->todoId = (int) $task->todo->id;
         $output->experience = $this->experienceOf($task);
-
-        if (null !== $task->category) {
-            $output->category = $this->categoryOutputFactory->buildOne($task->category);
-        }
+        $output->priority = $task->priority;
+        $output->isFavorite = $task->isFavorite;
+        $output->todoId = (int) $task->todo->id;
+        $output->category = null === $task->category
+            ? null
+            : $this->categoryOutputFactory->buildOne($task->category);
+        $output->parentId = $task->parent?->id;
+        $output->completedAt = DateDataTransformer::dateToString($task->completedAt);
+        $output->createdAt = DateDataTransformer::dateToString($task->createdAt);
+        $output->updatedAt = DateDataTransformer::dateToString($task->updatedAt);
 
         // The recursion stops by itself: a subtask never has subtasks, and asking for them
         // would be a query per row.

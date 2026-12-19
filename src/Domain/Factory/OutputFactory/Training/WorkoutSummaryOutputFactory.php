@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\Training;
 
+use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutSummaryDataModel;
 use App\Domain\DTO\Output\PaginatedListDataOutput;
 use App\Domain\DTO\Output\Training\WorkoutSummaryDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 use function in_array;
 
 final readonly class WorkoutSummaryOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param list<WorkoutDataModel>              $workouts
      * @param array<int, WorkoutSummaryDataModel> $summaries by workout id
@@ -55,7 +51,12 @@ final readonly class WorkoutSummaryOutputFactory
     /** The totals are the summary's, as it stands; a workout without one reads as empty. */
     public function buildOne(WorkoutDataModel $workout, ?WorkoutSummaryDataModel $summary): WorkoutSummaryDataOutput
     {
-        $output = $this->mapper->map($workout, WorkoutSummaryDataOutput::class);
+        $output = new WorkoutSummaryDataOutput();
+        $output->id = (int) $workout->id;
+        $output->name = $workout->name;
+        $output->feeling = $workout->feeling;
+        $output->startedAt = DateDataTransformer::dateToString($workout->startedAt);
+        $output->finishedAt = DateDataTransformer::dateToString($workout->finishedAt);
 
         foreach ($workout->blocks as $block) {
             foreach ($block->exercises as $exercise) {

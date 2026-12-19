@@ -8,7 +8,6 @@ use App\Domain\DTO\DataModel\Training\EquipmentDataModel;
 use App\Domain\DTO\DataModel\Training\MovementDataModel;
 use App\Domain\DTO\DataModel\Training\MuscleDataModel;
 use App\Domain\DTO\Output\Training\MovementDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 use function strcasecmp;
 use function usort;
@@ -16,7 +15,6 @@ use function usort;
 final readonly class MovementOutputFactory
 {
     public function __construct(
-        private ObjectMapperInterface $mapper,
         private MuscleOutputFactory $muscleOutputFactory,
         private EquipmentOutputFactory $equipmentOutputFactory,
     ) {
@@ -39,8 +37,23 @@ final readonly class MovementOutputFactory
 
     public function buildOne(MovementDataModel $movement): MovementDataOutput
     {
-        $output = $this->mapper->map($movement, MovementDataOutput::class);
-
+        $output = new MovementDataOutput();
+        $output->id = (int) $movement->id;
+        $output->name = $movement->name;
+        $output->description = $movement->description;
+        $output->videoUrl = $movement->videoUrl;
+        $output->movementFamilyId = (int) $movement->movementFamily->id;
+        $output->movementFamilyName = $movement->movementFamily->name;
+        $output->movementFamilyIsActive = $movement->movementFamily->isActive;
+        $output->tracksReps = $movement->tracksReps;
+        $output->tracksWeight = $movement->tracksWeight;
+        $output->tracksDuration = $movement->tracksDuration;
+        $output->tracksDistance = $movement->tracksDistance;
+        $output->isUnilateral = $movement->isUnilateral;
+        $output->primaryStat = $movement->primaryStat;
+        $output->secondaryStats = $movement->secondaryStats;
+        $output->experienceBase = $movement->experienceBase;
+        $output->isActive = $movement->isActive;
         $output->primaryMuscle = $this->muscleOutputFactory->buildOne($movement->primaryMuscle);
 
         $secondaryMuscles = array_values($movement->secondaryMuscles->toArray());

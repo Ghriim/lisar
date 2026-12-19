@@ -6,14 +6,9 @@ namespace App\Domain\Factory\OutputFactory\Tracking\Hydration;
 
 use App\Domain\DTO\DataModel\Tracking\HydrationPresetDataModel;
 use App\Domain\DTO\Output\Tracking\Hydration\HydrationPresetDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class HydrationPresetOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param HydrationPresetDataModel[] $presets
      *
@@ -31,6 +26,11 @@ final readonly class HydrationPresetOutputFactory
 
     public function buildOne(HydrationPresetDataModel $preset): HydrationPresetDataOutput
     {
-        return $this->mapper->map($preset, HydrationPresetDataOutput::class);
+        $output = new HydrationPresetDataOutput();
+        $output->id = (int) $preset->id;
+        $output->icon = $preset->icon;
+        $output->volumeInMillilitres = $preset->volumeInMillilitres;
+
+        return $output;
     }
 }

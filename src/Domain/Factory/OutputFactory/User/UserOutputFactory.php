@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\User;
 
+use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Output\PaginatedListDataOutput;
 use App\Domain\DTO\Output\User\UserDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class UserOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param UserDataModel[] $users
      *
@@ -32,7 +28,18 @@ final readonly class UserOutputFactory
 
     public function buildOne(UserDataModel $user): UserDataOutput
     {
-        return $this->mapper->map($user, UserDataOutput::class);
+        $output = new UserDataOutput();
+        $output->id = (int) $user->id;
+        $output->username = $user->username;
+        $output->email = $user->email;
+        $output->avatar = $user->avatar;
+        $output->isActive = $user->isActive;
+        $output->role = $user->role;
+        $output->lastSignedInAt = DateDataTransformer::dateToString($user->lastSignedInAt);
+        $output->createdAt = DateDataTransformer::dateToString($user->createdAt);
+        $output->updatedAt = DateDataTransformer::dateToString($user->updatedAt);
+
+        return $output;
     }
 
     /**

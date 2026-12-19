@@ -7,12 +7,10 @@ namespace App\Domain\Factory\OutputFactory\Habits;
 use App\Domain\DTO\DataModel\Habits\HabitDataModel;
 use App\Domain\DTO\Output\Habits\HabitAdminDataOutput;
 use App\Domain\Factory\OutputFactory\Category\CategoryOutputFactory;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class HabitAdminOutputFactory
 {
     public function __construct(
-        private ObjectMapperInterface $mapper,
         private CategoryOutputFactory $categoryOutputFactory,
     ) {
     }
@@ -34,11 +32,16 @@ final readonly class HabitAdminOutputFactory
 
     public function buildOne(HabitDataModel $habit): HabitAdminDataOutput
     {
-        $output = $this->mapper->map($habit, HabitAdminDataOutput::class);
-
-        if (null !== $habit->category) {
-            $output->category = $this->categoryOutputFactory->buildOne($habit->category);
-        }
+        $output = new HabitAdminDataOutput();
+        $output->id = (int) $habit->id;
+        $output->name = $habit->name;
+        $output->sourceKind = $habit->sourceKind;
+        $output->trackerKind = $habit->trackerKind;
+        $output->trackerThreshold = $habit->trackerThreshold;
+        $output->category = null === $habit->category
+            ? null
+            : $this->categoryOutputFactory->buildOne($habit->category);
+        $output->isActive = $habit->isActive;
 
         return $output;
     }

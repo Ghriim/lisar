@@ -10,7 +10,6 @@ use App\Domain\Factory\OutputFactory\User\UserOutputFactory;
 use App\Domain\Registry\User\UserRoleRegistry;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\ObjectMapper\ObjectMapper;
 
 use function sprintf;
 
@@ -22,7 +21,7 @@ final class UserOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new UserOutputFactory(new ObjectMapper());
+        $this->factory = new UserOutputFactory();
     }
 
     public function testItBuildsOneOutput(): void

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\DTO\Output\Training;
 
-use App\Domain\DataTransformer\DateDataTransformer;
-use Symfony\Component\ObjectMapper\Attribute\Map;
-
 /** A personal best the moment it was beaten: what, by how much, where. */
 final class PersonalBestDataOutput
 {
@@ -22,20 +19,15 @@ final class PersonalBestDataOutput
     public float $value;
 
     /** Null for a record of a whole workout. */
-    #[Map(if: false)]
     public ?int $movementId = null;
 
-    #[Map(if: false)]
     public ?string $movementName = null;
 
-    #[Map(if: false)]
     public int $workoutId;
 
     /** The set that beat it, or null for a record a whole workout beat. */
-    #[Map(if: false)]
     public ?int $setId = null;
 
     /** When the workout that beat it started. */
-    #[Map(transform: [DateDataTransformer::class, 'dateToString'])]
     public string $achievedAt;
 }

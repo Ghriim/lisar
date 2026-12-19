@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\Todo;
 
+use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Todo\TodoDataModel;
 use App\Domain\DTO\Output\Todo\TodoDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class TodoOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param TodoDataModel[] $todos
      *
@@ -31,6 +27,14 @@ final readonly class TodoOutputFactory
 
     public function buildOne(TodoDataModel $todo): TodoDataOutput
     {
-        return $this->mapper->map($todo, TodoDataOutput::class);
+        $output = new TodoDataOutput();
+        $output->id = (int) $todo->id;
+        $output->title = $todo->title;
+        $output->status = $todo->status;
+        $output->isDefault = $todo->isDefault;
+        $output->createdAt = DateDataTransformer::dateToString($todo->createdAt);
+        $output->updatedAt = DateDataTransformer::dateToString($todo->updatedAt);
+
+        return $output;
     }
 }

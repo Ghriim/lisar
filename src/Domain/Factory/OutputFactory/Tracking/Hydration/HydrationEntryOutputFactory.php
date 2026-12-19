@@ -8,12 +8,10 @@ use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\Tracking\HydrationEntryDataModel;
 use App\Domain\DTO\Output\Tracking\Hydration\HydrationEntryDataOutput;
 use App\Domain\Gateway\Contract\DayClockContractGateway;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class HydrationEntryOutputFactory
 {
     public function __construct(
-        private ObjectMapperInterface $mapper,
         private DayClockContractGateway $clock,
     ) {
     }
@@ -35,7 +33,9 @@ final readonly class HydrationEntryOutputFactory
 
     public function buildOne(HydrationEntryDataModel $entry): HydrationEntryDataOutput
     {
-        $output = $this->mapper->map($entry, HydrationEntryDataOutput::class);
+        $output = new HydrationEntryDataOutput();
+        $output->id = (int) $entry->id;
+        $output->volumeInMillilitres = $entry->volumeInMillilitres;
 
         // Stored as the instant it was, shown on the clock the day is counted on: "21:06 +02:00"
         // rather than the same moment written as 19:06 UTC, which nobody drank at.

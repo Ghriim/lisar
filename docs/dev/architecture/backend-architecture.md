@@ -24,7 +24,7 @@ domain (`Account` / `Subscription` / `Plan`) — replace it with yours.
 | Persistence | MySQL 8 via Doctrine ORM 3 + Doctrine Migrations |
 | HTTP in | Symfony controllers, JSON only, documented with `nelmio/api-doc-bundle` (OpenAPI attributes) |
 | HTTP out | `symfony/http-client` |
-| Mapping data model → output DTO | `symfony/object-mapper` (`#[Map]` attributes), always behind an OutputFactory |
+| Mapping data model → output DTO | Hand-written, field by field, in an OutputFactory — no object mapper (§6.9) |
 | Input validation | `symfony/validator` (attributes on DataInputs) + hand-written domain constraints |
 | Scheduled jobs (cron) | `symfony/scheduler` on `symfony/messenger` — no system crontab |
 | Event contracts | JSON Schema (`opis/json-schema`) |
@@ -427,7 +427,7 @@ What used to be a method goes to the class whose job it is:
 | a query over a data model's own tree — its sets, its blocks in order | a **domain service** (§6.17) in the aggregate's perimeter, taking the data model as argument |
 | a figure worked out from a data model — a total, a count | the **domain service** or **factory** (§6.9) that needs it |
 | a value derived from a DataInput — an offset from a page, a trimmed or defaulted field | the **use case**, or a domain service shared by the use cases that need it |
-| a field an output does not get from the mapper | the **OutputFactory** (§6.9) |
+| a field an output carries, whatever its source | the **OutputFactory** (§6.9) |
 
 **Code that does not follow this yet.** The rule postdates the code: data models still carry
 query helpers (`WorkoutDataModel::countSets()`, `movements()`…) and some DataInputs still
@@ -841,9 +841,9 @@ Rules:
 
 ### 6.6 DataOutput
 
-Plain `final` classes with public, non-promoted properties, populated by `symfony/object-mapper`
-**through an OutputFactory** (§6.9). They are serialised directly by `JsonResponse`, so **the
-class is the API contract**.
+Plain `final` classes with public, non-promoted properties, filled in field by field **by their
+OutputFactory** (§6.9). They are serialised directly by `JsonResponse`, so **the class is the API
+contract**.
 
 ```php
 final class SubscriptionDataOutput
@@ -856,36 +856,29 @@ final class SubscriptionDataOutput
 
     public bool $isActive;
 
-    #[Map(source: 'account.id')]
     public int $accountId;
 
-    #[Map(source: 'account.name')]
     public string $accountName;
 
-    #[Map(transform: [DateDataTransformer::class, 'dateToString'])]
+    public ?string $trialEndsAt = null;
+
     public ?string $createdAt = null;
 
-    #[Map(transform: [DateDataTransformer::class, 'dateToString'])]
     public ?string $updatedAt = null;
 }
 ```
 
 Rules:
 
-- Not `readonly` — the mapper writes into them.
-- `#[Map(source: 'a.b.c')]` flattens associations; `#[Map(transform: […])]` formats scalars.
-  Both keep the mapping declarative and next to the field it produces.
-- **A dotted `source` only works on a non-nullable association.** The property accessor
-  cannot walk through a null and raises a 500 rather than leaving the field null, so a
-  nullable association is assigned in the OutputFactory instead. `#[Map(if: false)]` marks
-  every field the factory fills in, which documents at a glance what the mapper does not own.
+- Not `readonly` — the OutputFactory creates the instance, then assigns each field.
+- No attribute, no logic: the class only declares the shape. Where a field comes from — a column,
+  an association flattened into `accountId` / `accountName`, a value worked out by a domain
+  service — is written in the OutputFactory, and only there.
 - Dates are **strings** in outputs, formatted by the single shared `DateDataTransformer`, so the
   whole API uses one date format: **ISO 8601 with offset**, `Y-m-d\TH:i:sP`
   (`"2026-09-17T14:32:05+02:00"`). No endpoint invents its own.
-- The transformer a DataOutput references always comes from `Domain/DataTransformer/` (§6.18) —
-  a Domain DTO never imports `Infrastructure`.
-- Anything the mapper cannot express declaratively (conditional fields, sub-object assembly) goes
-  in the **OutputFactory** (§6.9), never in the use case and never in the controller.
+- The transformer an OutputFactory calls always comes from `Domain/DataTransformer/` (§6.18) —
+  a Domain class never imports `Infrastructure`.
 - `SimpleReportDataOutput` is the generic `{"message": "..."}` envelope for endpoints that only
   acknowledge.
 - `PaginatedListDataOutput<TItem>` is the generic envelope **every** paginated list answers with:
@@ -1082,19 +1075,17 @@ Three families, all `final readonly`. The first two share the same two-method sh
   data model) from other data models/DTOs. `buildOne(): ?XDataModel` returns `null` when the source
   is not eligible;
   `buildMany(array): array` filters the nulls out.
-- `Domain/Factory/OutputFactory/<Thing>OutputFactory` — builds a DataOutput from a data model, using
-  the object mapper for the declarative part and hand-written code for the rest.
-  **Every DataOutput has one, always, even when it would be trivial.**
+- `Domain/Factory/OutputFactory/<Thing>OutputFactory` — builds a DataOutput from a data model,
+  assigning every field by hand (see *No object mapper* below).
+  **Every DataOutput has one, always, even when it would be trivial.** A DataOutput nested in
+  several others (a movement inside a workout and inside a routine) has its own factory, which the
+  others inject, rather than being assembled twice.
 - `Domain/Factory/ValueObjectFactory/<Noun>ValueObjectFactory` — builds a value object, and holds
   the rule that works it out (§6.21).
 
 ```php
 final readonly class SubscriptionOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param SubscriptionDataModel[] $subscriptions
      *
@@ -1112,20 +1103,25 @@ final readonly class SubscriptionOutputFactory
 
     public function buildOne(SubscriptionDataModel $subscription): SubscriptionDataOutput
     {
-        $output = $this->mapper->map($subscription, SubscriptionDataOutput::class);
-
-        if (null !== $subscription->trial) {
-            $output->trialEndsAt = DateDataTransformer::dateToString($subscription->trial->endsAt);
-        }
+        $output = new SubscriptionDataOutput();
+        $output->id = (int) $subscription->id;
+        $output->reference = $subscription->reference;
+        $output->discountRate = $subscription->discountRate;
+        $output->isActive = $subscription->isActive;
+        $output->accountId = (int) $subscription->account->id;
+        $output->accountName = $subscription->account->name;
+        $output->trialEndsAt = DateDataTransformer::dateToString($subscription->trial?->endsAt);
+        $output->createdAt = DateDataTransformer::dateToString($subscription->createdAt);
+        $output->updatedAt = DateDataTransformer::dateToString($subscription->updatedAt);
 
         return $output;
     }
 }
 ```
 
-**The OutputFactory is mandatory, not conditional.** A use case never injects
-`ObjectMapperInterface` and never calls `map()` itself: it asks the factory for
-`buildOne()` / `buildMany()` and that is the only way a DataOutput comes into existence. The cost
+**The OutputFactory is mandatory, not conditional.** A use case never writes `new XDataOutput()`
+itself: it asks the factory for `buildOne()` / `buildMany()` and that is the only way a DataOutput
+comes into existence. The cost
 is a handful of near-empty classes; the benefits are worth it:
 
 - one single place to look when an endpoint's payload is wrong;
@@ -1133,8 +1129,31 @@ is a handful of near-empty classes; the benefits are worth it:
 - the `buildMany()` loop is written once per output instead of inlined in every `List…UseCase`;
 - output construction becomes unit-testable without a container.
 
-A factory that is still a bare `map()` call after a year is not a smell — it is the seam that let
-you add `trialEndsAt` without touching five use cases.
+A factory that is still a bare list of assignments after a year is not a smell — it is the seam
+that let you add `trialEndsAt` without touching five use cases.
+
+**No object mapper.** The project first filled its DataOutputs with `symfony/object-mapper`
+(`#[Map(source: …)]`, `#[Map(transform: …)]`, `#[Map(if: false)]` on the output's properties),
+and dropped it in December 2026. The mapper discovers what to copy at runtime, through
+reflection: it reads the target class and its attributes, then walks every property through the
+property accessor — on every object, so on every row of every list, nested outputs included. That
+cost is paid on the hottest path of the API, every read, for no behaviour of its own: all it did
+was assignments a factory can write in a few lines. Hand-written mapping is plain property
+access, which PHP runs at no measurable cost, and it brings more than speed:
+
+- **one place to read**: a field's source sat either in an attribute on the DataOutput or in the
+  factory, depending on whether the mapper could express it; it is now always in the factory;
+- **PHPStan sees it**: a renamed or retyped property on a data model breaks the analysis instead
+  of a request, where a `#[Map(source: 'a.b')]` string was only checked at runtime;
+- **no trap on nullable associations**: a dotted source could not walk through a null and raised
+  a 500, which is why some fields were mapped and others assigned — `$x?->id` just works;
+- **a DataOutput is a bare shape again** (§6.0), with no import beyond the other outputs it nests.
+
+The rule that follows: **no reflection-based mapping anywhere in the application** — no object
+mapper, no serializer denormalising into a data model or an output, no generic "copy the
+properties with the same name" helper. A mapping is written out, assignment by assignment, in the
+factory whose job it is. A dozen lines of `$output->x = $model->x;` is the expected shape, not
+boilerplate to abstract away.
 
 ### 6.10 UseCase
 
@@ -1719,7 +1738,7 @@ not cosmetic: it is what keeps `Domain/` free of `Infrastructure/` imports.
 | Role | format a value **we own** for output | parse / sanitise a value **someone else sent us** |
 | Purity | pure static functions, scalars in, scalars out, no dependency | may use libraries, may log, may know a vendor's quirks |
 | Typical | `DateDataTransformer::dateToString()`, `MoneyDataTransformer::toMinorUnits()` | `HtmlDataTransformer::sanitize()`, `VendorPayloadDataTransformer::normalise()` |
-| Referenced from | `#[Map(transform: …)]` on DataOutputs, OutputFactories, validators, domain services | vendor DTO factories, HTTP clients, denormalisers |
+| Referenced from | OutputFactories, validators, domain services | vendor DTO factories, HTTP clients, denormalisers |
 | May be imported by Domain | **yes** | **never** |
 
 ```php
@@ -1741,8 +1760,8 @@ Rules:
 - Methods are `public static`, pure, and named `<from>To<To>` (`dateToString`, `floatToString`).
 - **One transformer per value type, one behaviour per value type.** Two classes formatting dates
   differently is the bug this split exists to prevent — the format lives in a single `const`.
-- If you catch yourself wanting an `Infrastructure` transformer inside a DataOutput, the function
-  is pure and belongs in `Domain/`. Move it.
+- If you catch yourself wanting an `Infrastructure` transformer inside an OutputFactory, the
+  function is pure and belongs in `Domain/`. Move it.
 
 ### 6.19 Contract gateways
 
@@ -2449,9 +2468,10 @@ Adding a "create X" endpoint, end to end:
    `Infrastructure/Persister/<Perimeter>/XPersister.php`.
 5. **DataInput** `Domain/DTO/Input/<Perimeter>/CreateXDataInput.php` — `final readonly`, `#[Assert\…]`,
    `SensitiveDataInputInterface` if it carries secrets.
-6. **DataOutput** `Domain/DTO/Output/<Perimeter>/XDataOutput.php` — `#[Map]` attributes, dates through
-   `Domain\DataTransformer\DateDataTransformer` — **plus its mandatory**
-   `Domain/Factory/OutputFactory/<Perimeter>/XOutputFactory.php` (`buildOne` / `buildMany`).
+6. **DataOutput** `Domain/DTO/Output/<Perimeter>/XDataOutput.php` — public properties, nothing else —
+   **plus its mandatory** `Domain/Factory/OutputFactory/<Perimeter>/XOutputFactory.php`
+   (`buildOne` / `buildMany`), which assigns every field by hand, dates through
+   `Domain\DataTransformer\DateDataTransformer`.
 7. **Constraints** for each rule beyond the DataInput's shape, static and pure.
 8. **Validator** `Domain/Validation/Validator/<Perimeter>/CreateXValidator.php` — one per use case,
    always, input or not; calls its constraints one by one, accumulates, throws one
@@ -2515,7 +2535,7 @@ and a project started from this blueprint has nothing to migrate.
 | 3 | Three persister base classes coexist: `AbstractBaseMysqlPersister` (the documented one), `AbstractPersister`, and `DoctrinePersister`/`PersisterInterface` (a generic `add/remove/commit` façade). | **`AbstractBaseMysqlPersister` only.** |
 | 4 | Two outbound-integration generations: the documented `GiftCardProviderApiFinder` + `GiftCardProviderApiInterface` + YAML map (all `@deprecated`), and the tagged-locator `ProviderHttpClientInterface` + `…Resolver` (no YAML). The project's own `../CLAUDE.md` still documents the deprecated one. | **Tagged services + locator** (§6.15). |
 | 5 | Output DTO suffix: most are `…DataOutput`, but `GiftCardOutput`, `MappingOutput`, `FixedFaceValueOutput`, `CustomFaceValueOutput`, `SimpleReportOutput` are `…Output`. | **✔ `…DataOutput` everywhere**, symmetric with `…DataInput` — nested value objects and generic envelopes included. |
-| 6 | Entity→output mapping: some use cases call `$objectMapper->map(...)` directly, others go through an `OutputFactory` that also calls the mapper. | **✔ An `OutputFactory` always** (§6.9), even when trivial. A use case never injects `ObjectMapperInterface`. |
+| 6 | Entity→output mapping: some use cases call `$objectMapper->map(...)` directly, others go through an `OutputFactory` that also calls the mapper. | **✔ An `OutputFactory` always** (§6.9), even when trivial — and **✔ no object mapper at all**: the factory assigns every field by hand (§6.9, *No object mapper*). |
 | 7 | Constraints: `NameAvailableConstraint` is static and pure; `ClientValidConstraint` is an injected service that queries a gateway and throws (marked `@deprecated "constraint should be static"`). | **Static, pure, violation-accumulating** (§6.8). |
 | 8 | 9 of 19 entities have no `createdAt`/`updatedAt` despite the convention (`Provider`, `GiftCard`, `Client`, `Mapping`…). The abstract persister guards with `property_exists`. | **✔ Every entity declares both**, projections, caches and append-only logs included. Keep the `property_exists` guard as belt-and-braces. |
 | 9 | `DataTransformer` exists in both `Domain/` and `Infrastructure/`, with two different date formats (`Y-m-d\TH:i:sP` vs `Y-m-d H:i:s`) — and a `Domain` output DTO imports the `Infrastructure` one, breaking domain purity. | **✔ Both, with disjoint roles** (§6.18): `Domain/DataTransformer` = pure formatters, the only ones a DataOutput may reference; `Infrastructure/DataTransformer` = vendor parsing/sanitising, never imported by Domain. **One API date format: ISO 8601 with offset** (`Y-m-d\TH:i:sP`), held in a single `const`. |
@@ -2561,7 +2581,9 @@ Rejected in review, every time:
 - A back-office validator whose first rule is not `IsAdminConstraint`.
 - A use case returning early before its validator has run.
 - A rule written inline in a validator instead of a Constraint class.
-- Injecting `ObjectMapperInterface` anywhere but an OutputFactory.
+- An object mapper, or any reflection-based mapping (attributes, "same name" copy helpers, a
+  serializer denormalising into a data model or an output), anywhere in the application (§6.9).
+- A use case or a controller writing `new XDataOutput()` instead of asking its OutputFactory.
 - Importing `Infrastructure\DataTransformer` from `Domain/`.
 - A second date format anywhere in the API.
 - A backed enum where a `Registry` belongs.

@@ -6,14 +6,9 @@ namespace App\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\DataModel\Training\EquipmentDataModel;
 use App\Domain\DTO\Output\Training\EquipmentDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class EquipmentOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param list<EquipmentDataModel> $equipments
      *
@@ -31,6 +26,13 @@ final readonly class EquipmentOutputFactory
 
     public function buildOne(EquipmentDataModel $equipment): EquipmentDataOutput
     {
-        return $this->mapper->map($equipment, EquipmentDataOutput::class);
+        $output = new EquipmentDataOutput();
+        $output->id = (int) $equipment->id;
+        $output->name = $equipment->name;
+        $output->hasWeight = $equipment->hasWeight;
+        $output->hasDistance = $equipment->hasDistance;
+        $output->isActive = $equipment->isActive;
+
+        return $output;
     }
 }

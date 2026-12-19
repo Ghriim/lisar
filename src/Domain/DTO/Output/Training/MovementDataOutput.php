@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\DTO\Output\Training;
 
-use Symfony\Component\ObjectMapper\Attribute\Map;
-
 /**
  * A common movement, with what it targets and what it is done with. The family's status travels
  * with it, and so does each muscle's and equipment's: a movement can hold something retired since,
@@ -21,16 +19,12 @@ final class MovementDataOutput
 
     public ?string $videoUrl = null;
 
-    #[Map(source: 'movementFamily.id')]
     public int $movementFamilyId;
 
-    #[Map(source: 'movementFamily.name')]
     public string $movementFamilyName;
 
-    #[Map(source: 'movementFamily.isActive')]
     public bool $movementFamilyIsActive;
 
-    #[Map(if: false)]
     public MuscleDataOutput $primaryMuscle;
 
     /**
@@ -38,7 +32,6 @@ final class MovementDataOutput
      *
      * @var list<MuscleDataOutput>
      */
-    #[Map(if: false)]
     public array $secondaryMuscles = [];
 
     /**
@@ -46,7 +39,6 @@ final class MovementDataOutput
      *
      * @var list<EquipmentDataOutput>
      */
-    #[Map(if: false)]
     public array $equipments = [];
 
     public bool $tracksReps;

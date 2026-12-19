@@ -9,8 +9,6 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\Factory\OutputFactory\User\UserCommentOutputFactory;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 final class UserCommentOutputFactoryTest extends TestCase
 {
@@ -20,11 +18,7 @@ final class UserCommentOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        // #[Map(source: 'author.username')] walks a path, which needs a property accessor —
-        // the one the container wires into the mapper in the application.
-        $this->factory = new UserCommentOutputFactory(
-            new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()),
-        );
+        $this->factory = new UserCommentOutputFactory();
     }
 
     public function testItFlattensTheAuthorIntoTheOutput(): void

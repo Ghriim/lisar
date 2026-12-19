@@ -6,14 +6,9 @@ namespace App\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\DataModel\Training\SetTypeDataModel;
 use App\Domain\DTO\Output\Training\SetTypeDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class SetTypeOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param list<SetTypeDataModel> $setTypes
      *
@@ -31,6 +26,13 @@ final readonly class SetTypeOutputFactory
 
     public function buildOne(SetTypeDataModel $setType): SetTypeDataOutput
     {
-        return $this->mapper->map($setType, SetTypeDataOutput::class);
+        $output = new SetTypeDataOutput();
+        $output->id = (int) $setType->id;
+        $output->name = $setType->name;
+        $output->colour = $setType->colour;
+        $output->isActive = $setType->isActive;
+        $output->isDefaultType = $setType->isDefaultType;
+
+        return $output;
     }
 }

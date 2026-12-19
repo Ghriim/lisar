@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Domain\Factory\OutputFactory\Training;
 
+use App\Domain\Factory\OutputFactory\Training\WorkoutMovementOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +19,7 @@ final class WorkoutOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutOutputFactory($this->mapper(), $this->setFactory(), $this->clock());
+        $this->factory = new WorkoutOutputFactory($this->setFactory(), new WorkoutMovementOutputFactory(), $this->clock());
     }
 
     public function testItBuildsAWorkoutInProgress(): void

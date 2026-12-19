@@ -8,8 +8,6 @@ use App\Domain\Factory\OutputFactory\Training\RoutineSummaryOutputFactory;
 use App\Tests\CurrentUserTrait;
 use App\Tests\RoutineTreeTrait;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 final class RoutineSummaryOutputFactoryTest extends TestCase
 {
@@ -28,7 +26,7 @@ final class RoutineSummaryOutputFactoryTest extends TestCase
         $empty->id = 2;
         $empty->name = 'Pull';
 
-        $outputs = (new RoutineSummaryOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor())))->buildMany([$push, $empty]);
+        $outputs = (new RoutineSummaryOutputFactory())->buildMany([$push, $empty]);
 
         self::assertSame([1, 'Push', 2], [$outputs[0]->id, $outputs[0]->name, $outputs[0]->movementCount]);
         self::assertSame([2, 'Pull', 0], [$outputs[1]->id, $outputs[1]->name, $outputs[1]->movementCount]);

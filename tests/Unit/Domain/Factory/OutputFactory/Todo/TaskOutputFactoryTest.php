@@ -19,8 +19,6 @@ use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 final class TaskOutputFactoryTest extends TestCase
 {
@@ -30,10 +28,7 @@ final class TaskOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $mapper = new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor());
-
         $this->factory = new TaskOutputFactory(
-            $mapper,
             new CategoryOutputFactory(),
             new TaskXpEvaluator(new ExperienceGainDataModelFactory(), new DayClock(new MockClock(), 'Europe/Paris')),
         );

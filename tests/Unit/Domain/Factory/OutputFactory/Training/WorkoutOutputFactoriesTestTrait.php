@@ -16,18 +16,10 @@ use App\Domain\Factory\OutputFactory\Training\WorkoutSetOutputFactory;
 use App\Infrastructure\Clock\DayClock;
 use DateTimeImmutable;
 use Symfony\Component\Clock\MockClock;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 /** Builds workouts by hand for the workout output factories' tests. */
 trait WorkoutOutputFactoriesTestTrait
 {
-    private function mapper(): ObjectMapperInterface
-    {
-        return new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor());
-    }
-
     /** Today is 2026-09-30, in Paris: a workout finished that day can still be corrected. */
     private function clock(): DayClock
     {
@@ -36,7 +28,7 @@ trait WorkoutOutputFactoriesTestTrait
 
     private function setFactory(): WorkoutSetOutputFactory
     {
-        return new WorkoutSetOutputFactory($this->mapper(), new SetTypeOutputFactory($this->mapper()), new PersonalBestOutputFactory($this->mapper()));
+        return new WorkoutSetOutputFactory(new SetTypeOutputFactory(), new PersonalBestOutputFactory());
     }
 
     private function workout(int $id = 1): WorkoutDataModel

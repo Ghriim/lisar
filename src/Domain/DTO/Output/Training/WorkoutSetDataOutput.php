@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\DTO\Output\Training;
 
-use Symfony\Component\ObjectMapper\Attribute\Map;
-
 /** One set: the measures its movement tracks, null for the others. */
 final class WorkoutSetDataOutput
 {
     public int $id;
 
     /** Always there: an ordinary working set carries the default type. */
-    #[Map(if: false)]
     public SetTypeDataOutput $setType;
 
     public ?int $reps = null;
@@ -33,6 +30,5 @@ final class WorkoutSetDataOutput
      *
      * @var list<PersonalBestDataOutput>
      */
-    #[Map(if: false)]
     public array $personalBests = [];
 }

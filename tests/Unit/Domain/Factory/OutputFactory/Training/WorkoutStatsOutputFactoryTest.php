@@ -77,6 +77,6 @@ final class WorkoutStatsOutputFactoryTest extends TestCase
 
     private function factory(): WorkoutStatsOutputFactory
     {
-        return new WorkoutStatsOutputFactory(new PersonalBestOutputFactory($this->mapper()));
+        return new WorkoutStatsOutputFactory(new PersonalBestOutputFactory());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\Factory\OutputFactory\Training\WorkoutCopyOutputFactory;
+use App\Domain\Factory\OutputFactory\Training\WorkoutMovementOutputFactory;
 use App\Domain\Factory\OutputFactory\Training\WorkoutOutputFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +19,7 @@ final class WorkoutCopyOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new WorkoutCopyOutputFactory(new WorkoutOutputFactory($this->mapper(), $this->setFactory(), $this->clock()));
+        $this->factory = new WorkoutCopyOutputFactory(new WorkoutOutputFactory($this->setFactory(), new WorkoutMovementOutputFactory(), $this->clock()));
     }
 
     public function testItBuildsTheCopyAndNamesWhatWasLeftOut(): void

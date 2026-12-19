@@ -12,15 +12,13 @@ use App\Domain\DTO\Output\Training\RoutineBlockDataOutput;
 use App\Domain\DTO\Output\Training\RoutineDataOutput;
 use App\Domain\DTO\Output\Training\RoutineExerciseDataOutput;
 use App\Domain\DTO\Output\Training\RoutineSetDataOutput;
-use App\Domain\DTO\Output\Training\WorkoutMovementDataOutput;
 use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class RoutineOutputFactory
 {
     public function __construct(
-        private ObjectMapperInterface $mapper,
         private PrescribedLoadEvaluator $prescribedLoadEvaluator,
+        private WorkoutMovementOutputFactory $workoutMovementOutputFactory,
     ) {
     }
 
@@ -30,7 +28,9 @@ final readonly class RoutineOutputFactory
      */
     public function buildOne(RoutineDataModel $routine, array $estimatedOneRepMaxes): RoutineDataOutput
     {
-        $output = $this->mapper->map($routine, RoutineDataOutput::class);
+        $output = new RoutineDataOutput();
+        $output->id = (int) $routine->id;
+        $output->name = $routine->name;
 
         foreach ($routine->blocks as $block) {
             $output->blocks[] = $this->buildBlock($block, $estimatedOneRepMaxes);
@@ -56,7 +56,7 @@ final readonly class RoutineOutputFactory
     {
         $output = new RoutineExerciseDataOutput();
         $output->id = (int) $exercise->id;
-        $output->movement = $this->mapper->map($exercise->movement, WorkoutMovementDataOutput::class);
+        $output->movement = $this->workoutMovementOutputFactory->buildOne($exercise->movement);
         $output->note = $exercise->note;
         $output->restInSeconds = $exercise->restInSeconds;
 

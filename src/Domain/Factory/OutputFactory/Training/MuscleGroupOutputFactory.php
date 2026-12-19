@@ -6,14 +6,9 @@ namespace App\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\DataModel\Training\MuscleGroupDataModel;
 use App\Domain\DTO\Output\Training\MuscleGroupDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class MuscleGroupOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param list<MuscleGroupDataModel> $muscleGroups
      *
@@ -31,6 +26,11 @@ final readonly class MuscleGroupOutputFactory
 
     public function buildOne(MuscleGroupDataModel $muscleGroup): MuscleGroupDataOutput
     {
-        return $this->mapper->map($muscleGroup, MuscleGroupDataOutput::class);
+        $output = new MuscleGroupDataOutput();
+        $output->id = (int) $muscleGroup->id;
+        $output->name = $muscleGroup->name;
+        $output->isActive = $muscleGroup->isActive;
+
+        return $output;
     }
 }

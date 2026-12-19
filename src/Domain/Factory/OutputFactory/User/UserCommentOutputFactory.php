@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\OutputFactory\User;
 
+use App\Domain\DataTransformer\DateDataTransformer;
 use App\Domain\DTO\DataModel\User\UserCommentDataModel;
 use App\Domain\DTO\Output\User\Admin\UserCommentDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class UserCommentOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param UserCommentDataModel[] $comments
      *
@@ -31,6 +27,13 @@ final readonly class UserCommentOutputFactory
 
     public function buildOne(UserCommentDataModel $comment): UserCommentDataOutput
     {
-        return $this->mapper->map($comment, UserCommentDataOutput::class);
+        $output = new UserCommentDataOutput();
+        $output->id = (int) $comment->id;
+        $output->body = $comment->body;
+        $output->authorId = (int) $comment->author->id;
+        $output->authorUsername = $comment->author->username;
+        $output->createdAt = DateDataTransformer::dateToString($comment->createdAt);
+
+        return $output;
     }
 }

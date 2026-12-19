@@ -7,11 +7,10 @@ namespace App\Tests\Unit\Domain\Factory\OutputFactory\Training;
 use App\Domain\DTO\Output\Training\RoutineSetDataOutput;
 use App\Domain\Evaluator\Training\PrescribedLoadEvaluator;
 use App\Domain\Factory\OutputFactory\Training\RoutineOutputFactory;
+use App\Domain\Factory\OutputFactory\Training\WorkoutMovementOutputFactory;
 use App\Tests\CurrentUserTrait;
 use App\Tests\RoutineTreeTrait;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 final class RoutineOutputFactoryTest extends TestCase
 {
@@ -24,7 +23,7 @@ final class RoutineOutputFactoryTest extends TestCase
     {
         parent::setUp();
 
-        $this->factory = new RoutineOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()), new PrescribedLoadEvaluator());
+        $this->factory = new RoutineOutputFactory(new PrescribedLoadEvaluator(), new WorkoutMovementOutputFactory());
     }
 
     public function testItBuildsAnEmptyRoutine(): void

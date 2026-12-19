@@ -23,7 +23,7 @@ final class WorkoutSummaryOutputFactoryTest extends TestCase
         $this->set($this->exercise($first, 21, 1, $pushUp), 31, 0, 15);
         $this->set($this->exercise($last, 22, 0, $pushUp), 32, 0, 12);
 
-        $output = (new WorkoutSummaryOutputFactory($this->mapper()))->buildOne($workout, $this->summary($workout, setCount: 3, personalBestCount: 2));
+        $output = (new WorkoutSummaryOutputFactory())->buildOne($workout, $this->summary($workout, setCount: 3, personalBestCount: 2));
 
         self::assertSame(['Bench press', 'Push-up'], $output->movementNames);
         self::assertSame(3, $output->setCount);
@@ -37,7 +37,7 @@ final class WorkoutSummaryOutputFactoryTest extends TestCase
     public function testItWrapsAPageInTheEnvelope(): void
     {
         $second = $this->workout(2);
-        $page = (new WorkoutSummaryOutputFactory($this->mapper()))->buildPaginated(
+        $page = (new WorkoutSummaryOutputFactory())->buildPaginated(
             [$this->workout(1), $second],
             [2 => $this->summary($second, setCount: 5, personalBestCount: 3)],
             7,

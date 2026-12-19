@@ -6,14 +6,9 @@ namespace App\Domain\Factory\OutputFactory\Training;
 
 use App\Domain\DTO\DataModel\Training\MovementFamilyDataModel;
 use App\Domain\DTO\Output\Training\MovementFamilyDataOutput;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 final readonly class MovementFamilyOutputFactory
 {
-    public function __construct(private ObjectMapperInterface $mapper)
-    {
-    }
-
     /**
      * @param list<MovementFamilyDataModel> $movementFamilies
      *
@@ -31,6 +26,11 @@ final readonly class MovementFamilyOutputFactory
 
     public function buildOne(MovementFamilyDataModel $movementFamily): MovementFamilyDataOutput
     {
-        return $this->mapper->map($movementFamily, MovementFamilyDataOutput::class);
+        $output = new MovementFamilyDataOutput();
+        $output->id = (int) $movementFamily->id;
+        $output->name = $movementFamily->name;
+        $output->isActive = $movementFamily->isActive;
+
+        return $output;
     }
 }

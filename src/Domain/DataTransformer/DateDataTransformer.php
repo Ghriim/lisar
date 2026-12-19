@@ -23,11 +23,13 @@ final readonly class DateDataTransformer
      */
     public const string DAY_FORMAT = 'Y-m-d';
 
+    /** @return ($date is null ? null : string) */
     public static function dateToString(?DateTimeInterface $date): ?string
     {
         return $date?->format(self::FORMAT);
     }
 
+    /** @return ($date is null ? null : string) */
     public static function dateToDayString(?DateTimeInterface $date): ?string
     {
         return $date?->format(self::DAY_FORMAT);

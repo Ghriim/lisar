@@ -9,8 +9,6 @@ use App\Domain\Registry\Todo\TodoStatusRegistry;
 use App\Tests\CurrentUserTrait;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\ObjectMapper\ObjectMapper;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 final class TodoOutputFactoryTest extends TestCase
 {
@@ -21,7 +19,7 @@ final class TodoOutputFactoryTest extends TestCase
         $todo = $this->todoOf($this->anyCurrentUser(), 3, TodoStatusRegistry::ARCHIVED, true);
         $todo->createdAt = new DateTimeImmutable('2026-11-26 10:00:00');
 
-        $factory = new TodoOutputFactory(new ObjectMapper(propertyAccessor: PropertyAccess::createPropertyAccessor()));
+        $factory = new TodoOutputFactory();
         $outputs = $factory->buildMany([$todo]);
 
         self::assertCount(1, $outputs);
