@@ -2,7 +2,7 @@
 
 `/statut` — the « Statut » window, as the System shows a hunter theirs: **a global level, and six
 stats in two groups**, each with its level and how far it is from the next. It is the first
-brick of the gamification — the *RPG* of *Life Is A RPG*. Tasks, habits and workouts earn
+brick of the gamification — the *RPG* of *Life Is A RPG*. Tasks, habits, workouts and books earn
 experience ([below](#what-earns-experience)).
 
 ## The stats
@@ -16,7 +16,7 @@ Six stats, in two groups. A group is only a heading: it has no level of its own.
 
 **Any stat can be fed by anything**: a task or a habit feeds the stat of its category, whichever
 group it is in — a task filed in « Sport » can feed Force. A workout feeds the stats of its
-movements ([below](#a-movements-stats)). The trackers (hydration, weight, sleep, steps) feed no
+movements ([below](#a-movements-stats)), a book feeds Intelligence ([below](#a-book)). The trackers (hydration, weight, sleep, steps) feed no
 stat of their own: a habit kept by a tracker counts as a habit.
 
 **The global level is worked out on the whole experience**, the six stats added up, whatever the
@@ -129,6 +129,23 @@ by what it now holds, with the bases the movements have then. From the next day 
 corrected any more, and what it earned stays. **Deleting a finished workout takes back all it
 earned**, the 50 of Volonté included, whatever its day.
 
+### A book
+
+**A [reading](library.md) earns when it ends**, « Lu » or « Abandonné », **10 per page read to
+Intelligence**:
+
+- **read**: every page of the book, as the catalogue gives them — 300 pages earn 3 000;
+- **abandoned**: the pages up to the one it stopped at — stopped at page 120, it earns 1 200;
+- **read to the end also earns 100 to Volonté**; an abandoned reading does not.
+
+The order of magnitude is the workouts': a 300-page book is about five and a half hours of
+reading, and a workout earns some 600 to 1 000 for an hour. A single base for every book is a
+first version: a base per genre may come.
+
+**A reading's experience follows it at any time**, as a task's does: reopening it takes back what
+it earned, correcting its stopping page earns it again by the new page, ending it again earns by
+what holds then. **Deleting a reading takes back what it earned**, as deleting a workout does.
+
 ### What was earned stays as it was earned
 
 **Experience is fixed when it is earned.** Changing a done task's priority or category, or a
@@ -136,7 +153,7 @@ category's stat, or a movement's base or stats, moves nothing already earned —
 [a workout still being corrected](#a-workout), which earns again. Taking the action back takes back exactly what it
 earned; doing it again earns by what holds then. **Deleting is not taking back**: a done task
 deleted, or a TODO deleted with its tasks, keeps what it earned. A workout is the exception:
-deleting it takes back what it earned.
+deleting it takes back what it earned, and so does a reading.
 
 ## Levels
 

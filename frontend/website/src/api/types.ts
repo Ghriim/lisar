@@ -625,3 +625,32 @@ export interface Status {
     /** Physical, then mental. */
     groups: StatGroup[]
 }
+
+/** A book of the common catalogue: nobody owns it, every reader shares it. */
+export interface Book {
+    id: number
+    title: string
+    author: string
+    pageCount: number
+    coverUrl: string | null
+}
+
+export type ReadingStatus = 'to_read' | 'reading' | 'read' | 'abandoned'
+
+/** One person reading one book. */
+export interface Reading {
+    id: number
+    book: Book
+    status: ReadingStatus
+    /** Where the person is, while « En cours »; null until they say. */
+    currentPage: number | null
+    /** Where it stopped, when « Abandonné ». */
+    stoppedAtPage: number | null
+    startedAt: string | null
+    /** When it was read or abandoned. */
+    endedAt: string | null
+    /** What it earned, ended; what finishing it would earn, open. */
+    experience: number
+    createdAt: string | null
+    updatedAt: string | null
+}

@@ -6,6 +6,7 @@ namespace App\Infrastructure\Persister\Gamification;
 
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
+use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\Gateway\Persister\Gamification\ExperienceGainPersisterGateway;
@@ -38,6 +39,11 @@ final class ExperienceGainPersister extends AbstractBaseMysqlPersister implement
     public function deleteAllForWorkout(WorkoutDataModel $workout): void
     {
         $this->deleteAllWhere('workout', $workout, static fn (ExperienceGainDataModel $gain): bool => $gain->workout === $workout);
+    }
+
+    public function deleteAllForReading(ReadingDataModel $reading): void
+    {
+        $this->deleteAllWhere('reading', $reading, static fn (ExperienceGainDataModel $gain): bool => $gain->reading === $reading);
     }
 
     /** @param callable(ExperienceGainDataModel): bool $isLinked */

@@ -1,5 +1,8 @@
 import { request, setAccessToken } from './client'
 import type {
+    Book,
+    Reading,
+    ReadingStatus,
     HabitPlanning,
     HabitPlanningEntry,
     HabitPlanningEntryPayload,
@@ -520,4 +523,47 @@ export function deleteTaskPlanningEntry(id: number): Promise<void> {
 /** The account's level and stats. */
 export function fetchStatus(): Promise<Status> {
     return request<Status>('/api/me/status')
+}
+
+/** The book catalogue, searched by title or author, by title. */
+export function fetchBooks(search: string, page = 1): Promise<Page<Book>> {
+    const params = new URLSearchParams({ page: String(page) })
+    if (search.trim() !== '') {
+        params.set('search', search.trim())
+    }
+
+    return request<Page<Book>>(`/api/library/books?${params.toString()}`)
+}
+
+/** The whole library: the latest ended, started or added first. */
+export function fetchReadings(): Promise<Reading[]> {
+    return request<Reading[]>('/api/me/readings')
+}
+
+export function createReading(bookId: number, status: ReadingStatus): Promise<Reading> {
+    return request<Reading>('/api/me/readings', { method: 'POST', body: { bookId, status } })
+}
+
+export function updateReadingPage(id: number, currentPage: number | null): Promise<Reading> {
+    return request<Reading>(`/api/me/readings/${id}/page`, { method: 'PUT', body: { currentPage } })
+}
+
+export function startReading(id: number): Promise<Reading> {
+    return request<Reading>(`/api/me/readings/${id}/start`, { method: 'POST' })
+}
+
+export function finishReading(id: number): Promise<Reading> {
+    return request<Reading>(`/api/me/readings/${id}/finish`, { method: 'POST' })
+}
+
+export function abandonReading(id: number, stoppedAtPage: number | null): Promise<Reading> {
+    return request<Reading>(`/api/me/readings/${id}/abandon`, { method: 'POST', body: { stoppedAtPage } })
+}
+
+export function reopenReading(id: number): Promise<Reading> {
+    return request<Reading>(`/api/me/readings/${id}/reopen`, { method: 'POST' })
+}
+
+export function deleteReading(id: number): Promise<void> {
+    return request<void>(`/api/me/readings/${id}`, { method: 'DELETE' })
 }

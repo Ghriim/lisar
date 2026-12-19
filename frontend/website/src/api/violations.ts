@@ -110,6 +110,20 @@ const MESSAGES: Record<string, string> = {
     to_required: 'Le dernier jour est nécessaire.',
     to_invalid: 'Date attendue au format AAAA-MM-JJ.',
     range_invalid: 'Six semaines au plus, dans l’ordre.',
+    book_required: 'Choisis un livre.',
+    book_invalid: 'Choisis un livre.',
+    book_unknown: 'Ce livre n’est pas au catalogue.',
+    book_already_in_library: 'Ce livre est déjà dans ta bibliothèque, à lire ou en cours.',
+    status_required: 'Choisis où le ranger.',
+    status_invalid: 'Un livre s’ajoute à lire ou en cours.',
+    current_page_required: 'La page est nécessaire.',
+    current_page_invalid: 'Une page, à partir de 0.',
+    current_page_beyond_book: 'Le livre n’a pas autant de pages.',
+    stopped_at_page_required: 'La page où tu t’es arrêté est nécessaire.',
+    stopped_at_page_invalid: 'Une page, à partir de 1.',
+    stopped_at_page_beyond_book: 'Avant la dernière page : t’arrêter à la dernière, c’est l’avoir lu.',
+    reading_status_invalid: 'Cette lecture ne le permet pas dans son état : rouvre-la d’abord.',
+    search_too_long: 'Recherche trop longue.',
 }
 
 export function humanise(code: string): string {

@@ -179,3 +179,34 @@
 .titled-card-folded .titled-card-heading {
     margin-bottom: 0;
 }
+
+/* A book's cover at the head of its reading's row, or a plain placeholder in the same frame. */
+.book-cover {
+    width: 32px;
+    height: 46px;
+    object-fit: cover;
+    border: 1px solid var(--row-border);
+    border-radius: var(--radius);
+}
+
+.book-cover-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--seg-off);
+    color: var(--text-off);
+}
+
+/* A reading's progress: the bar, then « 120 / 300 » in the numbers' font. */
+.reading-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reading-progress-count {
+    flex: none;
+    font-family: var(--font-system);
+    font-size: 0.85rem;
+    color: var(--text-done);
+}

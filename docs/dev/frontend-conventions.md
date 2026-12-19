@@ -43,6 +43,7 @@ app — the same action never wears two faces, and two actions never wear the sa
 | `Check` | terminer, cocher | a box ticked and unticked by the same gesture is `CheckToggle`, with `aria-pressed` |
 | `RotateCcw` | rouvrir, réactiver | the undo of `Check`, and of `Archive` |
 | `Eye` | consulter | opens something read-only |
+| `Ban` | abandonner | gives a reading up, at the page it stopped at — which ends it and earns; it is reopened with `RotateCcw` |
 | `Play` | reprendre, démarrer | goes back to something under way, or starts it from its blueprint — a workout from a routine |
 | `Repeat` | refaire | starts something new laid out like a past one — a workout done again |
 | `Copy` | dupliquer | makes a second one of the same, to change on its own — a routine copied |
@@ -52,6 +53,7 @@ app — the same action never wears two faces, and two actions never wear the sa
 | `Settings2` | gérer | opens what is set up around a thing — the habits to keep |
 | `Ellipsis` | options | not an action: opens a menu (`MenuButton`) of what lies around a thing — a tracker's « Historique », « Réglages » |
 | `CalendarDays` | planifier | unfolds the planning of one thing — a habit's days, in « Gérer les habitudes » |
+| `BookOpen` | — | not an action: a book with no cover, in the library; and the library's entry in the menu |
 | `RefreshCw` | — | not an action: marks a habit a tracker keeps, « Validée automatiquement » |
 | `Calendar` | voir le planning | a link (`IconLink`) to the planning page, not an action |
 | `Trash2` | supprimer | **always `variant="danger"`**, red from the start |

@@ -8,6 +8,7 @@ use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionUpdatedEvent;
+use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryCreatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryDeletedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryUpdatedEvent;
@@ -28,6 +29,7 @@ use App\Domain\DTO\Event\Training\WorkoutSetUpdatedEvent;
 use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
 use App\Domain\DTO\Event\User\UserCreatedEvent;
 use App\Infrastructure\EventHandler\Gamification\EarnHabitExperienceEventHandler;
+use App\Infrastructure\EventHandler\Gamification\EarnReadingExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnTaskExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnWorkoutExperienceEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncHydrationHabitsEventHandler;
@@ -75,6 +77,7 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
             HydrationEntryCreatedEvent::class => [SyncHydrationHabitsEventHandler::class],
             HydrationEntryDeletedEvent::class => [SyncHydrationHabitsEventHandler::class],
             HydrationEntryUpdatedEvent::class => [SyncHydrationHabitsEventHandler::class],
+            ReadingUpdatedEvent::class => [EarnReadingExperienceEventHandler::class],
             StepDayCreatedEvent::class => [SyncStepHabitsEventHandler::class],
             StepDayUpdatedEvent::class => [SyncStepHabitsEventHandler::class],
             TaskPlanningEntryCreatedEvent::class => [SyncPlannedTasksEventHandler::class],

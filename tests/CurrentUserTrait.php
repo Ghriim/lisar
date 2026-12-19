@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\Domain\DTO\DataModel\Library\BookDataModel;
+use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\DataModel\Todo\TaskDataModel;
 use App\Domain\DTO\DataModel\Todo\TodoDataModel;
 use App\Domain\DTO\DataModel\Tracking\HydrationDayDataModel;
 use App\Domain\DTO\DataModel\Tracking\HydrationEntryDataModel;
 use App\Domain\DTO\DataModel\Training\WorkoutDataModel;
 use App\Domain\DTO\DataModel\User\UserDataModel;
+use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Registry\Todo\TodoStatusRegistry;
 use App\Domain\Registry\User\UserRoleRegistry;
 
@@ -46,6 +49,22 @@ trait CurrentUserTrait
         $workout->owner = $owner;
 
         return $workout;
+    }
+
+    /** A reading of theirs, of a book of that many pages. */
+    private function readingOf(UserDataModel $owner, string $status = ReadingStatusRegistry::READING, int $pageCount = 300): ReadingDataModel
+    {
+        $book = new BookDataModel();
+        $book->title = 'Dune';
+        $book->author = 'Frank Herbert';
+        $book->pageCount = $pageCount;
+
+        $reading = new ReadingDataModel();
+        $reading->owner = $owner;
+        $reading->book = $book;
+        $reading->status = $status;
+
+        return $reading;
     }
 
     /** A task of theirs, in an active TODO of theirs unless another one is given. */

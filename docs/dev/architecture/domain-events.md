@@ -76,6 +76,7 @@ budget; one test checks the table below against the container. The how is in
 | `HabitSubscriptionUpdatedEvent` | `HabitSubscriptionPersister::update` | `DeleteHabitPlanningEntriesEventHandler`, `CreateDefaultHabitPlanningEntryEventHandler` |
 | `TaskPlanningEntryCreatedEvent` · `TaskPlanningEntryUpdatedEvent` · `TaskPlanningEntryDeletedEvent` | `TaskPlanningEntryPersister` | `SyncPlannedTasksEventHandler` |
 | `TaskUpdatedEvent` | `TaskPersister::update` | `EarnTaskExperienceEventHandler` |
+| `ReadingUpdatedEvent` | `ReadingPersister::update` | `EarnReadingExperienceEventHandler` |
 | `HabitEntryCreatedEvent` · `HabitEntryUpdatedEvent` | `HabitEntryPersister` | `EarnHabitExperienceEventHandler` |
 
 ### What a task earns
@@ -86,6 +87,17 @@ the one reopening it (`reopens`), both read from `completedAt`'s original value.
 to its category's stat, a subtask as much as a task), linked to the task; on `reopens`, it deletes that task's gains in
 one statement. Any other write of the task moves nothing: what was earned stays as it was earned.
 Deleting a done task keeps its gain — the link alone is cleared (`ON DELETE SET NULL`).
+
+### What a reading earns
+
+`ReadingPersister::update` reads the status and the stopping page as they were, and says whether
+the write ends the reading (`ends`) and whether what it earned goes back (`takesBack`). Ending it —
+« Lu » or « Abandonné » — `ends`; reopening it `takesBack`; ending it otherwise than it was — another
+stopping page — does both. `EarnReadingExperienceEventHandler` deletes the reading's gains in one
+statement on `takesBack`, then writes those `ReadingXpEvaluator` gives it on `ends` (10 per page
+read to Intelligence, and read to the end 100 to Volonté), linked to the reading. Starting it or
+moving its page moves nothing. Deleting a reading takes its gains with it (`ON DELETE CASCADE`):
+it could be reopened at any time, so kept gains would let it earn twice.
 
 ### What a habit day earns
 

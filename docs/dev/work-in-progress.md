@@ -100,7 +100,12 @@ day's drinks (`HydrationPanel`).
 ## Next steps
 
 1. Try the planning by hand in a browser, the three kinds together.
-2. Then, to settle with the user: the gamification's gains (above), filters on
+2. The mental side of the gamification, started with the [library](../product/website/library.md):
+   books and readings, earning to Intelligence when a reading ends. Still to come for it: the
+   third-party book API feeding the catalogue (Open Library first, Google Books as a fallback),
+   and the catalogue's back-office page with it. Then the three others the user kept: mental
+   training (mental arithmetic, puzzles, sudoku), the journal, flashcard revision.
+3. Then, to settle with the user: the gamification's gains (above), filters on
    `/todo`, routines shared from the back-office, filtering the planning by kind.
 
 ## Context Claude needs that the repository does not hold

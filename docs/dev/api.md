@@ -30,6 +30,7 @@ values are illustrations.
 - [Category](#category) — 8 routes
 - [Gamification](#gamification) — 1 route
 - [Habits](#habits) — 12 routes
+- [Library](#library) — 9 routes
 - [Planning](#planning) — 12 routes
 - [Todo](#todo) — 16 routes
 - [Tracking](#tracking) — 15 routes
@@ -819,6 +820,321 @@ Use case: `UnsubscribeHabitUseCase`.
 ```
 
 Errors: `404` No such habit, or not subscribed to it.
+
+## Library
+
+### `GET /api/library/books`
+
+👤 `user` · **listBooks** · `BookController` (`App\Infrastructure\Controller\Library\BookController`)
+
+Searching the common book catalogue, by title or author, to add a book to one's library. Paginated: the catalogue will grow with the third-party book API.
+
+Use case: `ListBooksUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `search` | query | string | no | Matched against the title and the author. |
+| `page` | query | integer | no | default `1` |
+| `perPage` | query | integer | no | default `25`, at most `100` |
+
+**`200`** — The matching books, by title, in the paginated envelope.
+
+```json
+{
+    "items": [
+        {
+            "id": 1,
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "pageCount": 712,
+            "coverUrl": null
+        }
+    ],
+    "total": 1,
+    "page": 1,
+    "perPage": 25
+}
+```
+
+Errors: `422` Invalid search or pagination.
+
+### `GET /api/me/readings`
+
+👤 `user` · **listReadings** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+The person's whole library in one call — its four tabs are drawn from it, so switching tabs asks the server nothing. Not paginated: one person's library stays in the hundreds at most.
+
+Use case: `ListReadingsUseCase`.
+
+**`200`** — Every reading of the account, with its book: the latest ended, started or added first. Not paginated.
+
+```json
+[
+    {
+        "id": 1,
+        "book": {
+            "id": 1,
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "pageCount": 712,
+            "coverUrl": null
+        },
+        "status": "reading",
+        "currentPage": 120,
+        "stoppedAtPage": null,
+        "startedAt": "2026-12-13T09:30:00+01:00",
+        "endedAt": null,
+        "experience": 7220,
+        "createdAt": "2026-12-13T09:30:00+01:00",
+        "updatedAt": "2026-12-13T09:30:00+01:00"
+    }
+]
+```
+
+Errors: none beyond the shared ones.
+
+### `POST /api/me/readings`
+
+👤 `user` · **createReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Adding a book of the catalogue to one's library, « À lire » or « En cours ». A book already open in it is refused; one read or abandoned before is read again, as a new reading.
+
+Use case: `CreateReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `bookId` | body | integer | yes | > 0 |
+| `status` | body | string (`to_read` \| `reading`) | yes |  |
+
+**`201`** — The book is in the library, « À lire » or « En cours ».
+
+```json
+{
+    "id": 1,
+    "book": {
+        "id": 1,
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "pageCount": 712,
+        "coverUrl": null
+    },
+    "status": "reading",
+    "currentPage": 120,
+    "stoppedAtPage": null,
+    "startedAt": "2026-12-13T09:30:00+01:00",
+    "endedAt": null,
+    "experience": 7220,
+    "createdAt": "2026-12-13T09:30:00+01:00",
+    "updatedAt": "2026-12-13T09:30:00+01:00"
+}
+```
+
+Errors: `422` Invalid payload, unknown book (`book_unknown`), or a reading of it still open (`book_already_in_library`).
+
+### `DELETE /api/me/readings/{id}`
+
+👤 `user` · **deleteReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Deleting a reading, whatever its status. It takes back what it earned — the database deletes its gains with it — since a reading can be reopened at any time: kept, deleting then adding the book again would earn it twice.
+
+Use case: `DeleteReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+
+**`204`** — Deleted, and what it earned taken back.
+
+No body.
+
+Errors: `404` No such reading on this account.
+
+### `PUT /api/me/readings/{id}/page`
+
+👤 `user` · **updateReadingPage** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Moving the page a reading « En cours » is at. It earns nothing: a reading earns when it ends.
+
+Use case: `UpdateReadingPageUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+| `currentPage` | body | integer | yes | ≥ 0, at most the book's pages |
+
+**`200`** — The reading, at its new page.
+
+```json
+{
+    "id": 1,
+    "book": {
+        "id": 1,
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "pageCount": 712,
+        "coverUrl": null
+    },
+    "status": "reading",
+    "currentPage": 120,
+    "stoppedAtPage": null,
+    "startedAt": "2026-12-13T09:30:00+01:00",
+    "endedAt": null,
+    "experience": 7220,
+    "createdAt": "2026-12-13T09:30:00+01:00",
+    "updatedAt": "2026-12-13T09:30:00+01:00"
+}
+```
+
+Errors: `404` No such reading on this account. · `422` Not « En cours » (`reading_status_invalid`), or a page beyond the book (`current_page_beyond_book`).
+
+### `POST /api/me/readings/{id}/start`
+
+👤 `user` · **startReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Starting a reading « À lire »: « En cours » from that instant. One already started is left as it is.
+
+Use case: `StartReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+
+**`200`** — The reading, « En cours ».
+
+```json
+{
+    "id": 1,
+    "book": {
+        "id": 1,
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "pageCount": 712,
+        "coverUrl": null
+    },
+    "status": "reading",
+    "currentPage": 120,
+    "stoppedAtPage": null,
+    "startedAt": "2026-12-13T09:30:00+01:00",
+    "endedAt": null,
+    "experience": 7220,
+    "createdAt": "2026-12-13T09:30:00+01:00",
+    "updatedAt": "2026-12-13T09:30:00+01:00"
+}
+```
+
+Errors: `404` No such reading on this account. · `422` Ended: reopened, not started (`reading_status_invalid`).
+
+### `POST /api/me/readings/{id}/finish`
+
+👤 `user` · **finishReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Finishing a reading, « À lire » or « En cours »: « Lu » from that instant, every page read. It earns then — its pages to Intelligence, 100 to Volonté. One already read is left as it is.
+
+Use case: `FinishReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+
+**`200`** — The reading, « Lu »: it earned.
+
+```json
+{
+    "id": 1,
+    "book": {
+        "id": 1,
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "pageCount": 712,
+        "coverUrl": null
+    },
+    "status": "read",
+    "currentPage": 712,
+    "stoppedAtPage": null,
+    "startedAt": "2026-12-13T09:30:00+01:00",
+    "endedAt": "2026-12-13T09:30:00+01:00",
+    "experience": 7220,
+    "createdAt": "2026-12-13T09:30:00+01:00",
+    "updatedAt": "2026-12-13T09:30:00+01:00"
+}
+```
+
+Errors: `404` No such reading on this account. · `422` « Abandonné »: reopened first (`reading_status_invalid`).
+
+### `POST /api/me/readings/{id}/abandon`
+
+👤 `user` · **abandonReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Giving a reading up at a page, « À lire » or « En cours »: « Abandonné » from that instant. It earns then, the pages up to that one, to Intelligence. On a reading « Abandonné » already, it corrects the stopping page — reopening and giving up again in one step — and earns again by it.
+
+Use case: `AbandonReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+| `stoppedAtPage` | body | integer | yes | > 0, before the book's last page |
+
+**`200`** — The reading, « Abandonné » at that page: it earned.
+
+```json
+{
+    "id": 1,
+    "book": {
+        "id": 1,
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "pageCount": 712,
+        "coverUrl": null
+    },
+    "status": "abandoned",
+    "currentPage": 300,
+    "stoppedAtPage": 300,
+    "startedAt": "2026-12-13T09:30:00+01:00",
+    "endedAt": "2026-12-13T09:30:00+01:00",
+    "experience": 3000,
+    "createdAt": "2026-12-13T09:30:00+01:00",
+    "updatedAt": "2026-12-13T09:30:00+01:00"
+}
+```
+
+Errors: `404` No such reading on this account. · `422` « Lu »: reopened first (`reading_status_invalid`); or a stopping page not before the book's last (`stopped_at_page_beyond_book`).
+
+### `POST /api/me/readings/{id}/reopen`
+
+👤 `user` · **reopenReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, back at the page it stopped at, and what it earned goes back. One still open is left as it is.
+
+Use case: `ReopenReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+
+**`200`** — The reading, « En cours » again: what it earned taken back.
+
+```json
+{
+    "id": 1,
+    "book": {
+        "id": 1,
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "pageCount": 712,
+        "coverUrl": null
+    },
+    "status": "reading",
+    "currentPage": 120,
+    "stoppedAtPage": null,
+    "startedAt": "2026-12-13T09:30:00+01:00",
+    "endedAt": null,
+    "experience": 7220,
+    "createdAt": "2026-12-13T09:30:00+01:00",
+    "updatedAt": "2026-12-13T09:30:00+01:00"
+}
+```
+
+Errors: `404` No such reading on this account.
 
 ## Planning
 

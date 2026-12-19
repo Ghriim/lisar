@@ -5,6 +5,7 @@ import { SignedInLayout } from './layout/SignedInLayout'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { HabitsPage } from './pages/HabitsPage'
+import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
 import { PlanningPage } from './pages/PlanningPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -48,6 +49,7 @@ export function App() {
                 <Route path="/workouts/:id/complete" element={<WorkoutCompletePage />} />
                 <Route path="/routines/:id" element={<RoutinePage />} />
                 <Route path="/records" element={<RecordsPage />} />
+                <Route path="/bibliotheque" element={<LibraryPage />} />
                 <Route path="/statut" element={<StatusPage />} />
                 <Route path="/statistiques" element={<ComingSoonPage title="Statistiques" />} />
                 <Route path="/messages" element={<ComingSoonPage title="Messages" />} />
