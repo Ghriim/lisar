@@ -71,7 +71,8 @@ As soon as a task is due today or late it moves to « Aujourd'hui » and out of 
 until the day turns: what was done today stays in sight. The done tab is the categories alone.
 
 **On the dashboard** the tasks come from every active TODO, in **three tabs**: **« Favorites »**,
-**« Aujourd'hui »** and **« En retard »**, « Aujourd'hui » open on arrival.
+**« Aujourd'hui »** and **« En retard »**, « Aujourd'hui » open on arrival —
+« Favorites » instead when « Aujourd'hui » is empty and « Favorites » is not.
 
 | Tab | Holds |
 | --- | --- |

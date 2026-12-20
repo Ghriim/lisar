@@ -11,7 +11,8 @@
   the training of the day, then the [habits](habits.md) panel.
 
 The task list here is the same one as on `/todos`, with every window it opens, but across every
-active TODO and in three tabs — « Favorites », « Aujourd'hui » (open on arrival) and « En retard » —
+active TODO and in three tabs — « Favorites », « Aujourd'hui » (open on arrival, or
+« Favorites » when « Aujourd'hui » is empty and it is not) and « En retard » —
 a task showing in each it belongs to ([TODOs](todos.md#what-the-page-shows)). The three come from
 one call.
 

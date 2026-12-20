@@ -54,7 +54,8 @@ const FAILURE = 'Le System ne répond pas. Réessaie dans un instant.'
  */
 export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
     const [view, setView] = useState<View>('open')
-    const [dashboardTab, setDashboardTab] = useState<DashboardTab>('today')
+    // Null until the overview first answers: the tab open on arrival depends on what it holds.
+    const [chosenTab, setDashboardTab] = useState<DashboardTab | null>(null)
     const [panel, setPanel] = useState<Panel>(null)
     const [managingCategories, setManagingCategories] = useState(false)
 
@@ -87,6 +88,12 @@ export function TaskList({ source, title = 'Tâches' }: TaskListProps) {
         today: listed.filter((task) => task.dueDate === day),
         late: listed.filter((task) => task.dueDate !== null && task.dueDate < day),
     }
+    // On arrival, « Aujourd'hui » — unless it is empty and « Favorites » is not. Decided once, on
+    // the first answer, so the tab never moves under the player's feet afterwards.
+    if (null === chosenTab && overview.isSuccess) {
+        setDashboardTab(0 === dashboardTasks.today.length && 0 < dashboardTasks.favorites.length ? 'favorites' : 'today')
+    }
+    const dashboardTab = chosenTab ?? 'today'
     const tabLabel = (label: string, tab: DashboardTab) => {
         if (!overview.isSuccess) {
             return label
