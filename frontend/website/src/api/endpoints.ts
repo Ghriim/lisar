@@ -1,5 +1,7 @@
 import { request, setAccessToken } from './client'
 import type {
+    ArithmeticOverview,
+    ArithmeticSession,
     Book,
     ReadingStatus,
     Shelf,
@@ -618,4 +620,24 @@ export function reopenReading(id: number): Promise<UserBook> {
 
 export function deleteReading(id: number): Promise<void> {
     return request<void>(`/api/me/readings/${id}`, { method: 'DELETE' })
+}
+
+/** The screen of mental arithmetic: each level, open or not, its record; what today earned. */
+export function fetchArithmeticOverview(): Promise<ArithmeticOverview> {
+    return request<ArithmeticOverview>('/api/me/arithmetic')
+}
+
+/** The sessions of mental arithmetic, the latest first, a page at a time. */
+export function fetchArithmeticSessions(page: number): Promise<Page<ArithmeticSession>> {
+    return request<Page<ArithmeticSession>>(`/api/me/arithmetic/sessions?page=${page}`)
+}
+
+/** A session started now at a level, with its first calculation. */
+export function createArithmeticSession(level: number): Promise<ArithmeticSession> {
+    return request<ArithmeticSession>('/api/me/arithmetic/sessions', { method: 'POST', body: { level } })
+}
+
+/** An answer, corrected by the server, which draws the next calculation. */
+export function answerArithmeticQuestion(id: number, answer: number): Promise<ArithmeticSession> {
+    return request<ArithmeticSession>(`/api/me/arithmetic/questions/${id}`, { method: 'PUT', body: { answer } })
 }

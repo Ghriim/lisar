@@ -1732,3 +1732,43 @@ a.icon-button:hover {
         transform: none;
     }
 }
+
+/* Mental arithmetic: the calculation, large, the time left, and the last answer corrected. */
+.arithmetic-expression {
+    margin: calc(var(--step) * 3) 0;
+    font-family: var(--font-system);
+    font-size: 40px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text);
+    word-break: break-word;
+}
+
+.arithmetic-clock {
+    font-family: var(--font-system);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.arithmetic-correction {
+    margin: 0;
+    font-family: var(--font-system);
+    font-size: 14px;
+}
+
+.arithmetic-correction-right {
+    color: var(--success);
+}
+
+.arithmetic-correction-wrong {
+    color: var(--danger);
+}
+
+.arithmetic-result {
+    margin: 0;
+    font-family: var(--font-system);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+}

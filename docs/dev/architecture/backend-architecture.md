@@ -241,6 +241,7 @@ src/
 │   ├── DataTransformer/<Name>DataTransformer.php  # PURE formatters: the format changes, never the concept
 │   ├── Evaluator/[<Perimeter>/]<Concept>Evaluator.php   # works out a new value from its sources (§6.20)
 │   │                                                    #   Gamification/<Source>XpEvaluator.php: what a source earns
+│   ├── Generator/<Perimeter>/<Concept>Generator.php     # draws something new at random, by its rules (§6.22)
 │   ├── Exception/ValidationException.php
 │   └── <Perimeter>/<DomainService>.php            # stateless domain services
 │
@@ -312,6 +313,7 @@ same names everywhere:
 | `Gamification/` | the stats and the level curve, the experience gains, the status; a movement's stats are codes of `StatRegistry` |
 | `Category/` | the categories every domain sorts things into — common ones and personal ones |
 | `Todo/` | tasks; priorities are a registry |
+| `Arithmetic/` | mental arithmetic: the sessions of 60 seconds, their calculations and the answers given; the levels are a registry |
 | `Library/` | the common book catalogue — authors, narrators, publishers, books, their print and audio editions — and each person's library: the books they own an edition of, rate and review, and their readings of them; reading statuses and edition formats are registries |
 | `User/` | accounts, identities, sessions, admin comments |
 
@@ -366,6 +368,7 @@ classes.
 | Domain service | `<Concept>` — **no suffix**, in `Domain/<Aggregate>/` | `SubscriptionEligibility` |
 | Evaluator | `<Concept>Evaluator`, in `Domain/Evaluator/<Perimeter>/` — or at its root when shared | `PrescribedLoadEvaluator` |
 | Experience evaluator | `<Source>XpEvaluator`, in `Domain/Evaluator/Gamification/` | `TaskXpEvaluator` |
+| Generator | `<Concept>Generator`, in `Domain/Generator/<Perimeter>/` | `EquationGenerator` |
 | Controller | `<Aggregate>Controller` | `SubscriptionController` |
 | Console command | `<Verb><Thing>Command` | `ExpireSubscriptionsCommand` |
 | Outbound client | `<Vendor>HttpClient` | `StripeHttpClient` |
@@ -1898,6 +1901,9 @@ Rules:
 - The amounts, bonuses and stat rules are private constants of the evaluator. No other class
   holds an experience figure; one that needs it — an OutputFactory showing `+N XP` — asks the
   evaluator and sums the gains.
+  **One exception**: a figure shown with no source to evaluate — what a level of mental arithmetic
+  earns per right answer, its daily ceiling — is a public constant of its evaluator
+  (`ArithmeticXpEvaluator::AMOUNT_BY_LEVEL`, `DAILY_CEILING`), read from there and never copied.
 - Building the gain data model is not its job: it hands owner, stat, amount and instant to
   `ExperienceGainDataModelFactory`, one `buildFor<Source>()` per source, which links the gain to
   what earned it.
@@ -1941,6 +1947,27 @@ Rules:
   the night's duration is `DurationEvaluator::evaluate()` — or, when it is its construction rule,
   its factory's.
 - Its factory is tested on its own, like a domain service: unit tests, the rule's every branch.
+
+### 6.22 Generators
+
+**A Generator draws something new at random, by its rules**: what comes out is not worked out
+from sources — an Evaluator's job (§6.20) — but chosen by chance within the bounds the rules set,
+and then shaped to obey them. A calculation to solve at a level of mental arithmetic
+(`EquationGenerator`): operations, numbers, parentheses, a result that is whole or has one decimal.
+
+`Domain/Generator/<Perimeter>/<Concept>Generator.php`, `final readonly`, **one public method,
+`generate()`**, taking what the draw depends on and answering what it drew. Its rules — ranges,
+operations, how many tries — are its private constants, or read from the perimeter's registry when
+others need them too.
+
+- **Chance is injected, never called.** It takes PHP's `Random\Randomizer` in its constructor —
+  never `rand()`, `mt_rand()`, `random_int()` or `shuffle()` —, so a test hands it one seeded with
+  `Random\Engine\Mt19937` and gets the same draw every time.
+- **It answers a data model through its factory, or a value object through its**, like an
+  Evaluator: building is not its job.
+- It decides what is drawn, never when: whether to draw is its caller's call.
+- Tested on its own, like a domain service: unit tests, many draws of a seeded randomizer, each
+  checked against every rule — not one expected value.
 
 ---
 

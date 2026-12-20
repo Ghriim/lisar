@@ -31,6 +31,7 @@ Below it, aligned at the top — the screens the app is for:
 | Entraînements | dumbbell | `/workouts` | the [workouts](workouts.md): the one in progress, the history, the [routines](routines.md) |
 | Records | trophy | `/records` | the [personal bests](records.md) |
 | Bibliothèque | book | `/bibliotheque` | the [library](library.md): the books read, being read, given up on or meant to be read |
+| Calcul mental | calculator | `/calcul-mental` | the [mental arithmetic](arithmetic.md): sessions of 60 seconds, five levels |
 | Statistiques | chart | `/statistiques` | empty |
 
 At the bottom — everything around them:

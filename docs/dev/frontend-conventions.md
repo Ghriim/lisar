@@ -56,6 +56,8 @@ app — the same action never wears two faces, and two actions never wear the sa
 | `Ellipsis` | options | not an action: opens a menu (`MenuButton`) of what lies around a thing — a tracker's « Historique », « Réglages » |
 | `CalendarDays` | planifier | unfolds the planning of one thing — a habit's days, in « Gérer les habitudes » |
 | `BookOpen` | — | not an action: a book with no cover, in the library; and the library's entry in the menu |
+| `Calculator` | — | not an action: the entry of mental arithmetic in the menu |
+| `Lock` | — | not an action: a level of mental arithmetic not open yet, beside what opens it |
 | `RefreshCw` | — | not an action: marks a habit a tracker keeps, « Validée automatiquement » |
 | `Calendar` | voir le planning | a link (`IconLink`) to the planning page, not an action |
 | `Trash2` | supprimer | **always `variant="danger"`**, red from the start |

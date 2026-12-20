@@ -21,3 +21,6 @@ services:
 
     Psr\Clock\ClockInterface: '@Symfony\Component\Clock\NativeClock'
     Symfony\Component\Clock\NativeClock: ~
+
+    # Chance, for the generators (§6.22): seeded in their tests, by the system everywhere else.
+    Random\Randomizer: ~

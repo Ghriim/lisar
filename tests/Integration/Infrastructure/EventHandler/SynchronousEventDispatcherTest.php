@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Infrastructure\EventHandler;
 
+use App\Domain\DTO\Event\Arithmetic\ArithmeticQuestionUpdatedEvent;
 use App\Domain\DTO\Event\Habits\HabitEntryCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionCreatedEvent;
@@ -31,6 +32,7 @@ use App\Domain\DTO\Event\Training\WorkoutSetDeletedEvent;
 use App\Domain\DTO\Event\Training\WorkoutSetUpdatedEvent;
 use App\Domain\DTO\Event\Training\WorkoutUpdatedEvent;
 use App\Domain\DTO\Event\User\UserCreatedEvent;
+use App\Infrastructure\EventHandler\Gamification\EarnArithmeticExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnHabitExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnReadingExperienceEventHandler;
 use App\Infrastructure\EventHandler\Gamification\EarnTaskExperienceEventHandler;
@@ -82,6 +84,7 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
             HydrationEntryDeletedEvent::class => [SyncHydrationHabitsEventHandler::class],
             HydrationEntryUpdatedEvent::class => [SyncHydrationHabitsEventHandler::class],
             ReadingUpdatedEvent::class => [EarnReadingExperienceEventHandler::class],
+            ArithmeticQuestionUpdatedEvent::class => [EarnArithmeticExperienceEventHandler::class],
             UserBookCreatedEvent::class => [RefreshBookRatingEventHandler::class],
             UserBookDeletedEvent::class => [RefreshBookRatingEventHandler::class],
             UserBookUpdatedEvent::class => [RefreshBookRatingEventHandler::class],

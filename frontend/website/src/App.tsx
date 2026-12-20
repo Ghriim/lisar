@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/useAuth'
 import { Loader } from './components'
 import { SignedInLayout } from './layout/SignedInLayout'
+import { ArithmeticPage } from './pages/ArithmeticPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { HabitsPage } from './pages/HabitsPage'
@@ -52,6 +53,7 @@ export function App() {
                 <Route path="/records" element={<RecordsPage />} />
                 <Route path="/bibliotheque" element={<LibraryPage />} />
                 <Route path="/bibliotheque/:id" element={<BookPage />} />
+                <Route path="/calcul-mental" element={<ArithmeticPage />} />
                 <Route path="/statut" element={<StatusPage />} />
                 <Route path="/statistiques" element={<ComingSoonPage title="Statistiques" />} />
                 <Route path="/messages" element={<ComingSoonPage title="Messages" />} />

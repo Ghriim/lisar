@@ -27,6 +27,7 @@ values are illustrations.
 
 ## Contents
 
+- [Arithmetic](#arithmetic) — 4 routes
 - [Category](#category) — 8 routes
 - [Gamification](#gamification) — 1 route
 - [Habits](#habits) — 12 routes
@@ -36,6 +37,166 @@ values are illustrations.
 - [Tracking](#tracking) — 15 routes
 - [Training](#training) — 76 routes
 - [User](#user) — 14 routes
+
+## Arithmetic
+
+### `GET /api/me/arithmetic`
+
+👤 `user` · **getArithmeticOverview** · `ArithmeticController` (`App\Infrastructure\Controller\Arithmetic\ArithmeticController`)
+
+The screen of mental arithmetic for the caller: each level, open or not, and its record; what today has earned.
+
+Use case: `GetArithmeticOverviewUseCase`.
+
+**`200`** — The five levels, in order: open or not — level 1 always, the next once the one before had `unlockThreshold` right answers in one session —, the `record` there (the most right answers in one session, `null` never played) and what a right answer earns; the length of a session in seconds; what mental arithmetic earned today, and the day's ceiling.
+
+```json
+{
+    "levels": [
+        {
+            "level": 1,
+            "isUnlocked": true,
+            "record": 18,
+            "experiencePerRightAnswer": 2
+        },
+        {
+            "level": 2,
+            "isUnlocked": true,
+            "record": 9,
+            "experiencePerRightAnswer": 4
+        },
+        {
+            "level": 3,
+            "isUnlocked": false,
+            "record": null,
+            "experiencePerRightAnswer": 7
+        }
+    ],
+    "unlockThreshold": 15,
+    "sessionSeconds": 60,
+    "experienceToday": 340,
+    "experienceCeiling": 1000
+}
+```
+
+Errors: none beyond the shared ones.
+
+### `GET /api/me/arithmetic/sessions`
+
+👤 `user` · **listArithmeticSessions** · `ArithmeticController` (`App\Infrastructure\Controller\Arithmetic\ArithmeticController`)
+
+The history of mental arithmetic: the caller's sessions, the latest first, a page at a time, each with what it earned.
+
+Use case: `ListArithmeticSessionsUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `page` | query | integer | no | default `1` |
+| `perPage` | query | integer | no | default `25`, at most `100` |
+
+**`200`** — The sessions, the latest started first, in the paginated envelope; `correction` and `question` are always `null` here.
+
+```json
+{
+    "items": [
+        {
+            "id": 2,
+            "level": 2,
+            "startedAt": "2026-12-19T19:00:00+01:00",
+            "endsAt": "2026-12-19T19:01:00+01:00",
+            "rightAnswerCount": 9,
+            "answerCount": 11,
+            "experience": 36,
+            "correction": null,
+            "question": null
+        }
+    ],
+    "total": 2,
+    "page": 1,
+    "perPage": 25
+}
+```
+
+Errors: `422` Invalid page or perPage (`page_invalid`, `per_page_invalid`).
+
+### `POST /api/me/arithmetic/sessions`
+
+👤 `user` · **createArithmeticSession** · `ArithmeticController` (`App\Infrastructure\Controller\Arithmetic\ArithmeticController`)
+
+Starting a session of mental arithmetic at a level open to the caller: its 60 seconds count from now, and its first calculation comes with it.
+
+Use case: `CreateArithmeticSessionUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `level` | body | integer | yes | 1 to 5, open to the caller |
+
+**`201`** — The session, started now, with its first calculation in `question` — its result kept back.
+
+```json
+{
+    "id": 3,
+    "level": 2,
+    "startedAt": "2026-12-20T18:00:00+01:00",
+    "endsAt": "2026-12-20T18:01:00+01:00",
+    "rightAnswerCount": 0,
+    "answerCount": 0,
+    "experience": 0,
+    "correction": null,
+    "question": {
+        "id": 42,
+        "expression": "7 × 8",
+        "answer": null,
+        "givenAnswer": null,
+        "isRight": null
+    }
+}
+```
+
+Errors: `422` No level (`level_required`), not one of the five (`level_invalid`), or not open yet (`level_locked`).
+
+### `PUT /api/me/arithmetic/questions/{id}`
+
+👤 `user` · **updateArithmeticQuestion** · `ArithmeticController` (`App\Infrastructure\Controller\Arithmetic\ArithmeticController`)
+
+Answering a calculation of a session in progress: the server corrects it — right when it is the result, to the tenth — and draws the next. A right answer earns, by the level, to Esprit, within the day's ceiling; a wrong one costs the time it took.
+
+Use case: `UpdateArithmeticQuestionUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+| `answer` | body | number | yes | 0 to 100 000; a decimal at level 5 — the website sends `3.5` for « 3,5 » |
+
+**`200`** — The session as it stands: `correction`, the calculation just answered, with its result and the answer given; `question`, the next one.
+
+```json
+{
+    "id": 3,
+    "level": 2,
+    "startedAt": "2026-12-20T18:00:00+01:00",
+    "endsAt": "2026-12-20T18:01:00+01:00",
+    "rightAnswerCount": 1,
+    "answerCount": 1,
+    "experience": 4,
+    "correction": {
+        "id": 42,
+        "expression": "7 × 8",
+        "answer": 56,
+        "givenAnswer": 56,
+        "isRight": true
+    },
+    "question": {
+        "id": 43,
+        "expression": "64 − 27",
+        "answer": null,
+        "givenAnswer": null,
+        "isRight": null
+    }
+}
+```
+
+Errors: `404` No such calculation on this account. · `422` No answer (`answer_required`, `answer_invalid`), a calculation answered already (`question_already_answered`), or its session over (`session_over`).
 
 ## Category
 

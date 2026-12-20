@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Factory\DataModelFactory\Gamification;
 
+use App\Domain\DTO\DataModel\Arithmetic\ArithmeticQuestionDataModel;
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
@@ -49,6 +50,15 @@ final readonly class ExperienceGainDataModelFactory
         $gain = $this->build($stat, $amount, $earnedAt);
         $gain->owner = $reading->userBook->owner;
         $gain->reading = $reading;
+
+        return $gain;
+    }
+
+    public function buildForArithmeticQuestion(ArithmeticQuestionDataModel $question, string $stat, int $amount, DateTimeImmutable $earnedAt): ExperienceGainDataModel
+    {
+        $gain = $this->build($stat, $amount, $earnedAt);
+        $gain->owner = $question->session->owner;
+        $gain->arithmeticQuestion = $question;
 
         return $gain;
     }

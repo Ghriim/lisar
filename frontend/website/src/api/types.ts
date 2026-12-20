@@ -749,3 +749,47 @@ export interface UserBook {
     createdAt: string | null
     updatedAt: string | null
 }
+
+/** A level of mental arithmetic, for the person: open or not, their record, what a right answer earns. */
+export interface ArithmeticLevel {
+    level: number
+    isUnlocked: boolean
+    /** The most right answers in one session there; null when never played. */
+    record: number | null
+    experiencePerRightAnswer: number
+}
+
+/** The screen of mental arithmetic: the five levels, and what today earned against the ceiling. */
+export interface ArithmeticOverview {
+    levels: ArithmeticLevel[]
+    /** Right answers in one session at a level that open the next. */
+    unlockThreshold: number
+    sessionSeconds: number
+    experienceToday: number
+    experienceCeiling: number
+}
+
+/** A calculation: to solve — its result kept back —, or answered. */
+export interface ArithmeticQuestion {
+    id: number
+    /** As shown: « (12 + 7) × 3 », « 12,5 + 3 ». */
+    expression: string
+    answer: number | null
+    givenAnswer: number | null
+    isRight: boolean | null
+}
+
+/** A session of 60 seconds at one level, as it stands. */
+export interface ArithmeticSession {
+    id: number
+    level: number
+    startedAt: string
+    endsAt: string
+    rightAnswerCount: number
+    answerCount: number
+    experience: number
+    /** The calculation just answered, corrected; null when none was. */
+    correction: ArithmeticQuestion | null
+    /** The calculation to solve now; null in the history. */
+    question: ArithmeticQuestion | null
+}

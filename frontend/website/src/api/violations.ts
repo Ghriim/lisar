@@ -135,6 +135,13 @@ const MESSAGES: Record<string, string> = {
     shelf_invalid: 'Cette étagère n’existe plus.',
     reading_status_invalid: 'Cette lecture ne le permet pas dans son état : rouvre-la d’abord.',
     search_too_long: 'Recherche trop longue.',
+    level_required: 'Choisis un niveau.',
+    level_invalid: 'Ce niveau n’existe pas.',
+    level_locked: 'Ce niveau n’est pas encore débloqué.',
+    answer_required: 'Ta réponse est nécessaire.',
+    answer_invalid: 'Un nombre, à partir de 0.',
+    question_already_answered: 'Ce calcul a déjà sa réponse.',
+    session_over: 'Le temps est écoulé.',
 }
 
 export function humanise(code: string): string {

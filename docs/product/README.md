@@ -8,6 +8,7 @@ it.
 website/   what people use          login · register · navigation · dashboard · tasks · hydration
                                     weight · sleep · steps · habits · workouts · routines · records
                                     planning · status · habit-catalog · library · book
+                                    arithmetic
 admin/     the back-office          login · dashboard · accounts · categories
                                     hydration-presets · habits · equipments · muscles · movements
                                     set-types · icons

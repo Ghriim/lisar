@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\DTO\DataModel\Gamification;
 
+use App\Domain\DTO\DataModel\Arithmetic\ArithmeticQuestionDataModel;
 use App\Domain\DTO\DataModel\DataModelInterface;
 use App\Domain\DTO\DataModel\Habits\HabitEntryDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
@@ -20,7 +21,7 @@ use Doctrine\ORM\Mapping as ORM;
  * its gain, and nothing else ever takes experience away.
  *
  * A gain points at what earned it — a done task, a kept habit day, a finished workout, an ended
- * reading — so that taking the action back takes back exactly that gain. Deleting a task or a
+ * reading, a calculation answered right — so that taking the action back takes back exactly that gain. Deleting a task or a
  * habit day keeps the gain: what was done was done, and the link alone is cleared. Deleting a
  * workout or a reading takes its gains with it.
  */
@@ -69,6 +70,12 @@ class ExperienceGainDataModel implements DataModelInterface
     #[ORM\ManyToOne(targetEntity: ReadingDataModel::class)]
     #[ORM\JoinColumn(name: 'reading_id', nullable: true, onDelete: 'CASCADE')]
     public ?ReadingDataModel $reading = null;
+
+    // The calculation of mental arithmetic answered right that earned it; null when it came from
+    // something else.
+    #[ORM\ManyToOne(targetEntity: ArithmeticQuestionDataModel::class)]
+    #[ORM\JoinColumn(name: 'arithmetic_question_id', nullable: true, onDelete: 'CASCADE')]
+    public ?ArithmeticQuestionDataModel $arithmeticQuestion = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     public ?DateTimeImmutable $createdAt = null;

@@ -79,6 +79,7 @@ budget; one test checks the table below against the container. The how is in
 | `ReadingUpdatedEvent` | `ReadingPersister::update` | `EarnReadingExperienceEventHandler` |
 | `UserBookCreatedEvent` · `UserBookUpdatedEvent` · `UserBookDeletedEvent` | `UserBookPersister` | `RefreshBookRatingEventHandler` |
 | `HabitEntryCreatedEvent` · `HabitEntryUpdatedEvent` | `HabitEntryPersister` | `EarnHabitExperienceEventHandler` |
+| `ArithmeticQuestionUpdatedEvent` | `ArithmeticQuestionPersister::update` | `EarnArithmeticExperienceEventHandler` |
 
 ### What a task earns
 
@@ -102,6 +103,18 @@ moving its position moves nothing, and so does changing an open reading's editio
 keeps the edition it was read in, and cannot change it. Deleting a reading takes its gains with it (`ON
 DELETE CASCADE`): it could be reopened at any time, so kept gains would let it earn twice. Taking a
 book out of the library deletes its readings, and their gains, the same way: nothing is raised.
+
+### What mental arithmetic earns
+
+`ArithmeticQuestionPersister::update` says whether the write answers the calculation right
+(`answersRight`), from `isRight`'s original value: a calculation takes one answer, so it earns
+once. `EarnArithmeticExperienceEventHandler` then writes the gain `ArithmeticXpEvaluator` gives it —
+by the session's level, 2, 4, 7, 12 or 20, to Esprit —, linked to the calculation. The evaluator
+reads what mental arithmetic earned that day, in `Europe/Paris`, and keeps within 1 000: the answer
+that reaches the ceiling earns what is left, those past it nothing. A wrong answer moves nothing,
+without a query. Nothing takes a gain back: an answer is never changed. The session is updated
+after its calculation, in `UpdateArithmeticQuestionUseCase`: flushed first, its write would carry
+the calculation's with it, and the persister would no longer see it unanswered.
 
 ### A book's readers' rating
 
