@@ -5,6 +5,7 @@ import type { Reading, UserBook } from '../../api/types'
 import { humanise } from '../../api/violations'
 import { Alert, Chip, ConfirmDialog, DefinitionList, IconButton, ListItem, Row, SectionHeading, Stack } from '../../components'
 import { useDeleteReading, useDeleteUserBook, useReopenReading } from './queries'
+import { ShelfPicker } from './ShelfPicker'
 import { authorsOf, collectionOf, communityRatingOf, editionOf, formatDate, formatExperience, formatPosition, isOpen, lengthOf, narratorsOf, secondaryGenresOf, seriesOf, STATUS_LABELS } from './readingFormat'
 
 interface UserBookDetailsProps {
@@ -21,7 +22,8 @@ type Confirming = { kind: 'book' } | { kind: 'reading'; reading: Reading }
 
 /**
  * Everything about a book of the library, filled in or not, and its readings, the latest first.
- * From here: change the edition, rate and review it; read it again once its readings are ended;
+ * From here: change the edition, rate and review it; put it on the person's shelves, or a new one;
+ * read it again once its readings are ended;
  * reopen or delete a reading — not the last, which goes with the book —; take the book out of the
  * library, which asks first.
  */
@@ -66,6 +68,9 @@ export function UserBookDetails({ userBook, onEdit, onReadAgain, onDone }: UserB
                 {!anyOpen && <IconButton icon={Repeat} label="Relire" subject={title} variant="primary" onClick={onReadAgain} />}
                 <IconButton icon={BookMinus} label="Retirer de la bibliothèque" subject={title} variant="danger" onClick={() => setConfirming({ kind: 'book' })} />
             </Row>
+
+            <SectionHeading id="user-book-shelves" title="Étagères" />
+            <ShelfPicker userBook={userBook} />
 
             <SectionHeading id="user-book-readings" title={userBook.readings.length > 1 ? `Lectures · ${userBook.readings.length}` : 'Lecture'} />
             {userBook.readings.map((reading) => {
@@ -118,7 +123,7 @@ export function UserBookDetails({ userBook, onEdit, onReadAgain, onDone }: UserB
             {confirming?.kind === 'book' && (
                 <ConfirmDialog
                     title="Retirer de la bibliothèque"
-                    question={`« ${title} » quitte ta bibliothèque avec ses lectures, sa note et sa critique ; l’expérience qu’elles t’ont rapportée t’est reprise.`}
+                    question={`« ${title} » quitte ta bibliothèque et ses étagères avec ses lectures, sa note et sa critique ; l’expérience qu’elles t’ont rapportée t’est reprise.`}
                     confirmLabel="Retirer"
                     onCancel={() => setConfirming(null)}
                     onConfirm={() => removeBook.mutate(userBook.id, { onSuccess: onDone })}

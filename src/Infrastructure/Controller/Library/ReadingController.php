@@ -10,6 +10,7 @@ use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Infrastructure\Controller\AbstractBaseController;
 use App\Infrastructure\HttpKernel\Attribute\MapDataInput;
 use App\UseCase\Library\AbandonReadingUseCase;
+use App\UseCase\Library\AcquireReadingUseCase;
 use App\UseCase\Library\DeleteReadingUseCase;
 use App\UseCase\Library\FinishReadingUseCase;
 use App\UseCase\Library\ReopenReadingUseCase;
@@ -54,6 +55,16 @@ final class ReadingController extends AbstractBaseController
         UpdateReadingPositionUseCase $useCase,
     ): JsonResponse {
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
+    }
+
+    #[Route('/api/me/readings/{id}/acquire', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
+    #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
+    #[OA\Response(response: Response::HTTP_OK, description: 'The book is had: the reading, « À lire ».', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
+    #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such reading on this account.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Neither « Envie » nor « À lire ».')]
+    public function acquireReading(int $id, AcquireReadingUseCase $useCase): JsonResponse
+    {
+        return new JsonResponse($useCase->execute($this->getCurrentUser(), $id));
     }
 
     #[Route('/api/me/readings/{id}/start', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]

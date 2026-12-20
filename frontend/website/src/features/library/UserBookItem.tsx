@@ -1,11 +1,11 @@
-import { Ban, Check, Eye, Pencil, Play } from 'lucide-react'
+import { Ban, Check, Eye, PackageCheck, Pencil, Play } from 'lucide-react'
 import { ApiError } from '../../api/client'
 import type { Reading, UserBook } from '../../api/types'
 import { humanise } from '../../api/violations'
 import { Chip, IconButton, ListItem, ProgressBar } from '../../components'
 import { BookCover } from './BookCover'
-import { useFinishReading, useStartReading } from './queries'
-import { authorsOf, communityRatingOf, editionOf, formatDate, formatExperience, formatLength, formatPosition, isOpen, lengthOf, progressOf, shownReading } from './readingFormat'
+import { useAcquireReading, useFinishReading, useStartReading } from './queries'
+import { authorsOf, communityRatingOf, editionOf, formatDate, formatExperience, formatLength, formatPosition, isInHand, lengthOf, progressOf, shownReading } from './readingFormat'
 
 interface UserBookItemProps {
     userBook: UserBook
@@ -21,9 +21,11 @@ interface UserBookItemProps {
  * A book of the library as a line, in the edition its reading is read in — pages on paper, time in
  * audio: the cover, the title and the authors, then what the reading it
  * is shown by calls for — the progress and the ways to end it while open, the date and what it
- * earned once ended — the readers' rating, once anyone gave one, and the person's own, once given.
+ * earned once ended, the ways to have it or start it while wanted — the readers' rating, once anyone
+ * gave one, the person's own, once given, and its shelves.
  */
 export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: UserBookItemProps) {
+    const acquire = useAcquireReading()
     const start = useStartReading()
     const finish = useFinishReading()
     const reading = shownReading(userBook)
@@ -31,9 +33,9 @@ export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: Us
     const isAudio = edition.format === 'audio'
     const title = userBook.book.title
 
-    const failure = [start.error, finish.error].find((one) => one !== null)
+    const failure = [acquire.error, start.error, finish.error].find((one) => one !== null)
     const error = failure instanceof ApiError ? humanise(failure.violationsFor('status')[0] ?? failure.code ?? 'action_failed') : null
-    const busy = start.isPending || finish.isPending
+    const busy = acquire.isPending || start.isPending || finish.isPending
     const endedOn = formatDate(reading.endedAt)
 
     return (
@@ -60,9 +62,12 @@ export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: Us
                         </>
                     )}
                     {isAudio && <Chip>Audio</Chip>}
-                    {reading.status === 'to_read' && <Chip>{formatLength(edition)}</Chip>}
+                    {(reading.status === 'to_read' || reading.status === 'wishlist') && <Chip>{formatLength(edition)}</Chip>}
                     {userBook.book.ratingAverage !== null && <Chip>★ {communityRatingOf(userBook.book)}</Chip>}
                     {userBook.rating !== null && <Chip>Ma note {userBook.rating} / 10</Chip>}
+                    {userBook.shelves.map((shelf) => (
+                        <Chip key={shelf.id}>{shelf.name}</Chip>
+                    ))}
                 </>
             }
             footer={
@@ -83,7 +88,10 @@ export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: Us
             }
             actions={
                 <>
-                    {reading.status === 'to_read' && (
+                    {reading.status === 'wishlist' && (
+                        <IconButton icon={PackageCheck} label="Je l’ai" subject={title} variant="primary" disabled={busy} onClick={() => acquire.mutate(reading.id)} />
+                    )}
+                    {(reading.status === 'to_read' || reading.status === 'wishlist') && (
                         <IconButton icon={Play} label="Commencer" subject={title} disabled={busy} onClick={() => start.mutate(reading.id)} />
                     )}
                     {reading.status === 'reading' && (
@@ -94,7 +102,7 @@ export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: Us
                             onClick={() => onNotePosition(userBook, reading)}
                         />
                     )}
-                    {isOpen(reading) && (
+                    {isInHand(reading) && (
                         <>
                             <IconButton icon={Check} label="Terminer" subject={title} variant="primary" disabled={busy} onClick={() => finish.mutate(reading.id)} />
                             <IconButton icon={Ban} label="Abandonner" subject={title} disabled={busy} onClick={() => onAbandon(userBook, reading)} />

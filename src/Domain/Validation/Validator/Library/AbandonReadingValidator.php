@@ -15,8 +15,9 @@ use App\Domain\Validation\Constraint\Library\StoppingPositionInEditionConstraint
 use App\Domain\Validation\Validator\AbstractBaseValidator;
 
 /**
- * What `AbandonReadingUseCase` checks before it acts: that the reading is the caller's, open — or
- * « Abandonné » already, its stopping page being corrected: « Lu » is reopened first — and that it
+ * What `AbandonReadingUseCase` checks before it acts: that the reading is the caller's, « À lire » or
+ * « En cours » — or « Abandonné » already, its stopping page being corrected: « Lu » is reopened
+ * first, « Envie » is had first — and that it
  * stops before the end of its edition.
  *
  * @extends AbstractBaseValidator<AbandonReadingDataInput>
@@ -36,7 +37,7 @@ final readonly class AbandonReadingValidator extends AbstractBaseValidator
         }
 
         $violations = $this->getViolations($input);
-        $violations = ReadingInStatusConstraint::validate($reading, [...ReadingStatusRegistry::OPEN, ReadingStatusRegistry::ABANDONED], $violations);
+        $violations = ReadingInStatusConstraint::validate($reading, [...ReadingStatusRegistry::IN_HAND, ReadingStatusRegistry::ABANDONED], $violations);
         $violations = StoppingPositionInEditionConstraint::validate($input->stoppedAtPosition, $reading->edition, $violations);
 
         if (false === empty($violations)) {

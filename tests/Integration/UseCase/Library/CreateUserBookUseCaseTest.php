@@ -73,6 +73,19 @@ final class CreateUserBookUseCaseTest extends KernelTestCase
         self::assertSame([null, null], [$output->rating, $output->review]);
     }
 
+    /** Wanted, not had yet: in the edition aimed at, nothing started. */
+    public function testItAddsABookWanted(): void
+    {
+        $output = $this->useCase->execute($this->alice(), new CreateUserBookDataInput(
+            $this->bookId(BookFixtures::CLEAN_CODE),
+            $this->editionId(BookFixtures::CLEAN_CODE_PEARSON),
+            ReadingStatusRegistry::WISHLIST,
+        ));
+
+        self::assertSame([ReadingStatusRegistry::WISHLIST, null], [$this->latestReading($output)->status, $this->latestReading($output)->startedAt]);
+        self::assertSame(ReadingStatusRegistry::WISHLIST, $this->reread($this->latestReading($output)->id)?->status);
+    }
+
     /** Read before or not, a book is in the library once: it is read again from its own window. */
     public function testItRefusesABookAlreadyInTheLibrary(): void
     {

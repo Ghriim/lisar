@@ -8,8 +8,10 @@ use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\Evaluator\Gamification\ReadingXpEvaluator;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
 use App\Domain\Factory\DataModelFactory\Library\BookDataModelFactory;
+use App\Domain\Factory\DataModelFactory\Library\ShelfDataModelFactory;
 use App\Domain\Factory\OutputFactory\Library\BookOutputFactory;
 use App\Domain\Factory\OutputFactory\Library\ReadingOutputFactory;
+use App\Domain\Factory\OutputFactory\Library\ShelfOutputFactory;
 use App\Domain\Factory\OutputFactory\Library\UserBookOutputFactory;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Infrastructure\Clock\DayClock;
@@ -50,6 +52,7 @@ final class UserBookOutputFactoryTest extends TestCase
         $output = $this->factory()->buildMany([$userBook])[0];
 
         self::assertSame([3, 7, 'Long, mais.'], [$output->id, $output->rating, $output->review]);
+        self::assertSame([], $output->shelves);
         self::assertSame(['Dune', ['Frank Herbert'], 1], [$output->book->title, array_map(static fn ($author): string => $author->name, $output->book->authors), count($output->book->editions)]);
         self::assertSame(
             [1, 'print', 'Robert Laffont', '9782221030101', 300, null, 'https://covers.example/dune.jpg'],
@@ -61,6 +64,18 @@ final class UserBookOutputFactoryTest extends TestCase
             [1, ReadingStatusRegistry::ABANDONED, 120, 120, '2026-11-01T20:00:00+00:00', '2026-11-20T21:00:00+00:00', 1200, '2026-10-30T08:00:00+00:00', null],
             [$reading->editionId, $reading->status, $reading->currentPosition, $reading->stoppedAtPosition, $reading->startedAt, $reading->endedAt, $reading->experience, $reading->createdAt, $reading->updatedAt],
         );
+    }
+
+    public function testItCarriesTheShelvesTheBookIsOn(): void
+    {
+        $userBook = $this->readingOf($this->anyCurrentUser())->userBook;
+        $shelf = (new ShelfDataModelFactory())->build($userBook->owner, 'Classiques');
+        $shelf->id = 5;
+        $userBook->shelves->add($shelf);
+
+        $output = $this->factory()->buildOne($userBook);
+
+        self::assertSame([[5, 'Classiques']], array_map(static fn ($one): array => [$one->id, $one->name], $output->shelves));
     }
 
     public function testItCarriesTheBooksGenresSeriesAndTheEditionsCollection(): void
@@ -105,6 +120,6 @@ final class UserBookOutputFactoryTest extends TestCase
     {
         $clock = new DayClock(new MockClock(new DateTimeImmutable('2026-12-19T10:00:00+00:00')), 'Europe/Paris');
 
-        return new UserBookOutputFactory(new BookOutputFactory(), new ReadingOutputFactory(new ReadingXpEvaluator(new ExperienceGainDataModelFactory(), $clock)));
+        return new UserBookOutputFactory(new BookOutputFactory(), new ReadingOutputFactory(new ReadingXpEvaluator(new ExperienceGainDataModelFactory(), $clock)), new ShelfOutputFactory());
     }
 }

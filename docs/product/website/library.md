@@ -1,6 +1,6 @@
 # Website · Library
 
-`/bibliotheque` — the books the person reads, has read, has given up on, or means to read. It is
+`/bibliotheque` — the books the person reads, has read, has given up on, means to read, or wants. It is
 the first brick of the mental side of the gamification: **reading feeds Intelligence**, the way a
 workout feeds the physical stats ([Statut](status.md#a-book)).
 
@@ -43,12 +43,13 @@ Laffont, in pocket, and heard at Audiolib are three editions of one book.
 **A book in the person's library** links them to a book, once: the person never has the same book
 twice. It carries:
 
-- **the edition they own**, on paper or audio, chosen as the book is added, and changeable
-  afterwards. **Its length — pages, or minutes in audio — is what the readings are measured
+- **the edition they own** — or, for a book wanted, **the one they aim at** —, on paper or audio,
+  chosen as the book is added, and changeable afterwards. **Its length — pages, or minutes in audio — is what the readings are measured
   against**;
 - **a rating, from 1 to 10**, and **a review**, a long text — both optional, written at any time,
   and earning nothing. Every rating counts towards the book's **readers' rating** (below);
-- **its readings**: one or more, the latest first.
+- **its readings**: one or more, the latest first;
+- **the shelves it is on** (below): none, one or several.
 
 **A reading is one time through the book.** Reading it again is a new reading of the same book of
 the library, which earns again; the earlier ones stay, as they were.
@@ -72,16 +73,36 @@ It is shown **beside the person's own**, never instead: « Ma note 8 / 10 » is 
 the readers' rating, what everyone did. Until lisar has a community, it is often the person's own
 rating alone, « 8,0 / 10 · 1 vote ».
 
+## The shelves
+
+**A shelf is the person's own**, named as they like — « Vacances 2027 », « Prêtés à Julie »,
+« Relire un jour » —, once each: two shelves never share a name, the case aside. It holds books of
+their library, wanted ones included, and **a book is on as many shelves as they like**. A shelf
+sorts, and **earns nothing**: what earns is the reading, and the primary genre.
+
+The genres are the catalogue's, the same for everyone; the shelves are the person's, for whatever
+order they have in mind.
+
+- **Deleting a shelf** takes its books off it, never out of the library; it asks first.
+- **Taking a book out of the library** takes it off its shelves too.
+- **Renaming a shelf** keeps its books on it.
+
 ## A reading's statuses
 
 | Status | Label | What it means |
 | --- | --- | --- |
+| `wishlist` | « Envie » | the person wants the book, and has not got it yet — to buy, to be given, to borrow |
 | `to_read` | « À lire » | the person means to read it |
 | `reading` | « En cours » | started |
 | `read` | « Lu » | read to the end |
 | `abandoned` | « Abandonné » | given up on, at a page — or a time heard — the person gives |
 
-- A reading starts **« À lire »** or **« En cours »**, as the person adds the book or reads it again.
+- A reading starts **« Envie »**, **« À lire »** or **« En cours »** as the person adds the book;
+  **« À lire »** or **« En cours »** as they read it again — the book is in hand by then.
+- **« Envie » → « À lire »**: having it, « Je l'ai ». Nothing is started, nothing earned.
+- **« Envie » → « En cours »**: starting it straight away — it is had, then.
+- **« Envie » is neither finished nor given up on**: the book is had first. It is open all the same:
+  the book is in the library once, is not read again, and follows the edition aimed at.
 - **« À lire » → « En cours »**: starting it. Its start date is that day.
 - **« À lire » or « En cours » → « Lu »**: finishing it. Its end date is that day.
 - **« À lire » or « En cours » → « Abandonné »**: giving up, which **asks where it stopped** — a
@@ -131,8 +152,8 @@ above. The details are on the [Statut](status.md#a-book)'s page.
 
 ## The page
 
-**« Bibliothèque »** in the menu, a book icon. Four tabs, **« En cours »** open on arrival:
-« En cours », « À lire », « Lus », « Abandonnés », each with its count. **A book shows once, in
+**« Bibliothèque »** in the menu, a book icon. Five tabs, **« En cours »** open on arrival:
+« En cours », « À lire », « Lus », « Abandonnés », « Envies », each with its count. **A book shows once, in
 the tab of its open reading — a book has one at most — or else of its latest**; its other readings
 are in its window.
 
@@ -141,20 +162,29 @@ are in its window.
   - « En cours »: the progress bar and « 120 / 300 » — « 3 h 20 / 12 h 30 » in audio —, and the
     actions to note where the person is, finish it, give up;
   - « À lire »: « Commencer », and the actions to finish it or give up straight away;
+  - « Envie »: its length, « Je l'ai », which moves it to « À lire », and « Commencer »;
   - « Lu »: its end date and what it earned, « +3 000 XP »;
   - « Abandonné »: where it stopped, « Arrêté p. 120 / 300 » or « Arrêté à 3 h 00 / 10 h 00 », its
     end date and what it earned;
   - « Audio », for a book heard;
   - the readers' rating, « ★ 7,5 / 10 · 2 votes », once anyone gave one;
-  - the person's own, « Ma note 8 / 10 », once given.
+  - the person's own, « Ma note 8 / 10 », once given;
+  - the shelves it is on, one chip each.
+- **The shelf filter**, « Étagère », above the tabs once the person has a shelf: empty on arrival —
+  « Toutes les étagères » —, a shelf narrows every tab to its books, counts included.
+- **« Gérer les étagères »** in the heading opens a window listing the shelves by name, each with
+  how many books it holds — « Vide » for none —: create one, rename one, delete one, which asks
+  first and says its books stay in the library.
 - **The book's window** shows every field of the book and of the owned edition — its genres, its
   series « Le Cycle de Dune · tome 1 », the edition's collection « Folio · n° 2 », in audio its
   duration, narrators and ASIN —, the readers' rating, the person's own, the
-  review, and the readings, the latest first. From there: change the edition, rate it, review it;
+  review, its shelves, and the readings, the latest first. From there: change the edition, rate it,
+  review it; tick or untick its shelves — at once, no saving —, or create one, which the book goes
+  on straight away;
   reopen or delete a reading; « Relire »; « Retirer de la bibliothèque », which asks first.
 - **« Ajouter un livre »** opens a window searching the catalogue by title, author, narrator, ISBN
   or ASIN, each book with its readers' rating once it has one; the person picks a book, the
-  edition they own, and whether it goes in « À lire » or « En cours » —
+  edition they own, and whether it goes in « À lire », « En cours » or « Envie » —
   nothing is preselected. A book already in the library says so, and is read again from its own
   window.
 - Each tab lists its books by the date of the reading they are shown by: the latest started, added

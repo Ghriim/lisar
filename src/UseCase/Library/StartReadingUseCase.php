@@ -19,8 +19,8 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
 /**
- * Starting a reading « À lire »: « En cours » from that instant. One already started is left as
- * it is.
+ * Starting a reading « Envie » or « À lire »: « En cours » from that instant — a book wanted is
+ * had, then. One already started is left as it is.
  */
 final readonly class StartReadingUseCase implements UseCaseInterface
 {
@@ -46,7 +46,7 @@ final readonly class StartReadingUseCase implements UseCaseInterface
 
         $this->validator->validate($currentUser, $reading);
 
-        if (ReadingStatusRegistry::TO_READ === $reading->status) {
+        if (ReadingStatusRegistry::READING !== $reading->status) {
             $reading->status = ReadingStatusRegistry::READING;
             $reading->startedAt = DateTimeImmutable::createFromInterface($this->clock->now());
             $this->readingPersisterGateway->update($reading);

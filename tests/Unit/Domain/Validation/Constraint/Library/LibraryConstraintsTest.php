@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Domain\Validation\Constraint\Library;
 use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\EditionDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
+use App\Domain\DTO\DataModel\Library\ShelfDataModel;
 use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Library\BookExistsConstraint;
@@ -17,6 +18,8 @@ use App\Domain\Validation\Constraint\Library\EditionOfBookConstraint;
 use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
 use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
+use App\Domain\Validation\Constraint\Library\ShelfNameAvailableConstraint;
+use App\Domain\Validation\Constraint\Library\ShelvesOfOwnerConstraint;
 use App\Domain\Validation\Constraint\Library\StoppingPositionInEditionConstraint;
 use App\Tests\CurrentUserTrait;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +27,32 @@ use PHPUnit\Framework\TestCase;
 final class LibraryConstraintsTest extends TestCase
 {
     use CurrentUserTrait;
+
+    public function testAShelfNameIsTheOwnersOnce(): void
+    {
+        $shelf = new ShelfDataModel();
+        $shelf->id = 4;
+        $taken = ['name' => [ShelfNameAvailableConstraint::SHELF_NAME_ALREADY_USED]];
+
+        self::assertSame([], ShelfNameAvailableConstraint::validate(null));
+        self::assertSame($taken, ShelfNameAvailableConstraint::validate($shelf));
+        // Renamed, a shelf may keep its own name — and only its own.
+        self::assertSame([], ShelfNameAvailableConstraint::validate($shelf, 4));
+        self::assertSame($taken, ShelfNameAvailableConstraint::validate($shelf, 5));
+    }
+
+    public function testEveryShelfAskedForIsOneOfTheOwners(): void
+    {
+        $shelf = new ShelfDataModel();
+        $unknown = ['shelfIds' => [ShelvesOfOwnerConstraint::SHELF_UNKNOWN]];
+
+        self::assertSame([], ShelvesOfOwnerConstraint::validate([], []));
+        self::assertSame([], ShelvesOfOwnerConstraint::validate([4], [$shelf]));
+        // An id twice counts once.
+        self::assertSame([], ShelvesOfOwnerConstraint::validate([4, 4], [$shelf]));
+        // Unknown, or someone else's: not found among the owner's.
+        self::assertSame($unknown, ShelvesOfOwnerConstraint::validate([4, 5], [$shelf]));
+    }
 
     public function testABookOfTheCatalogueExists(): void
     {

@@ -18,12 +18,12 @@ Legend: ✅ lisar has it · 🟡 partly · ❌ missing · ➖ out of scope by de
 | Feature | Goodreads | Babelio | lisar |
 | --- | --- | --- | --- |
 | Statuses | Want to Read, Currently Reading, Read, **Did Not Finish** (since March 2026) | lu, à lire, en cours, abandonné, wishlist | ✅ À lire, En cours, Lu, Abandonné |
-| Wishlist / books not owned | via a custom shelf | **pense-bête**: to read, buy, give, or just keep track of | ❌ every book of the library owns an edition |
-| Custom shelves / tags | custom shelves, several per book | **étiquettes** (tags), several per book, in bulk | ❌ |
+| Wishlist / books not owned | via a custom shelf | **pense-bête**: to read, buy, give, or just keep track of | ✅ « Envie », a fifth status, in the edition aimed at |
+| Custom shelves / tags | custom shelves, several per book | **étiquettes** (tags), several per book, in bulk | ✅ shelves of one's own, several per book; not in bulk |
 | Private library | per review | a « bibliothèque privée » checkbox | ➖ nothing is public yet |
 | Owned, lent, to swap | owned books *(unverified)* | « à échanger » | 🟡 the edition owned; nothing for lending |
 | Several readings of a book | read count, one set of dates per reading *(unverified)* | not documented | ✅ readings, « Relire », each one earns |
-| Filter and sort the library | by shelf, date, rating | by rating, date, genre | 🟡 four tabs by date; no filter |
+| Filter and sort the library | by shelf, date, rating | by rating, date, genre | 🟡 five tabs by date, a shelf filter |
 
 ## 2. Reading progress
 
@@ -111,8 +111,7 @@ Legend: ✅ lisar has it · 🟡 partly · ❌ missing · ➖ out of scope by de
 
 6. **Quotes**, per book, with the page: a reader's habit on both sites, and material for
    flashcard revision.
-7. **A wishlist** for books not owned, Babelio's pense-bête, which today must be added as
-   « À lire » with an edition.
+7. ~~**A wishlist** for books not owned, Babelio's pense-bête.~~ Done: « Envie » (2026-12-20).
 8. **Filters**: by genre, series, author, rating. Already listed as not here yet.
 9. **Series, author, publisher and collection pages**: « tome 2 of 7 read », the next volume to
    read.
@@ -123,9 +122,9 @@ Legend: ✅ lisar has it · 🟡 partly · ❌ missing · ➖ out of scope by de
 
 **Low, or out of scope until lisar has a community.**
 
-12. Personal tags or custom shelves: genres cover most of it.
+12. ~~Personal tags or custom shelves.~~ Done: the person's own shelves (2026-12-20).
 13. Lists, recommendations, release alerts.
-14. Friends, feed, groups, giveaways, awards, community ratings, spoiler tags.
+14. Friends, feed, groups, giveaways, awards, spoiler tags. (Community ratings are done.)
 
 ## Sources
 

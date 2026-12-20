@@ -48,10 +48,11 @@ app — the same action never wears two faces, and two actions never wear the sa
 | `Play` | reprendre, démarrer | goes back to something under way, or starts it from its blueprint — a workout from a routine |
 | `Repeat` | refaire | starts something new laid out like a past one — a workout done again |
 | `Copy` | dupliquer | makes a second one of the same, to change on its own — a routine copied |
-| `Pencil` | modifier, noter | noter: the day's value of a tracker, sleep or weight, written in its window |
+| `Pencil` | modifier, noter, renommer | noter: the day's value of a tracker, sleep or weight, written in its window; renommer: a shelf, in « Gérer les étagères » |
 | `Plus` | créer, ajouter, suivre | suivre: take a habit of the catalogue on |
 | `Minus` | retirer | drop a habit one keeps — its history stays; always `variant="danger"` |
-| `Settings2` | gérer | opens what is set up around a thing — the habits to keep |
+| `Settings2` | gérer | opens what is set up around a thing — the habits to keep, the library's shelves |
+| `PackageCheck` | avoir | a book wanted is had: « Je l'ai » moves its reading « Envie » to « À lire » |
 | `Ellipsis` | options | not an action: opens a menu (`MenuButton`) of what lies around a thing — a tracker's « Historique », « Réglages » |
 | `CalendarDays` | planifier | unfolds the planning of one thing — a habit's days, in « Gérer les habitudes » |
 | `BookOpen` | — | not an action: a book with no cover, in the library; and the library's entry in the menu |

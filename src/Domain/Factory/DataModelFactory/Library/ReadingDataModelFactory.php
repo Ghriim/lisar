@@ -14,7 +14,7 @@ use DateTimeImmutable;
 
 final readonly class ReadingDataModelFactory
 {
-    /** A book added to the person's library, in the edition they own, with its first reading. */
+    /** A book added to the person's library, in the edition they own — or want —, with its first reading. */
     public function buildUserBook(UserDataModel $owner, BookDataModel $book, EditionDataModel $edition, string $status, DateTimeImmutable $now): UserBookDataModel
     {
         $userBook = new UserBookDataModel();
@@ -27,8 +27,8 @@ final readonly class ReadingDataModelFactory
     }
 
     /**
-     * A reading of a library book, in the edition owned, added to its readings: « À lire » or
-     * « En cours » — started at that instant, then.
+     * A reading of a library book, in the edition owned, added to its readings: « Envie »,
+     * « À lire » or « En cours » — started at that instant, then.
      */
     public function build(UserBookDataModel $userBook, string $status, DateTimeImmutable $now): ReadingDataModel
     {

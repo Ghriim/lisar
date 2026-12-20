@@ -2,6 +2,7 @@ import { request, setAccessToken } from './client'
 import type {
     Book,
     ReadingStatus,
+    Shelf,
     UserBook,
     HabitPlanning,
     HabitPlanningEntry,
@@ -536,7 +537,7 @@ export function fetchBooks(search: string, page = 1): Promise<Page<Book>> {
 }
 
 /** The whole library: the latest ended, started or added first. */
-/** The whole library, each book with its readings: the page's four tabs are drawn from it. */
+/** The whole library, each book with its readings and shelves: the page's tabs and its shelf filter are drawn from it. */
 export function fetchUserBooks(): Promise<UserBook[]> {
     return request<UserBook[]>('/api/me/books')
 }
@@ -559,6 +560,28 @@ export function deleteUserBook(id: number): Promise<void> {
     return request<void>(`/api/me/books/${id}`, { method: 'DELETE' })
 }
 
+/** A book of the library on the shelves given, and off the others. */
+export function updateUserBookShelves(id: number, shelfIds: number[]): Promise<UserBook> {
+    return request<UserBook>(`/api/me/books/${id}/shelves`, { method: 'PUT', body: { shelfIds } })
+}
+
+/** The person's shelves, by name, the empty ones too. */
+export function fetchShelves(): Promise<Shelf[]> {
+    return request<Shelf[]>('/api/me/shelves')
+}
+
+export function createShelf(name: string): Promise<Shelf> {
+    return request<Shelf>('/api/me/shelves', { method: 'POST', body: { name } })
+}
+
+export function updateShelf(id: number, name: string): Promise<Shelf> {
+    return request<Shelf>(`/api/me/shelves/${id}`, { method: 'PUT', body: { name } })
+}
+
+export function deleteShelf(id: number): Promise<void> {
+    return request<void>(`/api/me/shelves/${id}`, { method: 'DELETE' })
+}
+
 /** Reading a book of the library again. */
 export function createReading(userBookId: number, status: ReadingStatus): Promise<UserBook> {
     return request<UserBook>(`/api/me/books/${userBookId}/readings`, { method: 'POST', body: { status } })
@@ -566,6 +589,11 @@ export function createReading(userBookId: number, status: ReadingStatus): Promis
 
 export function updateReadingPosition(id: number, currentPosition: number | null): Promise<UserBook> {
     return request<UserBook>(`/api/me/readings/${id}/position`, { method: 'PUT', body: { currentPosition } })
+}
+
+/** The book wanted is had: « Envie » goes « À lire ». */
+export function acquireReading(id: number): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/acquire`, { method: 'POST' })
 }
 
 export function startReading(id: number): Promise<UserBook> {

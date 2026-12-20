@@ -11,6 +11,7 @@ use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Fixtures\Library\BookFixtures;
 use App\Fixtures\Library\ReadingFixtures;
+use App\Fixtures\Library\ShelfFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
 use App\Tests\Integration\SignedInUserTrait;
@@ -32,7 +33,7 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
         parent::setUp();
 
         $this->useCase = self::getContainer()->get(ListUserBooksUseCase::class);
-        $this->loadFixtures(ReadingFixtures::class);
+        $this->loadFixtures(ShelfFixtures::class);
     }
 
     /** Hers only, by the latest thing that happened to each book: added today, started, ended. */
@@ -42,6 +43,7 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
 
         self::assertSame(
             [
+                ['Le Bruit des pages', [[ReadingStatusRegistry::WISHLIST, 1300]]],
                 ['Sapiens : Une brève histoire de l\'humanité', [[ReadingStatusRegistry::TO_READ, 5120 + 100]]],
                 ['De bons présages', [[ReadingStatusRegistry::READING, 3328 + 100]]],
                 ['Dune', [[ReadingStatusRegistry::READING, 7120 + 100]]],
@@ -57,12 +59,14 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
 
     public function testABookComesWithTheEditionOwnedAndWhatThePersonSaysOfIt(): void
     {
-        $theStranger = $this->useCase->execute($this->alice())[3];
+        $theStranger = $this->useCase->execute($this->alice())[4];
 
         self::assertSame(['Albert Camus'], array_map(static fn ($author): string => $author->name, $theStranger->book->authors));
         self::assertSame([186, 'Gallimard', 2], [$theStranger->edition->pageCount, $theStranger->edition->publisher?->name, count($theStranger->book->editions)]);
         self::assertSame([9, 'Sec, lumineux, et cette dernière page.'], [$theStranger->rating, $theStranger->review]);
         self::assertSame([$this->readingId(ReadingFixtures::ALICE_READ), $this->readingId(ReadingFixtures::ALICE_READ_BEFORE)], array_map(static fn (ReadingDataOutput $reading): int => $reading->id, $theStranger->readings));
+        // On two shelves, by name.
+        self::assertSame(['Classiques', 'Vacances 2027'], array_map(static fn ($shelf): string => $shelf->name, $theStranger->shelves));
     }
 
     public function testSomeoneWithNoLibraryGetsNothing(): void

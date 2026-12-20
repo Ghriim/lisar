@@ -14,6 +14,7 @@ final readonly class UserBookOutputFactory
     public function __construct(
         private BookOutputFactory $bookOutputFactory,
         private ReadingOutputFactory $readingOutputFactory,
+        private ShelfOutputFactory $shelfOutputFactory,
     ) {
     }
 
@@ -40,6 +41,7 @@ final readonly class UserBookOutputFactory
         $output->edition = $this->bookOutputFactory->buildEdition($userBook->edition);
         $output->rating = $userBook->rating;
         $output->review = $userBook->review;
+        $output->shelves = $this->shelfOutputFactory->buildMany($userBook->shelves);
 
         // The latest first, whatever order the request added them in.
         $readings = $userBook->readings->toArray();

@@ -23,7 +23,7 @@ final readonly class CreateUserBookDataInput implements DataInputInterface
         #[Assert\Positive(message: 'edition_invalid')]
         public ?int $editionId = null,
 
-        // « À lire » or « En cours »: a reading starts open.
+        // « Envie », « À lire » or « En cours »: a reading starts open.
         #[Assert\NotNull(message: 'status_required')]
         #[Assert\Choice(choices: ReadingStatusRegistry::OPEN, message: 'status_invalid')]
         public ?string $status = null,

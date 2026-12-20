@@ -12,7 +12,7 @@ use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
 
 /**
- * What `StartReadingUseCase` checks before it acts: that the reading is the caller's, and « À lire » — or « En cours » already, which changes nothing.
+ * What `StartReadingUseCase` checks before it acts: that the reading is the caller's, and « Envie » or « À lire » — or « En cours » already, which changes nothing.
  */
 final readonly class StartReadingValidator
 {
@@ -28,7 +28,7 @@ final readonly class StartReadingValidator
             throw new ValidationException(self::ERROR_CODE, $access);
         }
 
-        $violations = ReadingInStatusConstraint::validate($reading, [ReadingStatusRegistry::TO_READ, ReadingStatusRegistry::READING]);
+        $violations = ReadingInStatusConstraint::validate($reading, ReadingStatusRegistry::OPEN);
 
         if (false === empty($violations)) {
             throw new ValidationException(self::ERROR_CODE, $violations);

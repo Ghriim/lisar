@@ -48,6 +48,15 @@ final class UserBookValidatorsTest extends TestCase
         $this->createValidator()->validate($this->anyCurrentUser(), new CreateUserBookDataInput(1, 1, ReadingStatusRegistry::TO_READ), $edition->book, $edition, null);
     }
 
+    /** A book wanted, not had yet, is added « Envie », in the edition aimed at. */
+    public function testCreateLetsABookWantedThrough(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $edition = $this->readingOf($this->anyCurrentUser())->userBook->edition;
+
+        $this->createValidator()->validate($this->anyCurrentUser(), new CreateUserBookDataInput(1, 1, ReadingStatusRegistry::WISHLIST), $edition->book, $edition, null);
+    }
+
     /** Nothing is preselected: not the book, not the edition, not where it goes. */
     public function testCreateRefusesWhatIsLeftOut(): void
     {
@@ -167,6 +176,18 @@ final class UserBookValidatorsTest extends TestCase
             CreateReadingValidator::ERROR_CODE,
             ['status' => ['status_required'], 'id' => [NoOtherOpenReadingConstraint::READING_STILL_OPEN]],
             fn () => $this->readingValidator()->validate($this->anyCurrentUser(), $userBook, new CreateReadingDataInput()),
+        );
+    }
+
+    /** Read again, the book is in hand: « Envie » is where a book starts, not a new reading. */
+    public function testReadingAgainRefusesAReadingWanted(): void
+    {
+        $userBook = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ)->userBook;
+
+        $this->assertRefused(
+            CreateReadingValidator::ERROR_CODE,
+            ['status' => ['status_invalid']],
+            fn () => $this->readingValidator()->validate($this->anyCurrentUser(), $userBook, new CreateReadingDataInput(ReadingStatusRegistry::WISHLIST)),
         );
     }
 

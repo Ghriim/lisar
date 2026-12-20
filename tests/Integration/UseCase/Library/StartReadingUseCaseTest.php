@@ -53,6 +53,16 @@ final class StartReadingUseCaseTest extends KernelTestCase
         self::assertFalse($event->takesBack);
     }
 
+    /** A book wanted is had, then: started straight away. */
+    public function testItStartsAReadingWanted(): void
+    {
+        $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_WISHLIST)));
+
+        self::assertSame(ReadingStatusRegistry::READING, $output->status);
+        self::assertNotNull($output->startedAt);
+        self::assertSame(ReadingStatusRegistry::READING, $this->reread($output->id)?->status);
+    }
+
     public function testAReadingStartedAlreadyIsLeftAsItIs(): void
     {
         $output = $this->latestReading($this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_READING)));

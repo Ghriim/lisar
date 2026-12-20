@@ -17,6 +17,7 @@ use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
 use App\Domain\Validation\Constraint\Library\StoppingPositionInEditionConstraint;
 use App\Domain\Validation\Validator\Library\AbandonReadingValidator;
+use App\Domain\Validation\Validator\Library\AcquireReadingValidator;
 use App\Domain\Validation\Validator\Library\DeleteReadingValidator;
 use App\Domain\Validation\Validator\Library\FinishReadingValidator;
 use App\Domain\Validation\Validator\Library\ListBooksValidator;
@@ -52,10 +53,11 @@ final class ReadingValidatorsTest extends TestCase
         );
     }
 
-    public function testStartLetsAReadingToReadOrStartedThrough(): void
+    public function testStartLetsAReadingWantedToReadOrStartedThrough(): void
     {
         $this->expectNotToPerformAssertions();
 
+        (new StartReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::WISHLIST));
         (new StartReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::TO_READ));
         (new StartReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READING));
     }
@@ -67,6 +69,37 @@ final class ReadingValidatorsTest extends TestCase
             ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID]],
             fn () => (new StartReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ)),
         );
+    }
+
+    public function testAcquireLetsAReadingWantedOrToReadThrough(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        foreach ([ReadingStatusRegistry::WISHLIST, ReadingStatusRegistry::TO_READ] as $status) {
+            (new AcquireReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), $status));
+        }
+    }
+
+    /** Started or ended, the book is had already. */
+    public function testAcquireRefusesAReadingStartedOrEnded(): void
+    {
+        foreach ([ReadingStatusRegistry::READING, ReadingStatusRegistry::READ, ReadingStatusRegistry::ABANDONED] as $status) {
+            $this->assertRefused(
+                AcquireReadingValidator::ERROR_CODE,
+                ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID]],
+                fn () => (new AcquireReadingValidator())->validate($this->anyCurrentUser(), $this->readingOf($this->anyCurrentUser(), $status)),
+            );
+        }
+    }
+
+    /** A book wanted is had before it is finished or given up on. */
+    public function testFinishAndAbandonRefuseAReadingWanted(): void
+    {
+        $wanted = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::WISHLIST);
+        $refused = ['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID]];
+
+        $this->assertRefused(FinishReadingValidator::ERROR_CODE, $refused, fn () => (new FinishReadingValidator())->validate($this->anyCurrentUser(), $wanted));
+        $this->assertRefused(AbandonReadingValidator::ERROR_CODE, $refused, fn () => $this->abandonValidator()->validate($this->anyCurrentUser(), $wanted, new AbandonReadingDataInput(120)));
     }
 
     /** « Abandonné » is reopened first. */
@@ -182,6 +215,7 @@ final class ReadingValidatorsTest extends TestCase
         $me = $this->anyCurrentUser();
 
         $this->assertRefused(StartReadingValidator::ERROR_CODE, $notAllowed, fn () => (new StartReadingValidator())->validate($me, $theirs));
+        $this->assertRefused(AcquireReadingValidator::ERROR_CODE, $notAllowed, fn () => (new AcquireReadingValidator())->validate($me, $theirs));
         $this->assertRefused(FinishReadingValidator::ERROR_CODE, $notAllowed, fn () => (new FinishReadingValidator())->validate($me, $theirs));
         $this->assertRefused(AbandonReadingValidator::ERROR_CODE, $notAllowed, fn () => $this->abandonValidator()->validate($me, $theirs, new AbandonReadingDataInput(9999)));
         $this->assertRefused(UpdateReadingPositionValidator::ERROR_CODE, $notAllowed, fn () => $this->pageValidator()->validate($me, $theirs, new UpdateReadingPositionDataInput(9999)));

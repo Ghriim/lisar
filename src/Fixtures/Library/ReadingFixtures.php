@@ -20,7 +20,7 @@ use Doctrine\Persistence\ObjectManager;
 /**
  * Alice's library, a book in each status: Dune « En cours » at page 120, Sapiens « À lire »,
  * L'Étranger « Lu » twice — rated and reviewed —, Ulysse « Abandonné » at page 150; and De bons
- * présages heard in audio, « En cours » at 4 hours. Bob reads Le Petit Prince, which is nobody
+ * présages heard in audio, « En cours » at 4 hours; and Le Bruit des pages wanted in audio, « Envie ». Bob reads Le Petit Prince, which is nobody
  * else's business.
  *
  * Created as they stand, as the task fixtures are: the ended readings earned nothing here — the
@@ -33,6 +33,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     public const string ALICE_THE_STRANGER = 'user-book-alice-the-stranger';
     public const string ALICE_ULYSSES = 'user-book-alice-ulysses';
     public const string ALICE_GOOD_OMENS = 'user-book-alice-good-omens';
+    public const string ALICE_THE_SOUND_OF_PAGES = 'user-book-alice-the-sound-of-pages';
     public const string BOB_THE_LITTLE_PRINCE = 'user-book-bob-the-little-prince';
     public const string BOB_THE_STRANGER = 'user-book-bob-the-stranger';
 
@@ -42,6 +43,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     public const string ALICE_READ_BEFORE = 'reading-alice-read-before';
     public const string ALICE_ABANDONED = 'reading-alice-abandoned';
     public const string ALICE_LISTENING = 'reading-alice-listening';
+    public const string ALICE_WISHLIST = 'reading-alice-wishlist';
     public const string BOB_READING = 'reading-bob-reading';
 
     public function __construct(
@@ -99,6 +101,10 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $goodOmens = $this->userBook($alice, BookFixtures::GOOD_OMENS, BookFixtures::GOOD_OMENS_AUDIO);
         $this->addReference(self::ALICE_LISTENING, $this->reading($goodOmens, ReadingStatusRegistry::READING, currentPosition: 240, startedAt: new DateTimeImmutable('2026-12-10 08:00:00')));
         $this->create(self::ALICE_GOOD_OMENS, $goodOmens);
+
+        $theSoundOfPages = $this->userBook($alice, BookFixtures::THE_SOUND_OF_PAGES, BookFixtures::THE_SOUND_OF_PAGES_AUDIO);
+        $this->addReference(self::ALICE_WISHLIST, $this->reading($theSoundOfPages, ReadingStatusRegistry::WISHLIST));
+        $this->create(self::ALICE_THE_SOUND_OF_PAGES, $theSoundOfPages);
 
         $theLittlePrince = $this->userBook($bob, BookFixtures::THE_LITTLE_PRINCE, BookFixtures::THE_LITTLE_PRINCE_FOLIO);
         $this->addReference(self::BOB_READING, $this->reading($theLittlePrince, ReadingStatusRegistry::READING, startedAt: new DateTimeImmutable('2026-11-01 20:00:00')));

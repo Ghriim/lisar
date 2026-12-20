@@ -12,7 +12,7 @@ interface UserBookProviderGateway
 {
     /**
      * Whoever it belongs to, with everything its window shows — the book, its authors and editions,
-     * the owned edition, the readings: whether the caller may touch it is the validator's to say.
+     * the owned edition, the shelves, the readings: whether the caller may touch it is the validator's to say.
      */
     public function findOneById(int $id): ?UserBookDataModel;
 

@@ -1,14 +1,26 @@
 import type { Book, Edition, Reading, ReadingStatus, UserBook } from '../../api/types'
 
 export const STATUS_LABELS: Record<ReadingStatus, string> = {
+    wishlist: 'Envie',
     reading: 'En cours',
     to_read: 'À lire',
     read: 'Lu',
     abandoned: 'Abandonné',
 }
 
+/** Not ended yet: wanted, to read or under way. A book is read one time at once. */
 export function isOpen(reading: Reading): boolean {
+    return reading.status === 'wishlist' || isInHand(reading)
+}
+
+/** Had and not ended: what is finished or given up on — a book wanted is had first. */
+export function isInHand(reading: Reading): boolean {
     return reading.status === 'to_read' || reading.status === 'reading'
+}
+
+/** « Classiques, Vacances 2027 »; null on none. */
+export function shelvesOf(userBook: UserBook): string | null {
+    return userBook.shelves.length === 0 ? null : userBook.shelves.map((shelf) => shelf.name).join(', ')
 }
 
 /**

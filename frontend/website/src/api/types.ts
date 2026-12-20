@@ -704,7 +704,14 @@ export interface Book {
     editions: Edition[]
 }
 
-export type ReadingStatus = 'to_read' | 'reading' | 'read' | 'abandoned'
+/** « Envie » is a book wanted, not had yet: it is had (« À lire ») or started before anything else. */
+export type ReadingStatus = 'wishlist' | 'to_read' | 'reading' | 'read' | 'abandoned'
+
+/** One of the person's shelves, named as they like: it sorts their library, and earns nothing. */
+export interface Shelf {
+    id: number
+    name: string
+}
 
 /** One time through a book of the person's library. */
 export interface Reading {
@@ -725,7 +732,7 @@ export interface Reading {
     updatedAt: string | null
 }
 
-/** A book in the person's library: the edition they own, what they say of it, their readings. */
+/** A book in the person's library: the edition they own or want, what they say of it, its shelves, their readings. */
 export interface UserBook {
     id: number
     book: Book
@@ -733,6 +740,8 @@ export interface UserBook {
     /** From 1 to 10. */
     rating: number | null
     review: string | null
+    /** The shelves it is on, by name. */
+    shelves: Shelf[]
     /** One or more, the latest first. */
     readings: Reading[]
     createdAt: string | null

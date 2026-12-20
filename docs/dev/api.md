@@ -30,7 +30,7 @@ values are illustrations.
 - [Category](#category) — 8 routes
 - [Gamification](#gamification) — 1 route
 - [Habits](#habits) — 12 routes
-- [Library](#library) — 12 routes
+- [Library](#library) — 18 routes
 - [Planning](#planning) — 12 routes
 - [Todo](#todo) — 16 routes
 - [Tracking](#tracking) — 15 routes
@@ -900,7 +900,7 @@ Errors: `422` Invalid search or pagination.
 
 👤 `user` · **listUserBooks** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-The person's whole library in one call, each book with all its readings — its four tabs are drawn from it, so switching tabs asks the server nothing. Not paginated: one person's library stays in the hundreds at most.
+The person's whole library in one call, each book with all its readings and its shelves — its five tabs and its shelf filter are drawn from it, so switching either asks the server nothing. Not paginated: one person's library stays in the hundreds at most.
 
 Use case: `ListUserBooksUseCase`.
 
@@ -928,6 +928,7 @@ Use case: `ListUserBooksUseCase`.
         "edition": { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": { "id": 1, "name": "Folio" }, "collectionNumber": 2, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
         "rating": 9,
         "review": "Sec, lumineux, et cette dernière page.",
+        "shelves": [{ "id": 1, "name": "Classiques" }, { "id": 2, "name": "Vacances 2027" }],
         "readings": [
             {
                 "id": 4,
@@ -948,7 +949,7 @@ Use case: `ListUserBooksUseCase`.
 ]
 ```
 
-A reading's `editionId` is the edition it is read in: the one owned while open, the one it was read in once ended. Its `currentPosition` and `stoppedAtPosition` are in that edition's unit — a page, or a minute in audio. Its `experience` is what it earned, ended, and what finishing it would earn, open.
+A reading's `editionId` is the edition it is read in: the one owned while open, the one it was read in once ended. Its `currentPosition` and `stoppedAtPosition` are in that edition's unit — a page, or a minute in audio. Its `experience` is what it earned, ended, and what finishing it would earn, open. Its `status` is `wishlist` (« Envie »: wanted, not had yet), `to_read`, `reading`, `read` or `abandoned`. `shelves` are the person's own, by name.
 
 Errors: none beyond the shared ones.
 
@@ -956,7 +957,7 @@ Errors: none beyond the shared ones.
 
 👤 `user` · **createUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-Adding a book of the catalogue to one's library, in the edition owned, with its first reading « À lire » or « En cours ». A book already in it is refused: it is read again from its window.
+Adding a book of the catalogue to one's library, in the edition owned — or, wanted, the one aimed at —, with its first reading « Envie », « À lire » or « En cours ». A book already in it is refused: it is read again from its window.
 
 Use case: `CreateUserBookUseCase`.
 
@@ -964,7 +965,7 @@ Use case: `CreateUserBookUseCase`.
 | --- | --- | --- | --- | --- |
 | `bookId` | body | integer | yes | > 0 |
 | `editionId` | body | integer | yes | > 0, one of the book's editions |
-| `status` | body | string (`to_read` \| `reading`) | yes |  |
+| `status` | body | string (`wishlist` \| `to_read` \| `reading`) | yes |  |
 
 **`201`** — The library book, as `GET /api/me/books` lists them, with its one reading.
 
@@ -993,7 +994,7 @@ Errors: `404` No such library book on this account. · `422` Invalid payload (`r
 
 👤 `user` · **deleteUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-Taking a book out of one's library: its readings, its rating and its review go with it, and what the readings earned is taken back — the database deletes their gains with them. Its rating leaves the book's community rating.
+Taking a book out of one's library: its readings, its rating and its review go with it, and what the readings earned is taken back — the database deletes their gains with them. Its rating leaves the book's community rating, and it comes off its shelves, which stay.
 
 Use case: `DeleteUserBookUseCase`.
 
@@ -1001,11 +1002,28 @@ Use case: `DeleteUserBookUseCase`.
 | --- | --- | --- | --- | --- |
 | `id` | path | integer | yes |  |
 
-**`204`** — Out of the library, with its readings: what they earned taken back.
+**`204`** — Out of the library, with its readings — what they earned taken back — and off its shelves.
 
 No body.
 
 Errors: `404` No such library book on this account.
+
+### `PUT /api/me/books/{id}/shelves`
+
+👤 `user` · **updateUserBookShelves** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
+
+Putting a book of one's library on one's shelves, as a whole: on those sent, off the others; an empty list takes it off every one. It moves nothing earned, and no rating.
+
+Use case: `UpdateUserBookShelvesUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes | the library book |
+| `shelfIds` | body | integer[] | no | the person's shelves; a repeated id counts once. Empty by default |
+
+**`200`** — The library book, as `GET /api/me/books` lists them, its `shelves` by name.
+
+Errors: `404` No such library book. · `422` Another account's library book (`not_allowed`), an id that is no integer (`shelf_invalid`), or a shelf unknown or someone else's (`shelf_unknown`).
 
 ### `POST /api/me/books/{id}/readings`
 
@@ -1018,7 +1036,7 @@ Use case: `CreateReadingUseCase`.
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `id` | path | integer | yes | the library book |
-| `status` | body | string (`to_read` \| `reading`) | yes |  |
+| `status` | body | string (`to_read` \| `reading`) | yes | the book is in hand: not `wishlist` |
 
 **`201`** — The library book, as `GET /api/me/books` lists them, the new reading first.
 
@@ -1059,11 +1077,27 @@ Use case: `UpdateReadingPositionUseCase`.
 
 Errors: `404` No such reading on this account. · `422` Not « En cours » (`reading_status_invalid`), or a position beyond the end of its edition (`current_position_beyond_edition`).
 
+### `POST /api/me/readings/{id}/acquire`
+
+👤 `user` · **acquireReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+The book wanted is had: its reading « Envie » goes « À lire ». Nothing is started, nothing earned. One « À lire » already is left as it is.
+
+Use case: `AcquireReadingUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+
+**`200`** — The library book the reading is of, as `GET /api/me/books` lists them.
+
+Errors: `404` No such reading on this account. · `422` Started or ended: neither « Envie » nor « À lire » (`reading_status_invalid`).
+
 ### `POST /api/me/readings/{id}/start`
 
 👤 `user` · **startReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
 
-Starting a reading « À lire »: « En cours » from that instant. One already started is left as it is.
+Starting a reading « Envie » or « À lire »: « En cours » from that instant — a book wanted is had, then. One already started is left as it is.
 
 Use case: `StartReadingUseCase`.
 
@@ -1089,7 +1123,7 @@ Use case: `FinishReadingUseCase`.
 
 **`200`** — The library book the reading is of, as `GET /api/me/books` lists them: the reading earned.
 
-Errors: `404` No such reading on this account. · `422` « Abandonné »: reopened first (`reading_status_invalid`).
+Errors: `404` No such reading on this account. · `422` « Abandonné »: reopened first; « Envie »: had first (`reading_status_invalid`).
 
 ### `POST /api/me/readings/{id}/abandon`
 
@@ -1106,7 +1140,7 @@ Use case: `AbandonReadingUseCase`.
 
 **`200`** — The library book the reading is of, as `GET /api/me/books` lists them: the reading earned.
 
-Errors: `404` No such reading on this account. · `422` « Lu »: reopened first (`reading_status_invalid`); or a stopping point not before the end of its edition (`stopped_at_position_beyond_edition`).
+Errors: `404` No such reading on this account. · `422` « Lu »: reopened first; « Envie »: had first (`reading_status_invalid`); or a stopping point not before the end of its edition (`stopped_at_position_beyond_edition`).
 
 ### `POST /api/me/readings/{id}/reopen`
 
@@ -1123,6 +1157,77 @@ Use case: `ReopenReadingUseCase`.
 **`200`** — The library book the reading is of, as `GET /api/me/books` lists them.
 
 Errors: `404` No such reading on this account. · `422` Another reading of the book is open (`reading_still_open`).
+
+### `GET /api/me/shelves`
+
+👤 `user` · **listShelves** · `ShelfController` (`App\Infrastructure\Controller\Library\ShelfController`)
+
+The person's shelves, by name — the empty ones too, which the library's books alone would not show. How many books each holds is counted from `GET /api/me/books`.
+
+Use case: `ListShelvesUseCase`.
+
+**`200`** — The account's shelves, by name.
+
+```json
+[
+    { "id": 1, "name": "Classiques" },
+    { "id": 3, "name": "Prêtés" },
+    { "id": 2, "name": "Vacances 2027" }
+]
+```
+
+Errors: none beyond the shared ones.
+
+### `POST /api/me/shelves`
+
+👤 `user` · **createShelf** · `ShelfController` (`App\Infrastructure\Controller\Library\ShelfController`)
+
+A shelf of the person's own, empty, under a name none of their shelves has — the case aside. Books are put on it with `PUT /api/me/books/{id}/shelves`.
+
+Use case: `CreateShelfUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `name` | body | string | yes | trimmed; not blank, at most 50 characters |
+
+**`201`** — The shelf, `{ "id": 4, "name": "À offrir" }`.
+
+Errors: `422` A blank name (`name_required`), one too long (`name_too_long`), or one of the account's shelves' already (`shelf_name_already_used`).
+
+### `PUT /api/me/shelves/{id}`
+
+👤 `user` · **updateShelf** · `ShelfController` (`App\Infrastructure\Controller\Library\ShelfController`)
+
+Renaming one of the person's shelves: its books stay on it.
+
+Use case: `UpdateShelfUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+| `name` | body | string | yes | trimmed; not blank, at most 50 characters; it may stay the same |
+
+**`200`** — The shelf, renamed.
+
+Errors: `404` No such shelf. · `422` Another account's shelf (`not_allowed`), a blank or too long name (`name_required`, `name_too_long`), or another of the account's shelves' (`shelf_name_already_used`).
+
+### `DELETE /api/me/shelves/{id}`
+
+👤 `user` · **deleteShelf** · `ShelfController` (`App\Infrastructure\Controller\Library\ShelfController`)
+
+Deleting one of the person's shelves: its books come off it, and stay in the library.
+
+Use case: `DeleteShelfUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+
+**`204`** — Deleted.
+
+No body.
+
+Errors: `404` No such shelf. · `422` Another account's shelf (`not_allowed`).
 
 ## Planning
 

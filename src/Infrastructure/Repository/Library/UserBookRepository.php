@@ -116,12 +116,15 @@ final class UserBookRepository extends ServiceEntityRepository implements UserBo
             ->addSelect('ownedEdition')
             ->leftJoin('ownedEdition.publisher', 'ownedPublisher')
             ->addSelect('ownedPublisher')
+            ->leftJoin('userBook.shelves', 'shelf')
+            ->addSelect('shelf')
             ->leftJoin('userBook.readings', 'reading')
             ->addSelect('reading')
             ->addOrderBy('bookAuthor.position', 'ASC')
             ->addOrderBy('secondaryGenre.name', 'ASC')
             ->addOrderBy('edition.id', 'ASC')
             ->addOrderBy('editionNarrator.position', 'ASC')
+            ->addOrderBy('shelf.name', 'ASC')
             ->addOrderBy('reading.id', 'DESC');
     }
 }

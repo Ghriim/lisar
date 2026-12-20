@@ -12,9 +12,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class CreateReadingDataInput implements DataInputInterface
 {
     public function __construct(
-        // « À lire » or « En cours »: a reading starts open.
+        // « À lire » or « En cours »: the book is in hand already.
         #[Assert\NotNull(message: 'status_required')]
-        #[Assert\Choice(choices: ReadingStatusRegistry::OPEN, message: 'status_invalid')]
+        #[Assert\Choice(choices: ReadingStatusRegistry::IN_HAND, message: 'status_invalid')]
         public ?string $status = null,
     ) {
     }

@@ -67,6 +67,17 @@ final class FinishReadingUseCaseTest extends KernelTestCase
         $this->assertNoEventRaised();
     }
 
+    /** A book wanted is had first. */
+    public function testItRefusesAReadingWanted(): void
+    {
+        try {
+            $this->useCase->execute($this->alice(), $this->readingId(ReadingFixtures::ALICE_WISHLIST));
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            self::assertSame(['status' => [ReadingInStatusConstraint::READING_STATUS_INVALID]], $exception->violations);
+        }
+    }
+
     public function testItRefusesAnAbandonedReading(): void
     {
         try {

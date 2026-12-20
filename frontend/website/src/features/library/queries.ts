@@ -4,8 +4,9 @@ import type { ReadingStatus } from '../../api/types'
 
 const LIBRARY = ['library'] as const
 const BOOKS = ['books'] as const
+const SHELVES = ['shelves'] as const
 
-/** The whole library in one call, each book with its readings: the page's four tabs are drawn from it. */
+/** The whole library in one call, each book with its readings and shelves: the page's tabs and shelf filter are drawn from it. */
 export function useLibrary() {
     return useQuery({
         queryKey: LIBRARY,
@@ -56,6 +57,10 @@ export function useUpdateReadingPosition() {
     return useLibraryMutation(({ id, position }: { id: number; position: number | null }) => api.updateReadingPosition(id, position))
 }
 
+export function useAcquireReading() {
+    return useLibraryMutation((id: number) => api.acquireReading(id))
+}
+
 export function useStartReading() {
     return useLibraryMutation((id: number) => api.startReading(id))
 }
@@ -74,4 +79,40 @@ export function useReopenReading() {
 
 export function useDeleteReading() {
     return useLibraryMutation((id: number) => api.deleteReading(id))
+}
+
+export function useUpdateUserBookShelves() {
+    return useLibraryMutation(({ id, shelfIds }: { id: number; shelfIds: number[] }) => api.updateUserBookShelves(id, shelfIds))
+}
+
+/** The person's shelves, the empty ones too: how many books each holds is counted from the library. */
+export function useShelves() {
+    return useQuery({
+        queryKey: SHELVES,
+        queryFn: api.fetchShelves,
+    })
+}
+
+/** A shelf renamed or deleted shows on the books it holds: both lists are asked again. */
+function useShelfMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn,
+        onSuccess: async () => {
+            await Promise.all([queryClient.invalidateQueries({ queryKey: SHELVES }), queryClient.invalidateQueries({ queryKey: LIBRARY })])
+        },
+    })
+}
+
+export function useCreateShelf() {
+    return useShelfMutation((name: string) => api.createShelf(name))
+}
+
+export function useUpdateShelf() {
+    return useShelfMutation(({ id, name }: { id: number; name: string }) => api.updateShelf(id, name))
+}
+
+export function useDeleteShelf() {
+    return useShelfMutation((id: number) => api.deleteShelf(id))
 }

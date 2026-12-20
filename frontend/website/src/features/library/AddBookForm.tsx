@@ -10,11 +10,12 @@ interface AddBookFormProps {
     onDone: () => void
 }
 
-const STARTS: ReadingStatus[] = ['to_read', 'reading']
+const STARTS: ReadingStatus[] = ['to_read', 'reading', 'wishlist']
 
 /**
  * A book of the catalogue, searched by title, author or ISBN, the edition the person owns, and
- * where it goes — « À lire » or « En cours ». None is chosen until the person chooses
+ * where it goes — « À lire », « En cours », or « Envie » for a book wanted, not had yet, in the
+ * edition aimed at. None is chosen until the person chooses
  * (frontend-conventions §4), even a book's only edition.
  */
 export function AddBookForm({ library, onDone }: AddBookFormProps) {
