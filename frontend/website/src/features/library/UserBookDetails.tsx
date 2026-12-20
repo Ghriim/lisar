@@ -13,6 +13,7 @@ import { UserBookForm } from './UserBookForm'
 import {
     authorsOf,
     currentEdition,
+    editionsRead,
     collectionOf,
     communityRatingOf,
     editionOf,
@@ -52,9 +53,10 @@ type Window = { kind: 'position'; reading: Reading } | { kind: 'abandon'; readin
  *   its summary under the readers' rating —,
  *   then what its ended readings earned and what its open one can; « Retirer de la bibliothèque »
  *   at its heading, which asks first;
- * - the current edition — the open reading's, or else the latest's —: its format, length,
- *   publisher, collection, in audio its narrators and ASIN, its ISBN; « Modifier » at its heading,
- *   while a reading is open, changes that reading's;
+ * - the editions the person has, each one a reading of theirs is in — the current one, the open
+ *   reading's or else the latest's, first and marked « Actuelle » —, each with how many readings,
+ *   its length, collection, in audio its narrators and ASIN, its ISBN; « Modifier » at the card's
+ *   heading, while a reading is open, changes that reading's;
  * - the reading card: the evaluation — the person's rating, their review if they wrote one —,
  *   « Noter » at its heading; then the reading sessions, the latest first, « Relire » at their
  *   heading — a new one « En cours », today —, each line with its own actions: the open one had,
@@ -76,6 +78,7 @@ export function UserBookDetails({ userBook, onRemoved }: UserBookDetailsProps) {
     const { book } = userBook
     const edition = currentEdition(userBook)
     const openReading = userBook.readings.find(isOpen) ?? null
+    const owned = editionsRead(userBook)
     const title = book.title
     const statusFailure = [acquire.error, start.error, finish.error].find((one) => one !== null)
     const idFailure = [readAgain.error, reopen.error, removeReading.error, removeBook.error].find((one) => one !== null)
@@ -124,28 +127,37 @@ export function UserBookDetails({ userBook, onRemoved }: UserBookDetailsProps) {
             </SystemPanel>
 
             <SystemPanel
-                title="Édition"
+                title={owned.length > 1 ? `Éditions · ${owned.length}` : 'Édition'}
                 actions={
                     openReading !== null ? (
-                        <IconButton icon={Pencil} label="Modifier" subject={`l’édition de « ${title} »`} onClick={() => setOpen({ kind: 'edition', reading: openReading })} />
+                        <IconButton icon={Pencil} label="Modifier" subject={`l’édition de ta lecture de « ${title} »`} onClick={() => setOpen({ kind: 'edition', reading: openReading })} />
                     ) : undefined
                 }
             >
-                <DefinitionList
-                    items={[
-                        { label: 'Format', value: edition.format === 'audio' ? 'Audio' : 'Papier', placeholder: '—', width: 'half' },
-                        { label: edition.format === 'audio' ? 'Durée' : 'Pages', value: formatPosition(lengthOf(edition), edition), placeholder: '—', width: 'half' },
-                        { label: 'Éditeur', value: edition.publisher?.name, placeholder: 'Éditeur inconnu', width: 'half' },
-                        { label: 'Collection', value: collectionOf(edition), placeholder: 'Hors collection', width: 'half' },
-                        ...(edition.format === 'audio'
-                            ? [
-                                  { label: edition.narrators.length > 1 ? 'Narrateurs' : 'Narrateur', value: narratorsOf(edition), placeholder: 'Narrateur inconnu', width: 'half' as const },
-                                  { label: 'ASIN', value: edition.asin, placeholder: 'Sans ASIN', width: 'half' as const },
-                              ]
-                            : []),
-                        { label: 'ISBN', value: edition.isbn, placeholder: 'Sans ISBN', width: 'half' },
-                    ]}
-                />
+                {owned.map(({ edition: one, readingCount }) => (
+                    <section key={one.id} className="list-group" aria-label={editionHeading(one)}>
+                        <div className="list-group-head">
+                            <h2 className="list-group-heading">{editionHeading(one)}</h2>
+                            <Row>
+                                {one.id === edition.id && <Chip tone="filled">Actuelle</Chip>}
+                                <Chip>{readingCount > 1 ? `${readingCount} lectures` : '1 lecture'}</Chip>
+                            </Row>
+                        </div>
+                        <DefinitionList
+                            items={[
+                                { label: one.format === 'audio' ? 'Durée' : 'Pages', value: formatPosition(lengthOf(one), one), placeholder: '—', width: 'half' },
+                                { label: 'Collection', value: collectionOf(one), placeholder: 'Hors collection', width: 'half' },
+                                ...(one.format === 'audio'
+                                    ? [
+                                          { label: one.narrators.length > 1 ? 'Narrateurs' : 'Narrateur', value: narratorsOf(one), placeholder: 'Narrateur inconnu', width: 'half' as const },
+                                          { label: 'ASIN', value: one.asin, placeholder: 'Sans ASIN', width: 'half' as const },
+                                      ]
+                                    : []),
+                                { label: 'ISBN', value: one.isbn, placeholder: 'Sans ISBN', width: 'half' },
+                            ]}
+                        />
+                    </section>
+                ))}
             </SystemPanel>
 
             <SystemPanel title="Lecture">
@@ -302,6 +314,11 @@ function ReadingProgress({ reading, edition }: { reading: Reading; edition: Edit
             <span className="reading-progress-count">{progressOf(reading, edition)}</span>
         </div>
     )
+}
+
+/** « Papier · Robert Laffont », « Audio · Audiolib »: what tells one edition from another at a glance. */
+function editionHeading(edition: Edition): string {
+    return `${edition.format === 'audio' ? 'Audio' : 'Papier'} · ${edition.publisher?.name ?? 'Éditeur inconnu'}`
 }
 
 /** « Du 1 oct. 2026 au 5 oct. 2026 », or as much of it as there is. */

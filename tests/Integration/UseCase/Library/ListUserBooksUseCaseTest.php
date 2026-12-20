@@ -45,7 +45,8 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
             [
                 ['Le Bruit des pages', [[ReadingStatusRegistry::WISHLIST, 1300]]],
                 ['Sapiens : Une brève histoire de l\'humanité', [[ReadingStatusRegistry::TO_READ, 5120 + 100]]],
-                ['De bons présages', [[ReadingStatusRegistry::READING, 3328 + 100]]],
+                // Listened to now, read on paper before: 416 pages.
+                ['De bons présages', [[ReadingStatusRegistry::READING, 3328 + 100], [ReadingStatusRegistry::READ, 4160 + 100]]],
                 ['Dune', [[ReadingStatusRegistry::READING, 7120 + 100]]],
                 ['L\'Étranger', [[ReadingStatusRegistry::READ, 1860 + 100], [ReadingStatusRegistry::READ, 1860 + 100]]],
                 ['Ulysse', [[ReadingStatusRegistry::ABANDONED, 1500]]],

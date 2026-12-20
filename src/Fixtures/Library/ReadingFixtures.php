@@ -43,6 +43,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     public const string ALICE_READ_BEFORE = 'reading-alice-read-before';
     public const string ALICE_ABANDONED = 'reading-alice-abandoned';
     public const string ALICE_LISTENING = 'reading-alice-listening';
+    public const string ALICE_READ_ON_PAPER = 'reading-alice-read-on-paper';
     public const string ALICE_WISHLIST = 'reading-alice-wishlist';
     public const string BOB_READING = 'reading-bob-reading';
 
@@ -93,6 +94,12 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $this->create(self::ALICE_ULYSSES, $ulysses);
 
         $goodOmens = $this->userBook($alice, BookFixtures::GOOD_OMENS);
+        // Read on paper first, listened to now: two editions of one book, each with its reading.
+        $this->addReference(self::ALICE_READ_ON_PAPER, $this->reading($goodOmens, BookFixtures::GOOD_OMENS_JAI_LU, ReadingStatusRegistry::READ,
+            currentPosition: 416,
+            startedAt: new DateTimeImmutable('2025-03-02 20:00:00'),
+            endedAt: new DateTimeImmutable('2025-03-20 22:00:00'),
+        ));
         $this->addReference(self::ALICE_LISTENING, $this->reading($goodOmens, BookFixtures::GOOD_OMENS_AUDIO, ReadingStatusRegistry::READING, currentPosition: 240, startedAt: new DateTimeImmutable('2026-12-10 08:00:00')));
         $this->create(self::ALICE_GOOD_OMENS, $goodOmens);
 

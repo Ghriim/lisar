@@ -9,7 +9,7 @@ n'est pas dans ta bibliothèque. »
 ## What the page shows
 
 Four cards, one under the other, each with its own actions at the end of its heading: « Résumé »,
-its current edition, its reading, its shelves.
+its editions, its reading, its shelves.
 
 **« Résumé »**. On the left the current edition's **cover**, large — a plain placeholder without
 one —; **everything else on its right** — under it on a phone:
@@ -28,11 +28,16 @@ one —; **everything else on its right** — under it on a phone:
 « Retirer de la bibliothèque », at the end of its heading, asks first and then goes back to the
 list.
 
-**« Édition »**, **the current edition: the open reading's, or else the latest's** — each reading
-has its own ([editions](library.md#the-catalogue-and-the-persons-books)). Its format, « Papier » or « Audio », its length — pages, or
-duration in audio —, its publisher, its collection « Folio · n° 2 », in audio its narrators and
-ASIN, its ISBN. **« Modifier »**, at the end of its heading **while a reading is open**, opens the
-window that changes that reading's edition; an ended reading keeps the one it was read in.
+**« Éditions »** — « Édition » while there is one —, **the editions the person has of the book:
+each one a reading of theirs is in**, once — each reading has its own
+([editions](library.md#the-catalogue-and-the-persons-books)). Nothing else is declared: the person
+has another edition by reading the book in it. **The current one first** — the open reading's, or
+else the latest's —, marked « Actuelle », then by their latest reading. Each under its heading,
+« Papier · Robert Laffont » or « Audio · Audiolib », with how many readings — « 2 lectures » —, its
+length — pages, or duration in audio —, its collection « Folio · n° 2 », in audio its narrators and
+ASIN, its ISBN. **« Modifier »**, at the end of the card's heading **while a reading is open**,
+opens the window that changes that reading's edition; an ended reading keeps the one it was read
+in.
 
 **« Lecture »**, in two groups:
 

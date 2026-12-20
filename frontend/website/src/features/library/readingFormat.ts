@@ -126,9 +126,36 @@ export function editionOf(reading: Reading, userBook: UserBook): Edition {
     return userBook.book.editions.find((edition) => edition.id === reading.editionId) ?? userBook.book.editions[0]
 }
 
-/** The book's current edition: its open reading's, or else its latest's — the cover, the « Édition » card. */
+/** The book's current edition: its open reading's, or else its latest's — the cover, the first of « Éditions ». */
 export function currentEdition(userBook: UserBook): Edition {
     return editionOf(shownReading(userBook), userBook)
+}
+
+/** An edition the person has: one they have a reading in, and how many. */
+export interface EditionRead {
+    edition: Edition
+    readingCount: number
+}
+
+/**
+ * The editions the person has of a book: each one a reading of theirs is in, once, with how many
+ * readings — the current one first, then by their latest reading, the latest first.
+ */
+export function editionsRead(userBook: UserBook): EditionRead[] {
+    const current = currentEdition(userBook)
+    const byEdition = new Map<number, EditionRead>([[current.id, { edition: current, readingCount: 0 }]])
+    // The readings come the latest first: the order they are met in is the order wanted.
+    for (const reading of userBook.readings) {
+        const edition = editionOf(reading, userBook)
+        const known = byEdition.get(edition.id)
+        if (known === undefined) {
+            byEdition.set(edition.id, { edition, readingCount: 1 })
+        } else {
+            known.readingCount += 1
+        }
+    }
+
+    return [...byEdition.values()]
 }
 
 /** « +3 000 XP »: a book earns in thousands. */
