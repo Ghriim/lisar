@@ -7,15 +7,22 @@ namespace App\Domain\Factory\OutputFactory\Library;
 use App\Domain\DTO\DataModel\Library\AuthorDataModel;
 use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\EditionDataModel;
+use App\Domain\DTO\DataModel\Library\GenreDataModel;
 use App\Domain\DTO\DataModel\Library\PublisherDataModel;
 use App\Domain\DTO\Output\Library\AuthorDataOutput;
 use App\Domain\DTO\Output\Library\BookDataOutput;
 use App\Domain\DTO\Output\Library\EditionDataOutput;
+use App\Domain\DTO\Output\Library\GenreDataOutput;
 use App\Domain\DTO\Output\Library\NarratorDataOutput;
+use App\Domain\DTO\Output\Library\PublisherCollectionDataOutput;
 use App\Domain\DTO\Output\Library\PublisherDataOutput;
+use App\Domain\DTO\Output\Library\SeriesDataOutput;
 use App\Domain\DTO\Output\PaginatedListDataOutput;
 
-/** A book of the catalogue, its authors in order, its editions with their publishers and narrators. */
+/**
+ * A book of the catalogue, its authors in order, its genres and series, its editions with their
+ * publishers, collections and narrators.
+ */
 final readonly class BookOutputFactory
 {
     /**
@@ -41,6 +48,16 @@ final readonly class BookOutputFactory
         foreach ($book->authors as $bookAuthor) {
             $output->authors[] = $this->buildAuthor($bookAuthor->author);
         }
+        $output->primaryGenre = null === $book->primaryGenre ? null : $this->buildGenre($book->primaryGenre);
+        foreach ($book->secondaryGenres as $genre) {
+            $output->secondaryGenres[] = $this->buildGenre($genre);
+        }
+        if (null !== $book->series) {
+            $output->series = new SeriesDataOutput();
+            $output->series->id = (int) $book->series->id;
+            $output->series->name = $book->series->name;
+        }
+        $output->seriesNumber = $book->seriesNumber;
         foreach ($book->editions as $edition) {
             $output->editions[] = $this->buildEdition($edition);
         }
@@ -54,6 +71,12 @@ final readonly class BookOutputFactory
         $output->id = (int) $edition->id;
         $output->format = $edition->format;
         $output->publisher = null === $edition->publisher ? null : $this->buildPublisher($edition->publisher);
+        if (null !== $edition->collection) {
+            $output->collection = new PublisherCollectionDataOutput();
+            $output->collection->id = (int) $edition->collection->id;
+            $output->collection->name = $edition->collection->name;
+        }
+        $output->collectionNumber = $edition->collectionNumber;
         $output->isbn = $edition->isbn;
         $output->asin = $edition->asin;
         $output->pageCount = $edition->pageCount;
@@ -91,6 +114,15 @@ final readonly class BookOutputFactory
         $output = new AuthorDataOutput();
         $output->id = (int) $author->id;
         $output->name = $author->name;
+
+        return $output;
+    }
+
+    private function buildGenre(GenreDataModel $genre): GenreDataOutput
+    {
+        $output = new GenreDataOutput();
+        $output->id = (int) $genre->id;
+        $output->name = $genre->name;
 
         return $output;
     }

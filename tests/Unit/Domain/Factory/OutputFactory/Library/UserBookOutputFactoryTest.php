@@ -63,6 +63,34 @@ final class UserBookOutputFactoryTest extends TestCase
         );
     }
 
+    public function testItCarriesTheBooksGenresSeriesAndTheEditionsCollection(): void
+    {
+        $factory = new BookDataModelFactory();
+        $book = $factory->build('Dune', [], $factory->buildGenre('Science-fiction'), [$factory->buildGenre('Aventure')], $factory->buildSeries('Le Cycle de Dune'), 1);
+        $edition = $factory->buildPrintEdition($book, $publisher = $factory->buildPublisher('Pocket'), null, 928, null, $factory->buildCollection($publisher, 'Science-fiction'), 5817);
+
+        $output = (new BookOutputFactory())->buildOne($book);
+
+        self::assertSame(
+            ['Science-fiction', ['Aventure'], 'Le Cycle de Dune', 1],
+            [$output->primaryGenre?->name, array_map(static fn ($genre): string => $genre->name, $output->secondaryGenres), $output->series?->name, $output->seriesNumber],
+        );
+        self::assertSame(['Science-fiction', 5817], [$output->editions[0]->collection?->name, $output->editions[0]->collectionNumber]);
+        self::assertSame($edition->collectionNumber, (new BookOutputFactory())->buildEdition($edition)->collectionNumber);
+    }
+
+    public function testABookWithNoGenreNorSeriesCarriesNone(): void
+    {
+        $factory = new BookDataModelFactory();
+        $book = $factory->build('Le Bruit des pages', []);
+        $factory->buildPrintEdition($book, null, null, 200);
+
+        $output = (new BookOutputFactory())->buildOne($book);
+
+        self::assertSame([null, [], null, null], [$output->primaryGenre, $output->secondaryGenres, $output->series, $output->seriesNumber]);
+        self::assertSame([null, null], [$output->editions[0]->collection, $output->editions[0]->collectionNumber]);
+    }
+
     public function testThePaginatedCatalogueCarriesItsEnvelope(): void
     {
         $book = $this->readingOf($this->anyCurrentUser())->userBook->book;

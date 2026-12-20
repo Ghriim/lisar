@@ -58,6 +58,7 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
             ->orderBy('book.title', 'ASC')
             ->addOrderBy('book.id', 'ASC')
             ->addOrderBy('bookAuthor.position', 'ASC')
+            ->addOrderBy('secondaryGenre.name', 'ASC')
             ->addOrderBy('edition.id', 'ASC')
             ->addOrderBy('editionNarrator.position', 'ASC')
             ->getQuery()
@@ -90,7 +91,7 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
         return $queryBuilder;
     }
 
-    /** Everything a book is shown with: its authors in order, its editions with their publishers and narrators. */
+    /** Everything a book is shown with: its authors in order, its genres, its series, its editions with their publishers, collections and narrators. */
     private function withEverything(QueryBuilder $queryBuilder): QueryBuilder
     {
         return $queryBuilder
@@ -98,10 +99,18 @@ final class BookRepository extends ServiceEntityRepository implements BookProvid
             ->addSelect('bookAuthor')
             ->leftJoin('bookAuthor.author', 'author')
             ->addSelect('author')
+            ->leftJoin('book.primaryGenre', 'primaryGenre')
+            ->addSelect('primaryGenre')
+            ->leftJoin('book.secondaryGenres', 'secondaryGenre')
+            ->addSelect('secondaryGenre')
+            ->leftJoin('book.series', 'series')
+            ->addSelect('series')
             ->leftJoin('book.editions', 'edition')
             ->addSelect('edition')
             ->leftJoin('edition.publisher', 'publisher')
             ->addSelect('publisher')
+            ->leftJoin('edition.collection', 'collection')
+            ->addSelect('collection')
             ->leftJoin('edition.narrators', 'editionNarrator')
             ->addSelect('editionNarrator')
             ->leftJoin('editionNarrator.narrator', 'narrator')

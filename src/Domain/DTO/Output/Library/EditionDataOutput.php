@@ -13,6 +13,12 @@ final class EditionDataOutput
 
     public ?PublisherDataOutput $publisher = null;
 
+    /** One of its publisher's collections. */
+    public ?PublisherCollectionDataOutput $collection = null;
+
+    /** Its number in the collection, from 1; null when not numbered. */
+    public ?int $collectionNumber = null;
+
     /** ISBN-13, digits only. */
     public ?string $isbn = null;
 

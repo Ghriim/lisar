@@ -24,6 +24,29 @@ export function authorsOf(book: Book): string {
     return book.authors.map((author) => author.name).join(', ')
 }
 
+/** « Aventure, Philosophie », by name; null with none. */
+export function secondaryGenresOf(book: Book): string | null {
+    return book.secondaryGenres.length === 0 ? null : book.secondaryGenres.map((genre) => genre.name).join(', ')
+}
+
+/** « Le Cycle de Dune · tome 1 », « Le Cycle de Dune » when not numbered; null outside a series. */
+export function seriesOf(book: Book): string | null {
+    if (book.series === null) {
+        return null
+    }
+
+    return book.seriesNumber === null ? book.series.name : `${book.series.name} · tome ${book.seriesNumber}`
+}
+
+/** « Folio · n° 2 », « Folio Junior » when not numbered; null outside a collection. */
+export function collectionOf(edition: Edition): string | null {
+    if (edition.collection === null) {
+        return null
+    }
+
+    return edition.collectionNumber === null ? edition.collection.name : `${edition.collection.name} · n° ${edition.collectionNumber}`
+}
+
 /**
  * An edition's length in its unit: its pages, or its minutes in audio — whose theoretical pages are
  * what it earns by, never shown.
@@ -59,13 +82,14 @@ export function narratorsOf(edition: Edition): string {
 }
 
 /**
- * « Gallimard · 186 pages · ISBN 9782070360024 », « Audio · Audiolib · 12 h 30 d’écoute · lu par
+ * « Gallimard · Folio n° 2 · 186 pages · ISBN 9782070360024 », « Audio · Audiolib · 12 h 30 d’écoute · lu par
  * Inès Ondes »: what tells one edition from another.
  */
 export function editionLabel(edition: Edition): string {
     return [
         edition.format === 'audio' ? 'Audio' : null,
         edition.publisher?.name ?? 'Éditeur inconnu',
+        edition.collection === null ? null : edition.collectionNumber === null ? edition.collection.name : `${edition.collection.name} n° ${edition.collectionNumber}`,
         formatLength(edition),
         edition.narrators.length > 0 ? `lu par ${narratorsOf(edition)}` : null,
         edition.isbn === null ? null : `ISBN ${edition.isbn}`,

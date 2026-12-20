@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace App\Fixtures\Library;
 
 use App\Domain\DTO\DataModel\Library\AuthorDataModel;
+use App\Domain\DTO\DataModel\Library\GenreDataModel;
 use App\Domain\DTO\DataModel\Library\NarratorDataModel;
+use App\Domain\DTO\DataModel\Library\PublisherCollectionDataModel;
 use App\Domain\DTO\DataModel\Library\PublisherDataModel;
 use App\Domain\Factory\DataModelFactory\Library\BookDataModelFactory;
 use App\Domain\Gateway\Persister\Library\AuthorPersisterGateway;
 use App\Domain\Gateway\Persister\Library\BookPersisterGateway;
+use App\Domain\Gateway\Persister\Library\GenrePersisterGateway;
 use App\Domain\Gateway\Persister\Library\NarratorPersisterGateway;
+use App\Domain\Gateway\Persister\Library\PublisherCollectionPersisterGateway;
 use App\Domain\Gateway\Persister\Library\PublisherPersisterGateway;
+use App\Domain\Gateway\Persister\Library\SeriesPersisterGateway;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
@@ -20,6 +25,9 @@ use Doctrine\Persistence\ObjectManager;
  * them by two authors, two of them in two print editions, two heard in audio — one read by two
  * narrators —, one heard only, with no print edition; no cover — the website draws a placeholder.
  * The ISBNs and ASINs are made up, the ISBNs' check digit right, and so are the narrators.
+ *
+ * Every book has a primary genre but « Le Bruit des pages », most have secondary ones; Dune opens
+ * a series; two editions are in Gallimard's collections, one numbered, one not.
  */
 final class BookFixtures extends Fixture
 {
@@ -53,6 +61,29 @@ final class BookFixtures extends Fixture
     private const string GALLIMARD = 'Gallimard';
     private const string PEARSON = 'Pearson';
     private const string JAI_LU = 'J\'ai lu';
+
+    private const string FOLIO = 'Folio';
+    private const string FOLIO_JUNIOR = 'Folio Junior';
+
+    /**
+     * @var array<string, array{?string, list<string>, ?string, ?int}> book => [primary genre, secondary genres, series, volume]
+     */
+    private const array CLASSIFICATION = [
+        self::DUNE => ['Science-fiction', ['Aventure'], 'Le Cycle de Dune', 1],
+        self::SAPIENS => ['Histoire', ['Essai'], null, null],
+        self::THE_STRANGER => ['Roman', ['Philosophie'], null, null],
+        self::ULYSSES => ['Roman', [], null, null],
+        self::THE_LITTLE_PRINCE => ['Conte', ['Jeunesse', 'Philosophie'], null, null],
+        self::CLEAN_CODE => ['Informatique', [], null, null],
+        self::GOOD_OMENS => ['Fantasy', ['Humour'], null, null],
+        self::THE_SOUND_OF_PAGES => [null, [], null, null],
+    ];
+
+    /** @var array<string, array{string, ?int}> edition => [its publisher's collection, number] */
+    private const array COLLECTIONS = [
+        self::THE_STRANGER_FOLIO => [self::FOLIO, 2],
+        self::THE_LITTLE_PRINCE_FOLIO => [self::FOLIO_JUNIOR, null],
+    ];
 
     /** @var array<string, array{string, list<string>}> reference => [title, authors in order] */
     private const array BOOKS = [
@@ -97,6 +128,9 @@ final class BookFixtures extends Fixture
         private readonly NarratorPersisterGateway $narratorPersisterGateway,
         private readonly PublisherPersisterGateway $publisherPersisterGateway,
         private readonly BookPersisterGateway $bookPersisterGateway,
+        private readonly GenrePersisterGateway $genrePersisterGateway,
+        private readonly SeriesPersisterGateway $seriesPersisterGateway,
+        private readonly PublisherCollectionPersisterGateway $collectionPersisterGateway,
     ) {
     }
 
@@ -108,20 +142,38 @@ final class BookFixtures extends Fixture
         $publishers = [];
         /** @var array<string, NarratorDataModel> $narrators */
         $narrators = [];
+        /** @var array<string, GenreDataModel> $genres */
+        $genres = [];
+        /** @var array<string, PublisherCollectionDataModel> $collections */
+        $collections = [];
 
         foreach (self::BOOKS as $bookReference => [$title, $authorNames]) {
             $bookAuthors = [];
             foreach ($authorNames as $name) {
                 $bookAuthors[] = $authors[$name] ??= $this->authorPersisterGateway->create($this->bookFactory->buildAuthor($name));
             }
-            $book = $this->bookFactory->build($title, $bookAuthors);
+            [$primaryGenreName, $secondaryGenreNames, $seriesName, $seriesNumber] = self::CLASSIFICATION[$bookReference];
+            $primaryGenre = null === $primaryGenreName ? null : $genres[$primaryGenreName] ??= $this->genrePersisterGateway->create($this->bookFactory->buildGenre($primaryGenreName));
+            $secondaryGenres = [];
+            foreach ($secondaryGenreNames as $name) {
+                $secondaryGenres[] = $genres[$name] ??= $this->genrePersisterGateway->create($this->bookFactory->buildGenre($name));
+            }
+            // Each series has one book here: nothing to share between books yet.
+            $series = null === $seriesName ? null : $this->seriesPersisterGateway->create($this->bookFactory->buildSeries($seriesName));
+            $book = $this->bookFactory->build($title, $bookAuthors, $primaryGenre, $secondaryGenres, $series, $seriesNumber);
 
             foreach (self::EDITIONS as $editionReference => [$editionBook, $publisherName, $isbn, $pages]) {
                 if ($editionBook !== $bookReference) {
                     continue;
                 }
                 $publisher = $publishers[$publisherName] ??= $this->publisherPersisterGateway->create($this->bookFactory->buildPublisher($publisherName));
-                $this->addReference($editionReference, $this->bookFactory->buildPrintEdition($book, $publisher, $isbn, $pages));
+                $collection = null;
+                $collectionNumber = null;
+                if (isset(self::COLLECTIONS[$editionReference])) {
+                    [$collectionName, $collectionNumber] = self::COLLECTIONS[$editionReference];
+                    $collection = $collections[$collectionName] ??= $this->collectionPersisterGateway->create($this->bookFactory->buildCollection($publisher, $collectionName));
+                }
+                $this->addReference($editionReference, $this->bookFactory->buildPrintEdition($book, $publisher, $isbn, $pages, null, $collection, $collectionNumber));
             }
             foreach (self::AUDIO_EDITIONS as $editionReference => [$editionBook, $publisherName, $asin, $minutes, $pages, $narratorNames]) {
                 if ($editionBook !== $bookReference) {

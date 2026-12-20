@@ -74,6 +74,35 @@ final class ListBooksUseCaseTest extends KernelTestCase
         self::assertCount(3, $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('dune'))->items[0]->editions);
     }
 
+    public function testABookComesWithItsGenresItsSeriesAndItsEditionsCollections(): void
+    {
+        $dune = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('dune'))->items[0];
+        self::assertSame(
+            ['Science-fiction', ['Aventure'], 'Le Cycle de Dune', 1],
+            [$dune->primaryGenre?->name, array_map(static fn ($genre): string => $genre->name, $dune->secondaryGenres), $dune->series?->name, $dune->seriesNumber],
+        );
+
+        // The secondary genres by name; no series.
+        $littlePrince = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('petit prince'))->items[0];
+        self::assertSame(
+            ['Conte', ['Jeunesse', 'Philosophie'], null, null],
+            [$littlePrince->primaryGenre?->name, array_map(static fn ($genre): string => $genre->name, $littlePrince->secondaryGenres), $littlePrince->series, $littlePrince->seriesNumber],
+        );
+        // A collection not numbered.
+        self::assertSame(['Folio Junior', null], [$littlePrince->editions[0]->collection?->name, $littlePrince->editions[0]->collectionNumber]);
+
+        // One edition in a numbered collection, the other in none.
+        $theStranger = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('camus'))->items[0];
+        self::assertSame(
+            [['Folio', 2], [null, null]],
+            array_map(static fn ($edition): array => [$edition->collection?->name, $edition->collectionNumber], $theStranger->editions),
+        );
+
+        // No genre known.
+        $theSoundOfPages = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('bruit'))->items[0];
+        self::assertSame([null, []], [$theSoundOfPages->primaryGenre, $theSoundOfPages->secondaryGenres]);
+    }
+
     public function testItPaginates(): void
     {
         $page = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput(page: 2, perPage: 4));
@@ -98,7 +127,7 @@ final class ListBooksUseCaseTest extends KernelTestCase
         $this->assertQueryCountAtMost(
             fn () => $this->anyCurrentUser(),
             fn ($currentUser) => $this->useCase->execute($currentUser, new ListBooksDataInput('du')),
-            // The page's books, then the books with their authors and editions, then the count.
+            // The page's books, then the books with everything they are shown with, then the count.
             max: 3,
         );
     }

@@ -9,11 +9,17 @@ use App\Domain\DTO\DataModel\Library\BookAuthorDataModel;
 use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\EditionDataModel;
 use App\Domain\DTO\DataModel\Library\EditionNarratorDataModel;
+use App\Domain\DTO\DataModel\Library\GenreDataModel;
 use App\Domain\DTO\DataModel\Library\NarratorDataModel;
+use App\Domain\DTO\DataModel\Library\PublisherCollectionDataModel;
 use App\Domain\DTO\DataModel\Library\PublisherDataModel;
+use App\Domain\DTO\DataModel\Library\SeriesDataModel;
 use App\Domain\Registry\Library\EditionFormatRegistry;
 
-/** The catalogue's records: authors, narrators, publishers, books and their editions, print or audio. */
+/**
+ * The catalogue's records: authors, narrators, publishers and their collections, genres, series,
+ * books and their editions, print or audio.
+ */
 final readonly class BookDataModelFactory
 {
     public function buildAuthor(string $name): AuthorDataModel
@@ -32,11 +38,52 @@ final readonly class BookDataModelFactory
         return $publisher;
     }
 
-    /** @param list<AuthorDataModel> $authors in the cover's order */
-    public function build(string $title, array $authors): BookDataModel
+    /** A collection of that publisher's. */
+    public function buildCollection(PublisherDataModel $publisher, string $name): PublisherCollectionDataModel
     {
+        $collection = new PublisherCollectionDataModel();
+        $collection->publisher = $publisher;
+        $collection->name = $name;
+
+        return $collection;
+    }
+
+    public function buildGenre(string $name): GenreDataModel
+    {
+        $genre = new GenreDataModel();
+        $genre->name = $name;
+
+        return $genre;
+    }
+
+    public function buildSeries(string $name): SeriesDataModel
+    {
+        $series = new SeriesDataModel();
+        $series->name = $name;
+
+        return $series;
+    }
+
+    /**
+     * @param list<AuthorDataModel> $authors         in the cover's order
+     * @param list<GenreDataModel>  $secondaryGenres never the primary one
+     */
+    public function build(
+        string $title,
+        array $authors,
+        ?GenreDataModel $primaryGenre = null,
+        array $secondaryGenres = [],
+        ?SeriesDataModel $series = null,
+        ?int $seriesNumber = null,
+    ): BookDataModel {
         $book = new BookDataModel();
         $book->title = $title;
+        $book->primaryGenre = $primaryGenre;
+        foreach ($secondaryGenres as $genre) {
+            $book->secondaryGenres->add($genre);
+        }
+        $book->series = $series;
+        $book->seriesNumber = $seriesNumber;
         foreach ($authors as $position => $author) {
             $bookAuthor = new BookAuthorDataModel();
             $bookAuthor->book = $book;
@@ -56,11 +103,20 @@ final readonly class BookDataModelFactory
         return $narrator;
     }
 
-    /** A print edition of that book, measured in pages, added to its editions. */
-    public function buildPrintEdition(BookDataModel $book, ?PublisherDataModel $publisher, ?string $isbn, int $pageCount, ?string $coverUrl = null): EditionDataModel
-    {
+    /** A print edition of that book, measured in pages, added to its editions; in one of its publisher's collections, maybe. */
+    public function buildPrintEdition(
+        BookDataModel $book,
+        ?PublisherDataModel $publisher,
+        ?string $isbn,
+        int $pageCount,
+        ?string $coverUrl = null,
+        ?PublisherCollectionDataModel $collection = null,
+        ?int $collectionNumber = null,
+    ): EditionDataModel {
         $edition = $this->buildEdition($book, EditionFormatRegistry::PRINT, $publisher, $isbn, $coverUrl);
         $edition->pageCount = $pageCount;
+        $edition->collection = $collection;
+        $edition->collectionNumber = $collectionNumber;
 
         return $edition;
     }

@@ -13,9 +13,9 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A book of the common catalogue, shared by every reader: nobody owns it, and nobody edits it from
- * the website. It carries its title, its authors in the cover's order, and its editions — which
- * carry the rest: publisher, ISBN, pages, cover. The seed data fills it today; a third-party book
- * API will.
+ * the website. It carries its title, its authors in the cover's order, its genres, its series and
+ * its editions — which carry the rest: publisher, collection, ISBN, pages, cover. The seed data
+ * fills it today; a third-party book API will.
  */
 #[ORM\Table(name: 'book')]
 #[ORM\Index(name: 'book_title', columns: ['title'])]
@@ -33,6 +33,28 @@ class BookDataModel implements DataModelInterface
     #[ORM\OrderBy(['position' => 'ASC'])]
     public Collection $authors;
 
+    // The genre it will earn by; null when the catalogue does not know it.
+    #[ORM\ManyToOne(targetEntity: GenreDataModel::class)]
+    #[ORM\JoinColumn(name: 'primary_genre_id', nullable: true, onDelete: 'RESTRICT')]
+    public ?GenreDataModel $primaryGenre = null;
+
+    // To sort and search by, never the primary genre: that one is not secondary to itself.
+    /** @var Collection<int, GenreDataModel> by name */
+    #[ORM\ManyToMany(targetEntity: GenreDataModel::class)]
+    #[ORM\JoinTable(name: 'book_secondary_genre')]
+    #[ORM\JoinColumn(name: 'book_id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'genre_id', onDelete: 'RESTRICT')]
+    #[ORM\OrderBy(['name' => 'ASC'])]
+    public Collection $secondaryGenres;
+
+    #[ORM\ManyToOne(targetEntity: SeriesDataModel::class)]
+    #[ORM\JoinColumn(name: 'series_id', nullable: true, onDelete: 'RESTRICT')]
+    public ?SeriesDataModel $series = null;
+
+    // Its volume in the series, from 1; null outside a series, or when the series is not numbered.
+    #[ORM\Column(nullable: true)]
+    public ?int $seriesNumber = null;
+
     /** @var Collection<int, EditionDataModel> one or more */
     #[ORM\OneToMany(targetEntity: EditionDataModel::class, mappedBy: 'book', cascade: ['persist'])]
     #[ORM\OrderBy(['id' => 'ASC'])]
@@ -47,6 +69,7 @@ class BookDataModel implements DataModelInterface
     public function __construct()
     {
         $this->authors = new ArrayCollection();
+        $this->secondaryGenres = new ArrayCollection();
         $this->editions = new ArrayCollection();
     }
 }

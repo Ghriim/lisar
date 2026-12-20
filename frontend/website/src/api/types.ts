@@ -642,6 +642,24 @@ export interface Narrator {
     name: string
 }
 
+/** A genre of the catalogue: a book's primary one is what it will earn by, its secondary ones sort it. */
+export interface Genre {
+    id: number
+    name: string
+}
+
+/** A series — a saga, a cycle — grouping books at their volume number. */
+export interface Series {
+    id: number
+    name: string
+}
+
+/** A publisher's collection, grouping editions at their number. */
+export interface PublisherCollection {
+    id: number
+    name: string
+}
+
 export type EditionFormat = 'print' | 'audio'
 
 /** One edition of a book, on paper or audio: what a person owns, and what their readings are measured against. */
@@ -650,6 +668,10 @@ export interface Edition {
     /** On paper, measured in pages; audio, in minutes. */
     format: EditionFormat
     publisher: Publisher | null
+    /** One of its publisher's collections. */
+    collection: PublisherCollection | null
+    /** Its number in the collection, from 1; null when not numbered. */
+    collectionNumber: number | null
     /** ISBN-13, digits only. */
     isbn: string | null
     /** Amazon's identifier, which the audio catalogues go by. */
@@ -668,6 +690,13 @@ export interface Book {
     title: string
     /** In the cover's order. */
     authors: Author[]
+    /** The genre it will earn by. */
+    primaryGenre: Genre | null
+    /** By name, never the primary one. */
+    secondaryGenres: Genre[]
+    series: Series | null
+    /** Its volume in the series, from 1; null when not numbered. */
+    seriesNumber: number | null
     editions: Edition[]
 }
 

@@ -38,6 +38,15 @@ class EditionDataModel implements DataModelInterface
     #[ORM\JoinColumn(name: 'publisher_id', nullable: true, onDelete: 'RESTRICT')]
     public ?PublisherDataModel $publisher = null;
 
+    // One of its publisher's collections; null outside one.
+    #[ORM\ManyToOne(targetEntity: PublisherCollectionDataModel::class)]
+    #[ORM\JoinColumn(name: 'collection_id', nullable: true, onDelete: 'RESTRICT')]
+    public ?PublisherCollectionDataModel $collection = null;
+
+    // Its number in the collection, from 1; null outside one, or when the collection is not numbered.
+    #[ORM\Column(nullable: true)]
+    public ?int $collectionNumber = null;
+
     // ISBN-13, digits only; null for an edition that has none, as old ones and many audio ones may not.
     #[ORM\Column(length: 13, nullable: true)]
     public ?string $isbn = null;

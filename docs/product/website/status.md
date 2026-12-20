@@ -143,7 +143,8 @@ Intelligence**:
 
 The order of magnitude is the workouts': a 300-page book is about five and a half hours of
 reading, and a workout earns some 600 to 1 000 for an hour. A single base for every book is a
-first version: a base per genre may come.
+first version: a modifier per genre may come, carried by the book's **primary genre** only — its
+secondary genres classify it, and earn nothing ([Library](library.md#the-catalogue-and-the-persons-books)).
 
 **A reading's experience follows it at any time**, as a task's does: reopening it takes back what
 it earned, correcting its stopping page earns it again by the new page, ending it again earns by

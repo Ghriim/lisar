@@ -15,8 +15,23 @@ its back-office pages then.
 | **an author** | its name — its own record, for an author's page and a filter to come |
 | **a publisher** | its name — its own record, likewise |
 | **a narrator** | its name — its own record, likewise; an author who reads their own book has one too |
-| **a book** | its title, and its authors: one or more, **in the cover's order** |
-| **an edition** of a book | its format, its publisher, its ISBN, its cover, and its length — a book has one or more |
+| **a genre** | its name — « Science-fiction », « Histoire », « Jeunesse » |
+| **a series** | its name — a saga, a cycle: « Harry Potter », « Le Cycle de Dune » |
+| **a collection** of a publisher | its name — « Folio » at Gallimard, « 10 choses que vous aimeriez savoir sur… » at Quanto |
+| **a book** | its title, its authors: one or more, **in the cover's order**; its genres; its series |
+| **an edition** of a book | its format, its publisher, its collection, its ISBN, its cover, and its length — a book has one or more |
+
+**A book has one primary genre, and secondary ones.** The **primary genre** is what it will earn
+by: each genre is to carry its experience modifier, and only the primary one counts. The
+**secondary genres** — none, one or several, never the primary one again — classify it, to sort
+and search by, and earn nothing. Either may be unknown to the catalogue. Le Petit Prince is a
+« Conte », and « Jeunesse » and « Philosophie » besides.
+
+**A series groups books, a collection groups editions.** A book belongs to one series at most, at
+its **volume number** — Harry Potter, tome 3 —, which is left out when the series is not numbered.
+A collection is its publisher's, and holds editions, not books: L'Étranger is n° 2 of Folio, and
+not its edition in the Blanche; an edition is in one collection at most, at **its number** there,
+left out likewise.
 
 **An edition is on paper or audio.** A print edition is measured **in pages**. An audio edition is
 measured **in minutes**, has its **narrators** — one or more, in the credits' order — and an
@@ -119,7 +134,8 @@ are in its window.
     end date and what it earned;
   - « Audio », for a book heard;
   - its rating, « 8 / 10 », once given.
-- **The book's window** shows every field of the book and of the owned edition — in audio its
+- **The book's window** shows every field of the book and of the owned edition — its genres, its
+  series « Le Cycle de Dune · tome 1 », the edition's collection « Folio · n° 2 », in audio its
   duration, narrators and ASIN —, the rating, the
   review, and the readings, the latest first. From there: change the edition, rate it, review it;
   reopen or delete a reading; « Relire »; « Retirer de la bibliothèque », which asks first.
@@ -135,6 +151,7 @@ are in its window.
 
 The third-party book API — for audio, Audnexus, which mirrors Audible's catalogue by ASIN with
 durations and narrators — and the back-office catalogue pages; the author, publisher and narrator
-pages and the filters by them; genres, and a base per genre; reading
+pages and the filters by them; the series and collection pages, and the filters by them and by
+genre; a genre's experience modifier; reading
 sessions and time spent; reading on the dashboard; reviews, ratings, notes or quotes; anything
 shared with friends.

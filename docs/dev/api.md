@@ -837,7 +837,7 @@ Use case: `ListBooksUseCase`.
 | `page` | query | integer | no | default `1` |
 | `perPage` | query | integer | no | default `25`, at most `100` |
 
-**`200`** — The matching books, by title, each with its authors in the cover's order and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown —, in the paginated envelope.
+**`200`** — The matching books, by title, each with its authors in the cover's order, its primary genre — what it will earn by — and its secondary genres by name, its series and volume number, and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown; each in its publisher's collection, at its number, if any —, in the paginated envelope.
 
 ```json
 {
@@ -849,11 +849,17 @@ Use case: `ListBooksUseCase`.
                 { "id": 7, "name": "Terry Pratchett" },
                 { "id": 8, "name": "Neil Gaiman" }
             ],
+            "primaryGenre": { "id": 10, "name": "Fantasy" },
+            "secondaryGenres": [{ "id": 11, "name": "Humour" }],
+            "series": null,
+            "seriesNumber": null,
             "editions": [
                 {
                     "id": 9,
                     "format": "print",
                     "publisher": { "id": 6, "name": "J'ai lu" },
+                    "collection": null,
+                    "collectionNumber": null,
                     "isbn": "9782290315101",
                     "asin": null,
                     "pageCount": 416,
@@ -865,6 +871,8 @@ Use case: `ListBooksUseCase`.
                     "id": 11,
                     "format": "audio",
                     "publisher": { "id": 7, "name": "Audiolib" },
+                    "collection": null,
+                    "collectionNumber": null,
                     "isbn": null,
                     "asin": "B0LISAR002",
                     "pageCount": 416,
@@ -904,12 +912,16 @@ Use case: `ListUserBooksUseCase`.
             "id": 3,
             "title": "L'Étranger",
             "authors": [{ "id": 3, "name": "Albert Camus" }],
+            "primaryGenre": { "id": 5, "name": "Roman" },
+            "secondaryGenres": [{ "id": 6, "name": "Philosophie" }],
+            "series": null,
+            "seriesNumber": null,
             "editions": [
-                { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
-                { "id": 5, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070211500", "asin": null, "pageCount": 160, "durationMinutes": null, "narrators": [], "coverUrl": null }
+                { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": { "id": 1, "name": "Folio" }, "collectionNumber": 2, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
+                { "id": 5, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": null, "collectionNumber": null, "isbn": "9782070211500", "asin": null, "pageCount": 160, "durationMinutes": null, "narrators": [], "coverUrl": null }
             ]
         },
-        "edition": { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
+        "edition": { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": { "id": 1, "name": "Folio" }, "collectionNumber": 2, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
         "rating": 9,
         "review": "Sec, lumineux, et cette dernière page.",
         "readings": [

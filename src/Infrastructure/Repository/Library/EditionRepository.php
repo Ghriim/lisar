@@ -26,6 +26,8 @@ final class EditionRepository extends ServiceEntityRepository implements Edition
             ->addSelect('book')
             ->leftJoin('edition.publisher', 'publisher')
             ->addSelect('publisher')
+            ->leftJoin('edition.collection', 'collection')
+            ->addSelect('collection')
             ->andWhere('edition.id = :id')
             ->setParameter('id', $id)
             ->getQuery()

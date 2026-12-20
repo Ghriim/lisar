@@ -5,7 +5,7 @@ import type { Reading, UserBook } from '../../api/types'
 import { humanise } from '../../api/violations'
 import { Alert, Chip, ConfirmDialog, DefinitionList, IconButton, ListItem, Row, SectionHeading, Stack } from '../../components'
 import { useDeleteReading, useDeleteUserBook, useReopenReading } from './queries'
-import { authorsOf, editionOf, formatDate, formatExperience, formatPosition, isOpen, lengthOf, narratorsOf, STATUS_LABELS } from './readingFormat'
+import { authorsOf, collectionOf, editionOf, formatDate, formatExperience, formatPosition, isOpen, lengthOf, narratorsOf, secondaryGenresOf, seriesOf, STATUS_LABELS } from './readingFormat'
 
 interface UserBookDetailsProps {
     userBook: UserBook
@@ -41,6 +41,10 @@ export function UserBookDetails({ userBook, onEdit, onReadAgain, onDone }: UserB
             <DefinitionList
                 items={[
                     { label: book.authors.length > 1 ? 'Auteurs' : 'Auteur', value: authorsOf(book), placeholder: 'Auteur inconnu' },
+                    { label: 'Genre', value: book.primaryGenre?.name, placeholder: 'Genre inconnu', width: 'half' },
+                    { label: book.secondaryGenres.length > 1 ? 'Autres genres' : 'Autre genre', value: secondaryGenresOf(book), placeholder: 'Aucun', width: 'half' },
+                    { label: 'Saga', value: seriesOf(book), placeholder: 'Hors saga', width: 'half' },
+                    { label: 'Collection', value: collectionOf(edition), placeholder: 'Hors collection', width: 'half' },
                     { label: 'Éditeur', value: edition.publisher?.name, placeholder: 'Éditeur inconnu', width: 'half' },
                     { label: edition.format === 'audio' ? 'Durée' : 'Pages', value: formatPosition(lengthOf(edition), edition), placeholder: '—', width: 'quarter' },
                     { label: 'Note', value: userBook.rating === null ? null : `${userBook.rating} / 10`, placeholder: 'Pas notée', width: 'quarter' },
