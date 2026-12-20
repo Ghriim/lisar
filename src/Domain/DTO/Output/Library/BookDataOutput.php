@@ -10,6 +10,9 @@ final class BookDataOutput
 
     public string $title;
 
+    /** What the book is about, as the book APIs give it; null with none. */
+    public ?string $summary = null;
+
     /** @var list<AuthorDataOutput> in the cover's order */
     public array $authors = [];
 

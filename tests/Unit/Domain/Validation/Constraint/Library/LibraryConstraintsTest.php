@@ -13,7 +13,7 @@ use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Library\BookExistsConstraint;
 use App\Domain\Validation\Constraint\Library\BookNotInLibraryConstraint;
 use App\Domain\Validation\Constraint\Library\CurrentPositionInEditionConstraint;
-use App\Domain\Validation\Constraint\Library\EditionFitsReadingsConstraint;
+use App\Domain\Validation\Constraint\Library\EditionFitsReadingConstraint;
 use App\Domain\Validation\Constraint\Library\EditionOfBookConstraint;
 use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
 use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
@@ -71,7 +71,7 @@ final class LibraryConstraintsTest extends TestCase
 
     public function testAnEditionIsOneOfTheBooks(): void
     {
-        $edition = $this->readingOf($this->anyCurrentUser())->userBook->edition;
+        $edition = $this->readingOf($this->anyCurrentUser())->edition;
         $otherBook = new BookDataModel();
         $otherBook->id = 2;
         $unknown = ['editionId' => [EditionOfBookConstraint::EDITION_UNKNOWN]];
@@ -90,11 +90,11 @@ final class LibraryConstraintsTest extends TestCase
         $edition->format = EditionFormatRegistry::PRINT;
         $edition->pageCount = 250;
 
-        self::assertSame([], EditionFitsReadingsConstraint::validate($edition, $reading->userBook));
+        self::assertSame([], EditionFitsReadingConstraint::validate($edition, $reading));
         $edition->pageCount = 249;
-        self::assertSame(['editionId' => [EditionFitsReadingsConstraint::EDITION_TOO_SHORT]], EditionFitsReadingsConstraint::validate($edition, $reading->userBook));
+        self::assertSame(['editionId' => [EditionFitsReadingConstraint::EDITION_TOO_SHORT]], EditionFitsReadingConstraint::validate($edition, $reading));
         $reading->status = ReadingStatusRegistry::READ;
-        self::assertSame([], EditionFitsReadingsConstraint::validate($edition, $reading->userBook));
+        self::assertSame([], EditionFitsReadingConstraint::validate($edition, $reading));
     }
 
     public function testABookIsReadOneTimeAtOnce(): void
@@ -130,7 +130,7 @@ final class LibraryConstraintsTest extends TestCase
 
     public function testACurrentPageGoesUpToTheLastPage(): void
     {
-        $edition = $this->readingOf($this->anyCurrentUser(), pageCount: 300)->userBook->edition;
+        $edition = $this->readingOf($this->anyCurrentUser(), pageCount: 300)->edition;
 
         self::assertSame([], CurrentPositionInEditionConstraint::validate(0, $edition));
         self::assertSame([], CurrentPositionInEditionConstraint::validate(300, $edition));
@@ -144,7 +144,7 @@ final class LibraryConstraintsTest extends TestCase
     /** Stopping on the last page is having read it. */
     public function testAStoppingPageComesBeforeTheLastPage(): void
     {
-        $edition = $this->readingOf($this->anyCurrentUser(), pageCount: 300)->userBook->edition;
+        $edition = $this->readingOf($this->anyCurrentUser(), pageCount: 300)->edition;
 
         self::assertSame([], StoppingPositionInEditionConstraint::validate(299, $edition));
         self::assertSame([], StoppingPositionInEditionConstraint::validate(null, $edition));
@@ -175,6 +175,6 @@ final class LibraryConstraintsTest extends TestCase
         $print->format = EditionFormatRegistry::PRINT;
         $print->pageCount = 300;
 
-        self::assertSame([], EditionFitsReadingsConstraint::validate($print, $reading->userBook));
+        self::assertSame([], EditionFitsReadingConstraint::validate($print, $reading));
     }
 }

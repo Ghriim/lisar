@@ -18,7 +18,7 @@ its back-office pages then.
 | **a genre** | its name — « Science-fiction », « Histoire », « Jeunesse » |
 | **a series** | its name — a saga, a cycle: « Harry Potter », « Le Cycle de Dune » |
 | **a collection** of a publisher | its name — « Folio » at Gallimard, « 10 choses que vous aimeriez savoir sur… » at Quanto |
-| **a book** | its title, its authors: one or more, **in the cover's order**; its genres; its series |
+| **a book** | its title, its **summary** — as the book APIs give it, none for some —, its authors: one or more, **in the cover's order**; its genres; its series |
 | **an edition** of a book | its format, its publisher, its collection, its ISBN, its cover, and its length — a book has one or more |
 
 **A book has one primary genre, and secondary ones.** The **primary genre** is what it will earn
@@ -43,23 +43,26 @@ Laffont, in pocket, and heard at Audiolib are three editions of one book.
 **A book in the person's library** links them to a book, once: the person never has the same book
 twice. It carries:
 
-- **the edition they own** — or, for a book wanted, **the one they aim at** —, on paper or audio,
-  chosen as the book is added, and changeable afterwards. **Its length — pages, or minutes in audio — is what the readings are measured
-  against**;
 - **a rating, from 1 to 10**, and **a review**, a long text — both optional, written at any time,
   and earning nothing. Every rating counts towards the book's **readers' rating** (below);
-- **its readings**: one or more, the latest first;
+- **its readings**: one or more, the latest first, **each in its own edition**;
 - **the shelves it is on** (below): none, one or several.
 
 **A reading is one time through the book.** Reading it again is a new reading of the same book of
 the library, which earns again; the earlier ones stay, as they were.
 
-**A reading is read in one edition**: the one owned while it is open, the one it was read in once
-it has ended. **Changing the edition moves nothing earned**: a reading ended keeps its edition. The
-reading « En cours » follows the new edition — at the same page if both are on paper, at the same
-time if both are audio; from one format to the other its position is unsaid again, minutes not
-being pages. The change is refused while that reading stands beyond the end of a new edition of the
-same format. A reading reopened then ended again counts the edition owned then.
+**A reading is read in one edition**, on paper or audio — for a book wanted, **the one aimed at**.
+**Its length — pages, or minutes in audio — is what the reading is measured against.** The person
+may read a book on paper, then hear it again: each reading keeps its own.
+
+- **The first reading's edition is chosen as the book is added**; reading it again starts in the
+  edition of the latest reading.
+- **An open reading's edition is changed at will** — « Envie », « À lire » or « En cours »: at the
+  same page if both are on paper, at the same time if both are audio; from one format to the other
+  its position is unsaid again, minutes not being pages. The change is refused while that reading
+  stands beyond the end of a new edition of the same format.
+- **An ended reading keeps the edition it was read in**, so nothing earned ever moves; reopened, it
+  is « En cours » again in that same edition, back where it stopped.
 
 ## The readers' rating
 
@@ -98,7 +101,8 @@ order they have in mind.
 | `abandoned` | « Abandonné » | given up on, at a page — or a time heard — the person gives |
 
 - A reading starts **« Envie »**, **« À lire »** or **« En cours »** as the person adds the book;
-  **« À lire »** or **« En cours »** as they read it again — the book is in hand by then.
+  **always « En cours », started that day**, as they read it again — the book is in hand, and
+  reading it again is starting it.
 - **« Envie » → « À lire »**: having it, « Je l'ai ». Nothing is started, nothing earned.
 - **« Envie » → « En cours »**: starting it straight away — it is had, then.
 - **« Envie » is neither finished nor given up on**: the book is had first. It is open all the same:
@@ -112,8 +116,8 @@ order they have in mind.
   It takes back what the reading earned; finishing it again earns by what holds then.
 - **A stopping point can be corrected** at any time: it is reopening and giving up again, in one
   step.
-- **Reading again** comes from the book's window, once its latest reading has ended:
-  « Relire » makes a new reading, « À lire » or « En cours ».
+- **Reading again** comes from [the book's page](book.md), once its latest reading has ended:
+  « Relire » makes a new reading « En cours », started that day — nothing asked.
 - **A reading is reopened only while no other reading of the book is open**: the book is read one
   time at once.
 - **Deleting a reading takes back what it earned**, whatever its status. **The last reading of a
@@ -124,7 +128,7 @@ order they have in mind.
 
 **A reading « En cours » carries where the person is**, which they update when they like: on paper
 the page, from 0 to the edition's pages; in audio the time heard, typed « 3:20 », from 0 to the
-edition's duration. It draws the reading's progress bar, « 120 / 300 » or « 3 h 20 / 12 h 30 », and
+edition's duration. It draws the reading's progress bar, « 120 / 300 pages » or « 3 h 20 / 12 h 30 » — the unit always said —, and
 is what is offered when giving up. **It earns nothing by itself**: a reading earns when it ends.
 
 ## What a reading earns
@@ -155,38 +159,21 @@ above. The details are on the [Statut](status.md#a-book)'s page.
 **« Bibliothèque »** in the menu, a book icon. Five tabs, **« En cours »** open on arrival:
 « En cours », « À lire », « Lus », « Abandonnés », « Envies », each with its count. **A book shows once, in
 the tab of its open reading — a book has one at most — or else of its latest**; its other readings
-are in its window.
+are on its page.
 
-- **A book's line**: the owned edition's cover (a plain placeholder without one), the title, the
-  authors, then by the status of the reading it is shown by:
-  - « En cours »: the progress bar and « 120 / 300 » — « 3 h 20 / 12 h 30 » in audio —, and the
-    actions to note where the person is, finish it, give up;
-  - « À lire »: « Commencer », and the actions to finish it or give up straight away;
-  - « Envie »: its length, « Je l'ai », which moves it to « À lire », and « Commencer »;
-  - « Lu »: its end date and what it earned, « +3 000 XP »;
-  - « Abandonné »: where it stopped, « Arrêté p. 120 / 300 » or « Arrêté à 3 h 00 / 10 h 00 », its
-    end date and what it earned;
-  - « Audio », for a book heard;
-  - the readers' rating, « ★ 7,5 / 10 · 2 votes », once anyone gave one;
-  - the person's own, « Ma note 8 / 10 », once given;
-  - the shelves it is on, one chip each.
+- **A book's line** is its current edition's cover — its open reading's, or else its latest's — a plain placeholder without one —, the title,
+  and the authors on the line below, **nothing else**. The title, and its one action « Consulter »,
+  both open [the book's page](book.md), where everything about it is done.
 - **The shelf filter**, « Étagère », above the tabs once the person has a shelf: empty on arrival —
   « Toutes les étagères » —, a shelf narrows every tab to its books, counts included.
 - **« Gérer les étagères »** in the heading opens a window listing the shelves by name, each with
   how many books it holds — « Vide » for none —: create one, rename one, delete one, which asks
   first and says its books stay in the library.
-- **The book's window** shows every field of the book and of the owned edition — its genres, its
-  series « Le Cycle de Dune · tome 1 », the edition's collection « Folio · n° 2 », in audio its
-  duration, narrators and ASIN —, the readers' rating, the person's own, the
-  review, its shelves, and the readings, the latest first. From there: change the edition, rate it,
-  review it; tick or untick its shelves — at once, no saving —, or create one, which the book goes
-  on straight away;
-  reopen or delete a reading; « Relire »; « Retirer de la bibliothèque », which asks first.
 - **« Ajouter un livre »** opens a window searching the catalogue by title, author, narrator, ISBN
   or ASIN, each book with its readers' rating once it has one; the person picks a book, the
-  edition they own, and whether it goes in « À lire », « En cours » or « Envie » —
+  edition its first reading is in, and whether it goes in « À lire », « En cours » or « Envie » —
   nothing is preselected. A book already in the library says so, and is read again from its own
-  window.
+  page.
 - Each tab lists its books by the date of the reading they are shown by: the latest started, added
   or ended first.
 

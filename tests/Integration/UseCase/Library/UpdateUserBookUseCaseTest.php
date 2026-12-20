@@ -9,9 +9,7 @@ use App\Domain\DTO\Event\Library\UserBookUpdatedEvent;
 use App\Domain\DTO\Input\Library\UpdateUserBookDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
-use App\Domain\Validation\Constraint\Library\EditionOfBookConstraint;
 use App\Domain\Validation\Validator\Library\UpdateUserBookValidator;
-use App\Fixtures\Library\BookFixtures;
 use App\Fixtures\Library\ReadingFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
@@ -42,7 +40,7 @@ final class UpdateUserBookUseCaseTest extends KernelTestCase
     {
         $userBookId = $this->userBookId(ReadingFixtures::ALICE_DUNE);
 
-        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::DUNE_LAFFONT), 8, 'Arrakis.'));
+        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput(8, 'Arrakis.'));
 
         self::assertSame([8, 'Arrakis.'], [$output->rating, $output->review]);
         $reread = $this->rereadUserBook($userBookId);
@@ -56,7 +54,7 @@ final class UpdateUserBookUseCaseTest extends KernelTestCase
     {
         $userBookId = $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER);
 
-        $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::THE_STRANGER_FOLIO), 9, 'Relu, toujours aussi sec.'));
+        $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput(9, 'Relu, toujours aussi sec.'));
 
         self::assertFalse($this->assertEventRaised(UserBookUpdatedEvent::class)->ratingChanged);
     }
@@ -66,60 +64,26 @@ final class UpdateUserBookUseCaseTest extends KernelTestCase
     {
         $userBookId = $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER);
 
-        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::THE_STRANGER_FOLIO), null, '   '));
+        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput(null, '   '));
 
         self::assertSame([null, null], [$output->rating, $output->review]);
-    }
-
-    /** What was earned does not move: the readings ended earned by the edition they were read in. */
-    public function testItChangesTheEditionOwned(): void
-    {
-        $userBookId = $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER);
-
-        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::THE_STRANGER_BLANCHE)));
-
-        self::assertSame(160, $output->edition->pageCount);
-        // Read in the 186-page edition: what each reading earned stays 1 860 + 100.
-        self::assertSame([1960, 1960], array_map(static fn ($reading): int => $reading->experience, $output->readings));
-        self::assertSame($this->editionId(BookFixtures::THE_STRANGER_BLANCHE), $this->rereadUserBook($userBookId)?->edition->id);
-        $this->assertNoEventRaised(ReadingUpdatedEvent::class);
-    }
-
-    /** From audio to paper, the reading « En cours » follows, its position unsaid: minutes are not pages. */
-    public function testTheOpenReadingFollowsTheEditionOwned(): void
-    {
-        $userBookId = $this->userBookId(ReadingFixtures::ALICE_GOOD_OMENS);
-
-        $output = $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::GOOD_OMENS_JAI_LU)));
-
-        $reading = $this->latestReading($output);
-        self::assertSame([$this->editionId(BookFixtures::GOOD_OMENS_JAI_LU), null, 4160 + 100], [$reading->editionId, $reading->currentPosition, $reading->experience]);
-    }
-
-    public function testItRefusesAnEditionOfAnotherBook(): void
-    {
-        $this->assertRefused(
-            ['editionId' => [EditionOfBookConstraint::EDITION_UNKNOWN]],
-            fn () => $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_DUNE), new UpdateUserBookDataInput($this->editionId(BookFixtures::CLEAN_CODE_PEARSON))),
-        );
     }
 
     public function testItRefusesAnotherAccountsBook(): void
     {
         $this->assertRefused(
             ['currentUser' => [IsOwnerConstraint::NOT_ALLOWED]],
-            fn () => $this->useCase->execute($this->admin(), $this->userBookId(ReadingFixtures::ALICE_DUNE), new UpdateUserBookDataInput($this->editionId(BookFixtures::DUNE_LAFFONT), 1)),
+            fn () => $this->useCase->execute($this->admin(), $this->userBookId(ReadingFixtures::ALICE_DUNE), new UpdateUserBookDataInput(1)),
         );
     }
 
     public function testItStaysWithinItsQueryBudget(): void
     {
         $userBookId = $this->userBookId(ReadingFixtures::ALICE_DUNE);
-        $editionId = $this->editionId(BookFixtures::DUNE_POCKET);
 
         $this->assertQueryCountAtMost(
             fn () => $this->alice(),
-            fn ($currentUser) => $this->useCase->execute($currentUser, $userBookId, new UpdateUserBookDataInput($editionId, 5)),
+            fn ($currentUser) => $this->useCase->execute($currentUser, $userBookId, new UpdateUserBookDataInput(5)),
         );
     }
 

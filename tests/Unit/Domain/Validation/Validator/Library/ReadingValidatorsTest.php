@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Domain\Validation\Validator\Library;
 
+use App\Domain\DTO\DataModel\Library\BookDataModel;
+use App\Domain\DTO\DataModel\Library\EditionDataModel;
 use App\Domain\DTO\DataModel\Library\ReadingDataModel;
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
 use App\Domain\DTO\Input\Library\ListBooksDataInput;
+use App\Domain\DTO\Input\Library\UpdateReadingEditionDataInput;
 use App\Domain\DTO\Input\Library\UpdateReadingPositionDataInput;
 use App\Domain\Exception\ValidationException;
+use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Library\CurrentPositionInEditionConstraint;
+use App\Domain\Validation\Constraint\Library\EditionFitsReadingConstraint;
+use App\Domain\Validation\Constraint\Library\EditionOfBookConstraint;
 use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
 use App\Domain\Validation\Constraint\Library\NotLastReadingConstraint;
 use App\Domain\Validation\Constraint\Library\ReadingInStatusConstraint;
@@ -23,6 +29,7 @@ use App\Domain\Validation\Validator\Library\FinishReadingValidator;
 use App\Domain\Validation\Validator\Library\ListBooksValidator;
 use App\Domain\Validation\Validator\Library\ReopenReadingValidator;
 use App\Domain\Validation\Validator\Library\StartReadingValidator;
+use App\Domain\Validation\Validator\Library\UpdateReadingEditionValidator;
 use App\Domain\Validation\Validator\Library\UpdateReadingPositionValidator;
 use App\Tests\CurrentUserTrait;
 use PHPUnit\Framework\TestCase;
@@ -207,6 +214,57 @@ final class ReadingValidatorsTest extends TestCase
         );
     }
 
+    /** An open reading, whatever its status, takes another edition of its book. */
+    public function testUpdateEditionLetsAnOpenReadingTakeAnotherEditionOfItsBook(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        foreach (ReadingStatusRegistry::OPEN as $status) {
+            $reading = $this->readingOf($this->anyCurrentUser(), $status);
+            $this->editionValidator()->validate($this->anyCurrentUser(), $reading, new UpdateReadingEditionDataInput(2), $this->otherEditionOf($reading, 300));
+        }
+    }
+
+    /** An ended reading keeps the edition it earned by; an edition left out is refused with it. */
+    public function testUpdateEditionRefusesAnEndedReadingAndAnEditionLeftOutAtOnce(): void
+    {
+        $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ);
+
+        $this->assertRefused(
+            UpdateReadingEditionValidator::ERROR_CODE,
+            ['editionId' => ['edition_required'], 'status' => [ReadingInStatusConstraint::READING_STATUS_INVALID]],
+            fn () => $this->editionValidator()->validate($this->anyCurrentUser(), $reading, new UpdateReadingEditionDataInput(), null),
+        );
+    }
+
+    public function testUpdateEditionRefusesAnEditionOfAnotherBook(): void
+    {
+        $reading = $this->readingOf($this->anyCurrentUser());
+        $otherBook = new BookDataModel();
+        $otherBook->id = 2;
+        $otherEdition = new EditionDataModel();
+        $otherEdition->book = $otherBook;
+
+        $this->assertRefused(
+            UpdateReadingEditionValidator::ERROR_CODE,
+            ['editionId' => [EditionOfBookConstraint::EDITION_UNKNOWN]],
+            fn () => $this->editionValidator()->validate($this->anyCurrentUser(), $reading, new UpdateReadingEditionDataInput(2), $otherEdition),
+        );
+    }
+
+    /** « En cours » at page 250, it does not move to a 200-page edition. */
+    public function testUpdateEditionRefusesAnEditionEndingBeforeTheReadingsPage(): void
+    {
+        $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READING, 300);
+        $reading->currentPosition = 250;
+
+        $this->assertRefused(
+            UpdateReadingEditionValidator::ERROR_CODE,
+            ['editionId' => [EditionFitsReadingConstraint::EDITION_TOO_SHORT]],
+            fn () => $this->editionValidator()->validate($this->anyCurrentUser(), $reading, new UpdateReadingEditionDataInput(2), $this->otherEditionOf($reading, 200)),
+        );
+    }
+
     /** Someone else's reading: refused on that alone, whatever else the call carries. */
     public function testEveryChangeRefusesSomeoneElsesReading(): void
     {
@@ -221,6 +279,24 @@ final class ReadingValidatorsTest extends TestCase
         $this->assertRefused(UpdateReadingPositionValidator::ERROR_CODE, $notAllowed, fn () => $this->pageValidator()->validate($me, $theirs, new UpdateReadingPositionDataInput(9999)));
         $this->assertRefused(ReopenReadingValidator::ERROR_CODE, $notAllowed, fn () => (new ReopenReadingValidator())->validate($me, $theirs));
         $this->assertRefused(DeleteReadingValidator::ERROR_CODE, $notAllowed, fn () => (new DeleteReadingValidator())->validate($me, $theirs));
+        $this->assertRefused(UpdateReadingEditionValidator::ERROR_CODE, $notAllowed, fn () => $this->editionValidator()->validate($me, $theirs, new UpdateReadingEditionDataInput(), null));
+    }
+
+    /** A second print edition of the reading's book, of that many pages. */
+    private function otherEditionOf(ReadingDataModel $reading, int $pageCount): EditionDataModel
+    {
+        $edition = new EditionDataModel();
+        $edition->id = 2;
+        $edition->book = $reading->userBook->book;
+        $edition->format = EditionFormatRegistry::PRINT;
+        $edition->pageCount = $pageCount;
+
+        return $edition;
+    }
+
+    private function editionValidator(): UpdateReadingEditionValidator
+    {
+        return new UpdateReadingEditionValidator($this->symfonyValidator);
     }
 
     private function anotherReadingOf(ReadingDataModel $reading, string $status): void

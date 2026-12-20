@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\DTO\Output\Library;
 
-/** A book of the person's library: the book, the edition they own or want, what they say of it, its shelves, their readings. */
+/** A book of the person's library: the book, what they say of it, its shelves, their readings — each in its edition. */
 final class UserBookDataOutput
 {
     public int $id;
 
-    /** With every edition, for the person to change theirs. */
+    /** With every edition: a reading names its own by `editionId`. */
     public BookDataOutput $book;
-
-    /** The one owned: its pages measure the readings. */
-    public EditionDataOutput $edition;
 
     /** From 1 to 10. */
     public ?int $rating = null;

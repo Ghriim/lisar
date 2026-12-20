@@ -38,7 +38,6 @@ final readonly class UserBookOutputFactory
         $output = new UserBookDataOutput();
         $output->id = (int) $userBook->id;
         $output->book = $this->bookOutputFactory->buildOne($userBook->book);
-        $output->edition = $this->bookOutputFactory->buildEdition($userBook->edition);
         $output->rating = $userBook->rating;
         $output->review = $userBook->review;
         $output->shelves = $this->shelfOutputFactory->buildMany($userBook->shelves);

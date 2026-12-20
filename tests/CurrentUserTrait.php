@@ -71,7 +71,6 @@ trait CurrentUserTrait
         $userBook = new UserBookDataModel();
         $userBook->owner = $owner;
         $userBook->book = $book;
-        $userBook->edition = $edition;
 
         $reading = new ReadingDataModel();
         $reading->userBook = $userBook;
@@ -100,7 +99,6 @@ trait CurrentUserTrait
         $audio->pageCount = $pages;
         $book->editions->add($audio);
 
-        $reading->userBook->edition = $audio;
         $reading->edition = $audio;
 
         return $reading;

@@ -24,6 +24,7 @@ use Doctrine\Persistence\ObjectManager;
  * The common book catalogue, until the third-party book API fills it: a handful of books, one of
  * them by two authors, two of them in two print editions, two heard in audio — one read by two
  * narrators —, one heard only, with no print edition; no cover — the website draws a placeholder.
+ * Every book has a summary but « Le Bruit des pages », written here in place of the book APIs'.
  * The ISBNs and ASINs are made up, the ISBNs' check digit right, and so are the narrators.
  *
  * Every book has a primary genre but « Le Bruit des pages », most have secondary ones; Dune opens
@@ -77,6 +78,17 @@ final class BookFixtures extends Fixture
         self::CLEAN_CODE => ['Informatique', [], null, null],
         self::GOOD_OMENS => ['Fantasy', ['Humour'], null, null],
         self::THE_SOUND_OF_PAGES => [null, [], null, null],
+    ];
+
+    /** @var array<string, string> book => its summary; « Le Bruit des pages » has none */
+    private const array SUMMARIES = [
+        self::DUNE => 'Sur Arrakis, planète désertique et seule source de l\'épice, la famille Atréides reçoit un fief empoisonné. Trahi, le jeune Paul trouve refuge parmi les Fremen du désert, et découvre ce que l\'avenir attend de lui.',
+        self::SAPIENS => 'Comment une espèce de primates insignifiante est devenue la maîtresse de la planète : la révolution cognitive, la révolution agricole, l\'unification de l\'humanité et la révolution scientifique, racontées d\'une traite.',
+        self::THE_STRANGER => 'Meursault apprend la mort de sa mère sans verser une larme, puis, sur une plage d\'Alger écrasée de soleil, tue un homme. Son procès juge moins son crime que son indifférence.',
+        self::ULYSSES => 'Une journée à Dublin, le 16 juin 1904, dans les pas de Leopold Bloom et de Stephen Dedalus, chaque épisode écrit dans un style qui lui est propre.',
+        self::THE_LITTLE_PRINCE => 'Un aviateur en panne dans le Sahara rencontre un petit garçon venu d\'une autre planète, qui lui raconte son voyage d\'astéroïde en astéroïde et sa rose restée là-haut.',
+        self::CLEAN_CODE => 'Ce qui distingue un code propre d\'un code qui fonctionne à peine : nommer, découper, commenter, tester et remanier, exemples à l\'appui.',
+        self::GOOD_OMENS => 'L\'Apocalypse est prévue pour samedi. Un ange et un démon, installés sur Terre depuis la nuit des temps et plutôt attachés à ses agréments, décident de l\'empêcher, à condition de retrouver l\'Antéchrist égaré.',
     ];
 
     /** @var array<string, array{string, ?int}> edition => [its publisher's collection, number] */
@@ -160,7 +172,7 @@ final class BookFixtures extends Fixture
             }
             // Each series has one book here: nothing to share between books yet.
             $series = null === $seriesName ? null : $this->seriesPersisterGateway->create($this->bookFactory->buildSeries($seriesName));
-            $book = $this->bookFactory->build($title, $bookAuthors, $primaryGenre, $secondaryGenres, $series, $seriesNumber);
+            $book = $this->bookFactory->build($title, $bookAuthors, $primaryGenre, $secondaryGenres, $series, $seriesNumber, self::SUMMARIES[$bookReference] ?? null);
 
             foreach (self::EDITIONS as $editionReference => [$editionBook, $publisherName, $isbn, $pages]) {
                 if ($editionBook !== $bookReference) {

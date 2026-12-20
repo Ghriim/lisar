@@ -50,7 +50,11 @@ export function useDeleteUserBook() {
 }
 
 export function useCreateReading() {
-    return useLibraryMutation(({ userBookId, status }: { userBookId: number; status: ReadingStatus }) => api.createReading(userBookId, status))
+    return useLibraryMutation((userBookId: number) => api.createReading(userBookId))
+}
+
+export function useUpdateReadingEdition() {
+    return useLibraryMutation(({ id, editionId }: { id: number; editionId: number }) => api.updateReadingEdition(id, editionId))
 }
 
 export function useUpdateReadingPosition() {

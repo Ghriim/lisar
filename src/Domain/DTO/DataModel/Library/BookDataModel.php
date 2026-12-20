@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A book of the common catalogue, shared by every reader: nobody owns it, and nobody edits it from
- * the website. It carries its title, its authors in the cover's order, its genres, its series and
+ * the website. It carries its title, its summary, its authors in the cover's order, its genres, its series and
  * its editions — which carry the rest: publisher, collection, ISBN, pages, cover. The seed data
  * fills it today; a third-party book API will.
  */
@@ -27,6 +27,10 @@ class BookDataModel implements DataModelInterface
 
     #[ORM\Column(length: 255)]
     public string $title;
+
+    // What the book is about, as the book APIs give it; null when they give none.
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    public ?string $summary = null;
 
     /** @var Collection<int, BookAuthorDataModel> one or more, in the cover's order */
     #[ORM\OneToMany(targetEntity: BookAuthorDataModel::class, mappedBy: 'book', cascade: ['persist'])]

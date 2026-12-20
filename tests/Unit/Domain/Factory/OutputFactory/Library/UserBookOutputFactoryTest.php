@@ -24,7 +24,7 @@ final class UserBookOutputFactoryTest extends TestCase
 {
     use CurrentUserTrait;
 
-    public function testItCarriesTheBookTheEditionOwnedWhatThePersonSaysAndTheReadingsLatestFirst(): void
+    public function testItCarriesTheBookItsEditionsWhatThePersonSaysAndTheReadingsLatestFirst(): void
     {
         $abandoned = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::ABANDONED, 300);
         $abandoned->id = 4;
@@ -37,15 +37,15 @@ final class UserBookOutputFactoryTest extends TestCase
         $userBook->id = 3;
         $userBook->rating = 7;
         $userBook->review = 'Long, mais.';
-        $userBook->edition->isbn = '9782221030101';
-        $userBook->edition->coverUrl = 'https://covers.example/dune.jpg';
-        $userBook->edition->publisher = (new BookDataModelFactory())->buildPublisher('Robert Laffont');
+        $abandoned->edition->isbn = '9782221030101';
+        $abandoned->edition->coverUrl = 'https://covers.example/dune.jpg';
+        $abandoned->edition->publisher = (new BookDataModelFactory())->buildPublisher('Robert Laffont');
         $userBook->book->authors->add((new BookDataModelFactory())->build('Dune', [(new BookDataModelFactory())->buildAuthor('Frank Herbert')])->authors->first() ?: self::fail('No author.'));
         // Added after the abandoned one, but listed first: the latest.
         $again = new ReadingDataModel();
         $again->id = 9;
         $again->userBook = $userBook;
-        $again->edition = $userBook->edition;
+        $again->edition = $abandoned->edition;
         $again->status = ReadingStatusRegistry::TO_READ;
         $userBook->readings->add($again);
 
@@ -56,7 +56,7 @@ final class UserBookOutputFactoryTest extends TestCase
         self::assertSame(['Dune', ['Frank Herbert'], 1], [$output->book->title, array_map(static fn ($author): string => $author->name, $output->book->authors), count($output->book->editions)]);
         self::assertSame(
             [1, 'print', 'Robert Laffont', '9782221030101', 300, null, 'https://covers.example/dune.jpg'],
-            [$output->edition->id, $output->edition->format, $output->edition->publisher?->name, $output->edition->isbn, $output->edition->pageCount, $output->edition->durationMinutes, $output->edition->coverUrl],
+            [$output->book->editions[0]->id, $output->book->editions[0]->format, $output->book->editions[0]->publisher?->name, $output->book->editions[0]->isbn, $output->book->editions[0]->pageCount, $output->book->editions[0]->durationMinutes, $output->book->editions[0]->coverUrl],
         );
         self::assertSame([9, 4], array_map(static fn ($reading): int => $reading->id, $output->readings));
         $reading = $output->readings[1];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Controller\Library;
 
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
+use App\Domain\DTO\Input\Library\UpdateReadingEditionDataInput;
 use App\Domain\DTO\Input\Library\UpdateReadingPositionDataInput;
 use App\Domain\DTO\Output\Library\UserBookDataOutput;
 use App\Infrastructure\Controller\AbstractBaseController;
@@ -15,6 +16,7 @@ use App\UseCase\Library\DeleteReadingUseCase;
 use App\UseCase\Library\FinishReadingUseCase;
 use App\UseCase\Library\ReopenReadingUseCase;
 use App\UseCase\Library\StartReadingUseCase;
+use App\UseCase\Library\UpdateReadingEditionUseCase;
 use App\UseCase\Library\UpdateReadingPositionUseCase;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -48,11 +50,25 @@ final class ReadingController extends AbstractBaseController
     #[OA\RequestBody(required: true, content: new Model(type: UpdateReadingPositionDataInput::class))]
     #[OA\Response(response: Response::HTTP_OK, description: 'The reading, at its new page.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such reading on this account.')]
-    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Not « En cours », or a page beyond the edition owned.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Not « En cours », or a page beyond its edition.')]
     public function updateReadingPosition(
         int $id,
         #[MapDataInput] UpdateReadingPositionDataInput $input,
         UpdateReadingPositionUseCase $useCase,
+    ): JsonResponse {
+        return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
+    }
+
+    #[Route('/api/me/readings/{id}/edition', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
+    #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
+    #[OA\RequestBody(required: true, content: new Model(type: UpdateReadingEditionDataInput::class))]
+    #[OA\Response(response: Response::HTTP_OK, description: 'The library book, the reading in its new edition.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
+    #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such reading on this account.')]
+    #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Invalid payload, a reading ended, an edition not of the book, or one of the same format ending before the reading\'s position.')]
+    public function updateReadingEdition(
+        int $id,
+        #[MapDataInput] UpdateReadingEditionDataInput $input,
+        UpdateReadingEditionUseCase $useCase,
     ): JsonResponse {
         return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input));
     }

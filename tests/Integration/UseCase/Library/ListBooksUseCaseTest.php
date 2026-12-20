@@ -103,6 +103,16 @@ final class ListBooksUseCaseTest extends KernelTestCase
         self::assertSame([null, []], [$theSoundOfPages->primaryGenre, $theSoundOfPages->secondaryGenres]);
     }
 
+    /** A book comes with its summary when the catalogue has one, null otherwise. */
+    public function testABookComesWithItsSummary(): void
+    {
+        $dune = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('dune'))->items[0];
+        self::assertStringStartsWith('Sur Arrakis', (string) $dune->summary);
+
+        $theSoundOfPages = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput('bruit'))->items[0];
+        self::assertNull($theSoundOfPages->summary);
+    }
+
     public function testItPaginates(): void
     {
         $page = $this->useCase->execute($this->anyCurrentUser(), new ListBooksDataInput(page: 2, perPage: 4));

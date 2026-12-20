@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\UseCase\Library;
 
-use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
@@ -40,7 +39,7 @@ final class CreateReadingUseCaseTest extends KernelTestCase
     /** A new reading, the latest; the earlier ones left as they were. */
     public function testABookReadBeforeIsReadAgain(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER), new CreateReadingDataInput(ReadingStatusRegistry::READING));
+        $output = $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER));
 
         self::assertCount(3, $output->readings);
         $reading = $this->latestReading($output);
@@ -50,18 +49,20 @@ final class CreateReadingUseCaseTest extends KernelTestCase
         $this->assertNoEventRaised();
     }
 
-    public function testAnAbandonedBookIsReadAgainToRead(): void
+    /** Whatever the latest ended as: the new reading is « En cours », started today. */
+    public function testAnAbandonedBookIsReadAgainUnderWay(): void
     {
-        $output = $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_ULYSSES), new CreateReadingDataInput(ReadingStatusRegistry::TO_READ));
+        $output = $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_ULYSSES));
 
-        self::assertSame([ReadingStatusRegistry::TO_READ, ReadingStatusRegistry::ABANDONED], array_map(static fn ($reading): string => $reading->status, $output->readings));
+        self::assertSame([ReadingStatusRegistry::READING, ReadingStatusRegistry::ABANDONED], array_map(static fn ($reading): string => $reading->status, $output->readings));
+        self::assertNotNull($this->latestReading($output)->startedAt);
     }
 
     public function testItRefusesABookStillOpen(): void
     {
         $this->assertRefused(
             ['id' => [NoOtherOpenReadingConstraint::READING_STILL_OPEN]],
-            fn () => $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_DUNE), new CreateReadingDataInput(ReadingStatusRegistry::TO_READ)),
+            fn () => $this->useCase->execute($this->alice(), $this->userBookId(ReadingFixtures::ALICE_DUNE)),
         );
     }
 
@@ -69,7 +70,7 @@ final class CreateReadingUseCaseTest extends KernelTestCase
     {
         $this->assertRefused(
             ['currentUser' => [IsOwnerConstraint::NOT_ALLOWED]],
-            fn () => $this->useCase->execute($this->admin(), $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER), new CreateReadingDataInput(ReadingStatusRegistry::TO_READ)),
+            fn () => $this->useCase->execute($this->admin(), $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER)),
         );
     }
 
@@ -79,7 +80,7 @@ final class CreateReadingUseCaseTest extends KernelTestCase
 
         $this->assertQueryCountAtMost(
             fn () => $this->alice(),
-            fn ($currentUser) => $this->useCase->execute($currentUser, $userBookId, new CreateReadingDataInput(ReadingStatusRegistry::TO_READ)),
+            fn ($currentUser) => $this->useCase->execute($currentUser, $userBookId),
         );
     }
 

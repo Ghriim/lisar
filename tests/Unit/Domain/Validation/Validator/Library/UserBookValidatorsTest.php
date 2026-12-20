@@ -6,16 +6,13 @@ namespace App\Tests\Unit\Domain\Validation\Validator\Library;
 
 use App\Domain\DTO\DataModel\Library\BookDataModel;
 use App\Domain\DTO\DataModel\Library\EditionDataModel;
-use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\DTO\Input\Library\CreateUserBookDataInput;
 use App\Domain\DTO\Input\Library\UpdateUserBookDataInput;
 use App\Domain\Exception\ValidationException;
-use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Constraint\Library\BookExistsConstraint;
 use App\Domain\Validation\Constraint\Library\BookNotInLibraryConstraint;
-use App\Domain\Validation\Constraint\Library\EditionFitsReadingsConstraint;
 use App\Domain\Validation\Constraint\Library\EditionOfBookConstraint;
 use App\Domain\Validation\Constraint\Library\NoOtherOpenReadingConstraint;
 use App\Domain\Validation\Validator\Library\CreateReadingValidator;
@@ -43,7 +40,7 @@ final class UserBookValidatorsTest extends TestCase
     public function testCreateLetsABookOfTheCatalogueInOneOfItsEditionsThrough(): void
     {
         $this->expectNotToPerformAssertions();
-        $edition = $this->readingOf($this->anyCurrentUser())->userBook->edition;
+        $edition = $this->readingOf($this->anyCurrentUser())->edition;
 
         $this->createValidator()->validate($this->anyCurrentUser(), new CreateUserBookDataInput(1, 1, ReadingStatusRegistry::TO_READ), $edition->book, $edition, null);
     }
@@ -52,7 +49,7 @@ final class UserBookValidatorsTest extends TestCase
     public function testCreateLetsABookWantedThrough(): void
     {
         $this->expectNotToPerformAssertions();
-        $edition = $this->readingOf($this->anyCurrentUser())->userBook->edition;
+        $edition = $this->readingOf($this->anyCurrentUser())->edition;
 
         $this->createValidator()->validate($this->anyCurrentUser(), new CreateUserBookDataInput(1, 1, ReadingStatusRegistry::WISHLIST), $edition->book, $edition, null);
     }
@@ -101,61 +98,26 @@ final class UserBookValidatorsTest extends TestCase
         );
     }
 
-    public function testUpdateLetsAnEditionOfTheBookARatingAndAReviewThrough(): void
+    public function testUpdateLetsARatingAndAReviewThrough(): void
     {
         $this->expectNotToPerformAssertions();
         $userBook = $this->readingOf($this->anyCurrentUser())->userBook;
 
-        $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput(1, 10, 'Immense.'), $userBook->edition);
-        $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput(1), $userBook->edition);
+        $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput(10, 'Immense.'));
+        $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput());
     }
 
-    public function testUpdateRefusesARatingOutOfOneToTenAndAnEditionLeftOut(): void
+    public function testUpdateRefusesARatingOutOfOneToTen(): void
     {
         $userBook = $this->readingOf($this->anyCurrentUser())->userBook;
 
-        $this->assertRefused(
-            UpdateUserBookValidator::ERROR_CODE,
-            ['editionId' => ['edition_required'], 'rating' => ['rating_invalid']],
-            fn () => $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput(null, 11), null),
-        );
-        $this->assertRefused(
-            UpdateUserBookValidator::ERROR_CODE,
-            ['rating' => ['rating_invalid']],
-            fn () => $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput(1, 0), $userBook->edition),
-        );
-    }
-
-    public function testUpdateRefusesAnEditionOfAnotherBook(): void
-    {
-        $userBook = $this->readingOf($this->anyCurrentUser())->userBook;
-        $otherBook = new BookDataModel();
-        $otherBook->id = 2;
-        $otherEdition = new EditionDataModel();
-        $otherEdition->book = $otherBook;
-
-        $this->assertRefused(
-            UpdateUserBookValidator::ERROR_CODE,
-            ['editionId' => [EditionOfBookConstraint::EDITION_UNKNOWN]],
-            fn () => $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput(2), $otherEdition),
-        );
-    }
-
-    public function testUpdateRefusesAnEditionShorterThanThePageOfTheReadingEnCours(): void
-    {
-        $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READING, 300);
-        $reading->currentPosition = 250;
-        $shorter = new EditionDataModel();
-        $shorter->format = EditionFormatRegistry::PRINT;
-        $shorter->id = 2;
-        $shorter->book = $reading->userBook->book;
-        $shorter->pageCount = 200;
-
-        $this->assertRefused(
-            UpdateUserBookValidator::ERROR_CODE,
-            ['editionId' => [EditionFitsReadingsConstraint::EDITION_TOO_SHORT]],
-            fn () => $this->updateValidator()->validate($this->anyCurrentUser(), $reading->userBook, new UpdateUserBookDataInput(2), $shorter),
-        );
+        foreach ([0, 11] as $rating) {
+            $this->assertRefused(
+                UpdateUserBookValidator::ERROR_CODE,
+                ['rating' => ['rating_invalid']],
+                fn () => $this->updateValidator()->validate($this->anyCurrentUser(), $userBook, new UpdateUserBookDataInput($rating)),
+            );
+        }
     }
 
     public function testReadingAgainLetsABookWhoseReadingsAreEndedThrough(): void
@@ -164,30 +126,18 @@ final class UserBookValidatorsTest extends TestCase
 
         foreach (ReadingStatusRegistry::ENDED as $status) {
             $userBook = $this->readingOf($this->anyCurrentUser(), $status)->userBook;
-            $this->readingValidator()->validate($this->anyCurrentUser(), $userBook, new CreateReadingDataInput(ReadingStatusRegistry::READING));
+            $this->readingValidator()->validate($this->anyCurrentUser(), $userBook);
         }
     }
 
-    public function testReadingAgainRefusesABookStillOpenAndAStatusLeftOutAtOnce(): void
+    public function testReadingAgainRefusesABookStillOpen(): void
     {
         $userBook = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::TO_READ)->userBook;
 
         $this->assertRefused(
             CreateReadingValidator::ERROR_CODE,
-            ['status' => ['status_required'], 'id' => [NoOtherOpenReadingConstraint::READING_STILL_OPEN]],
-            fn () => $this->readingValidator()->validate($this->anyCurrentUser(), $userBook, new CreateReadingDataInput()),
-        );
-    }
-
-    /** Read again, the book is in hand: « Envie » is where a book starts, not a new reading. */
-    public function testReadingAgainRefusesAReadingWanted(): void
-    {
-        $userBook = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ)->userBook;
-
-        $this->assertRefused(
-            CreateReadingValidator::ERROR_CODE,
-            ['status' => ['status_invalid']],
-            fn () => $this->readingValidator()->validate($this->anyCurrentUser(), $userBook, new CreateReadingDataInput(ReadingStatusRegistry::WISHLIST)),
+            ['id' => [NoOtherOpenReadingConstraint::READING_STILL_OPEN]],
+            fn () => $this->readingValidator()->validate($this->anyCurrentUser(), $userBook),
         );
     }
 
@@ -198,9 +148,9 @@ final class UserBookValidatorsTest extends TestCase
         $theirs = $this->readingOf($this->currentUser(99))->userBook;
         $me = $this->anyCurrentUser();
 
-        $this->assertRefused(UpdateUserBookValidator::ERROR_CODE, $notAllowed, fn () => $this->updateValidator()->validate($me, $theirs, new UpdateUserBookDataInput(), null));
+        $this->assertRefused(UpdateUserBookValidator::ERROR_CODE, $notAllowed, fn () => $this->updateValidator()->validate($me, $theirs, new UpdateUserBookDataInput()));
         $this->assertRefused(DeleteUserBookValidator::ERROR_CODE, $notAllowed, fn () => (new DeleteUserBookValidator())->validate($me, $theirs));
-        $this->assertRefused(CreateReadingValidator::ERROR_CODE, $notAllowed, fn () => $this->readingValidator()->validate($me, $theirs, new CreateReadingDataInput()));
+        $this->assertRefused(CreateReadingValidator::ERROR_CODE, $notAllowed, fn () => $this->readingValidator()->validate($me, $theirs));
     }
 
     private function createValidator(): CreateUserBookValidator
@@ -215,7 +165,7 @@ final class UserBookValidatorsTest extends TestCase
 
     private function readingValidator(): CreateReadingValidator
     {
-        return new CreateReadingValidator($this->symfonyValidator);
+        return new CreateReadingValidator();
     }
 
     /** @param array<string, list<string>> $violations */

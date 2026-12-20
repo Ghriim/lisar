@@ -547,7 +547,6 @@ export function createUserBook(bookId: number, editionId: number, status: Readin
 }
 
 export interface UserBookChanges {
-    editionId: number
     rating: number | null
     review: string | null
 }
@@ -582,9 +581,14 @@ export function deleteShelf(id: number): Promise<void> {
     return request<void>(`/api/me/shelves/${id}`, { method: 'DELETE' })
 }
 
-/** Reading a book of the library again. */
-export function createReading(userBookId: number, status: ReadingStatus): Promise<UserBook> {
-    return request<UserBook>(`/api/me/books/${userBookId}/readings`, { method: 'POST', body: { status } })
+/** Reading a book of the library again: a new reading « En cours », started today. */
+export function createReading(userBookId: number): Promise<UserBook> {
+    return request<UserBook>(`/api/me/books/${userBookId}/readings`, { method: 'POST' })
+}
+
+/** The edition an open reading is read in: across formats its position is unsaid again. */
+export function updateReadingEdition(id: number, editionId: number): Promise<UserBook> {
+    return request<UserBook>(`/api/me/readings/${id}/edition`, { method: 'PUT', body: { editionId } })
 }
 
 export function updateReadingPosition(id: number, currentPosition: number | null): Promise<UserBook> {

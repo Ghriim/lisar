@@ -57,12 +57,16 @@ final class ListUserBooksUseCaseTest extends KernelTestCase
         );
     }
 
-    public function testABookComesWithTheEditionOwnedAndWhatThePersonSaysOfIt(): void
+    public function testABookComesWithItsReadingsEditionsAndWhatThePersonSaysOfIt(): void
     {
         $theStranger = $this->useCase->execute($this->alice())[4];
 
         self::assertSame(['Albert Camus'], array_map(static fn ($author): string => $author->name, $theStranger->book->authors));
-        self::assertSame([186, 'Gallimard', 2], [$theStranger->edition->pageCount, $theStranger->edition->publisher?->name, count($theStranger->book->editions)]);
+        self::assertSame(2, count($theStranger->book->editions));
+        self::assertSame(
+            [$this->editionId(BookFixtures::THE_STRANGER_FOLIO), $this->editionId(BookFixtures::THE_STRANGER_FOLIO)],
+            array_map(static fn (ReadingDataOutput $reading): int => $reading->editionId, $theStranger->readings),
+        );
         self::assertSame([9, 'Sec, lumineux, et cette dernière page.'], [$theStranger->rating, $theStranger->review]);
         self::assertSame([$this->readingId(ReadingFixtures::ALICE_READ), $this->readingId(ReadingFixtures::ALICE_READ_BEFORE)], array_map(static fn (ReadingDataOutput $reading): int => $reading->id, $theStranger->readings));
         // On two shelves, by name.

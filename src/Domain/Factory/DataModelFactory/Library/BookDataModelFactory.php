@@ -75,9 +75,11 @@ final readonly class BookDataModelFactory
         array $secondaryGenres = [],
         ?SeriesDataModel $series = null,
         ?int $seriesNumber = null,
+        ?string $summary = null,
     ): BookDataModel {
         $book = new BookDataModel();
         $book->title = $title;
+        $book->summary = $summary;
         $book->primaryGenre = $primaryGenre;
         foreach ($secondaryGenres as $genre) {
             $book->secondaryGenres->add($genre);

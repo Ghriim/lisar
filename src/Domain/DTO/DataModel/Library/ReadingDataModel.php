@@ -10,7 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * One time through a book of a person's library, in one edition: the one owned while it is open,
+ * One time through a book of a person's library, in one of its editions: chosen while it is open,
  * the one it was read in once it has ended. Reading it again is a new reading of the same library
  * book; the earlier ones stay as they were. Its position and stopping point are in its edition's
  * unit: pages on paper, minutes in audio.
@@ -30,7 +30,7 @@ class ReadingDataModel implements DataModelInterface
     #[ORM\JoinColumn(name: 'user_book_id', nullable: false, onDelete: 'CASCADE')]
     public UserBookDataModel $userBook;
 
-    // Follows the edition owned while open; stays the one it was read in once ended.
+    // Changed at will while open (UpdateReadingEditionUseCase); the one it was read in once ended.
     #[ORM\ManyToOne(targetEntity: EditionDataModel::class)]
     #[ORM\JoinColumn(name: 'edition_id', nullable: false, onDelete: 'RESTRICT')]
     public EditionDataModel $edition;

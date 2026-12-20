@@ -121,9 +121,14 @@ export function editionLabel(edition: Edition): string {
         .join(' · ')
 }
 
-/** The edition a reading is read in: the one owned while open, the one it was read in once ended. */
+/** The edition a reading is read in: chosen while open, the one it was read in once ended. Always one of the book's. */
 export function editionOf(reading: Reading, userBook: UserBook): Edition {
-    return userBook.book.editions.find((edition) => edition.id === reading.editionId) ?? userBook.edition
+    return userBook.book.editions.find((edition) => edition.id === reading.editionId) ?? userBook.book.editions[0]
+}
+
+/** The book's current edition: its open reading's, or else its latest's — the cover, the « Édition » card. */
+export function currentEdition(userBook: UserBook): Edition {
+    return editionOf(shownReading(userBook), userBook)
 }
 
 /** « +3 000 XP »: a book earns in thousands. */
@@ -138,9 +143,23 @@ export function formatDate(instant: string | null): string | null {
         : new Date(instant).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-/** « 120 / 300 », « 3 h 20 / 12 h 30 »: where the person is, 0 until they say. */
+/** « 120 / 300 pages », « 3 h 20 / 12 h 30 »: where the person is, 0 until they say — the unit always said. */
 export function progressOf(reading: Reading, edition: Edition): string {
-    return `${formatPosition(reading.currentPosition ?? 0, edition)} / ${formatPosition(lengthOf(edition), edition)}`
+    const progress = `${formatPosition(reading.currentPosition ?? 0, edition)} / ${formatPosition(lengthOf(edition), edition)}`
+
+    return edition.format === 'audio' ? progress : `${progress} pages`
+}
+
+/** What the book's ended readings earned, added up; null while none has ended. */
+export function experienceEarned(userBook: UserBook): number | null {
+    const ended = userBook.readings.filter((reading) => !isOpen(reading))
+
+    return ended.length === 0 ? null : ended.reduce((sum, reading) => sum + reading.experience, 0)
+}
+
+/** What finishing its open reading would earn; null with none open. */
+export function experienceToEarn(userBook: UserBook): number | null {
+    return userBook.readings.find(isOpen)?.experience ?? null
 }
 
 /** A page typed in a field, or null when it holds none. */

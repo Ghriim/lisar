@@ -21,6 +21,19 @@
     text-transform: uppercase;
 }
 
+/* A sub-section's heading line with its action at the end — « Relire » beside the reading sessions. */
+.list-group-head {
+    display: flex;
+    align-items: center;
+    gap: var(--step);
+    margin-bottom: calc(var(--step) * 1.5);
+}
+
+.list-group-head .list-group-heading {
+    flex: 1;
+    margin-bottom: 0;
+}
+
 .list-group-heading::after {
     content: '';
     flex: 1;
@@ -187,6 +200,46 @@
     object-fit: cover;
     border: 1px solid var(--row-border);
     border-radius: var(--radius);
+}
+
+.book-cover-large {
+    width: 120px;
+    height: 180px;
+}
+
+/* A book's page: the large cover on the left, everything else on its right — under it on a phone. */
+.book-sheet {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.book-sheet > .book-cover {
+    flex: none;
+}
+
+.book-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    .book-sheet {
+        flex-direction: column;
+    }
+}
+
+/* A book's title, first on the right of its cover: larger than everything else on the page. */
+.book-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+    word-break: break-word;
 }
 
 .book-cover-placeholder {

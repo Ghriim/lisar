@@ -9,8 +9,9 @@ use App\Domain\Registry\Library\ReadingStatusRegistry;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Adding a book of the catalogue to one's library: the book, the edition owned, and where its first
- * reading goes. All three are chosen by the person: nothing is preselected, so absent is refused.
+ * Adding a book of the catalogue to one's library: the book, the edition its first reading is in,
+ * and where that reading goes. All three are chosen by the person: nothing is preselected, so absent
+ * is refused.
  */
 final readonly class CreateUserBookDataInput implements DataInputInterface
 {

@@ -688,6 +688,8 @@ export interface Edition {
 export interface Book {
     id: number
     title: string
+    /** What the book is about, as the book APIs give it; null with none. */
+    summary: string | null
     /** In the cover's order. */
     authors: Author[]
     /** The genre it will earn by. */
@@ -732,11 +734,11 @@ export interface Reading {
     updatedAt: string | null
 }
 
-/** A book in the person's library: the edition they own or want, what they say of it, its shelves, their readings. */
+/** A book in the person's library: what they say of it, its shelves, their readings — each in its own edition. */
 export interface UserBook {
     id: number
+    /** With every edition: a reading names its own by `editionId`. */
     book: Book
-    edition: Edition
     /** From 1 to 10. */
     rating: number | null
     review: string | null

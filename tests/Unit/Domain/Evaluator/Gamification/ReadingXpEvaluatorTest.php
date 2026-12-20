@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\Evaluator\Gamification;
 
 use App\Domain\DTO\DataModel\Gamification\ExperienceGainDataModel;
-use App\Domain\DTO\DataModel\Library\EditionDataModel;
 use App\Domain\Evaluator\Gamification\ReadingXpEvaluator;
 use App\Domain\Factory\DataModelFactory\Gamification\ExperienceGainDataModelFactory;
 use App\Domain\Registry\Gamification\StatRegistry;
-use App\Domain\Registry\Library\EditionFormatRegistry;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Infrastructure\Clock\DayClock;
 use App\Tests\CurrentUserTrait;
@@ -47,18 +45,6 @@ final class ReadingXpEvaluatorTest extends TestCase
             self::assertSame($reading->userBook->owner, $gain->owner);
             self::assertEquals($reading->endedAt, $gain->earnedAt);
         }
-    }
-
-    /** Read in the 186-page edition, then the person owns the 160-page one: it earned by the one it was read in. */
-    public function testAReadBookEarnsByTheEditionItWasReadIn(): void
-    {
-        $reading = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ, pageCount: 186);
-        $shorter = new EditionDataModel();
-        $shorter->format = EditionFormatRegistry::PRINT;
-        $shorter->pageCount = 160;
-        $reading->userBook->edition = $shorter;
-
-        self::assertSame([StatRegistry::INTELLIGENCE => 1860, StatRegistry::WILLPOWER => 100], $this->byStat($this->evaluator->evaluate($reading)));
     }
 
     /** 80 % of its theoretical pages, however long the narration. */

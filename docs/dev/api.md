@@ -30,7 +30,7 @@ values are illustrations.
 - [Category](#category) — 8 routes
 - [Gamification](#gamification) — 1 route
 - [Habits](#habits) — 12 routes
-- [Library](#library) — 18 routes
+- [Library](#library) — 19 routes
 - [Planning](#planning) — 12 routes
 - [Todo](#todo) — 16 routes
 - [Tracking](#tracking) — 15 routes
@@ -837,7 +837,7 @@ Use case: `ListBooksUseCase`.
 | `page` | query | integer | no | default `1` |
 | `perPage` | query | integer | no | default `25`, at most `100` |
 
-**`200`** — The matching books, by title, each with its authors in the cover's order, its community rating — `ratingAverage`, its readers' average from 1 to 10 to one decimal, `null` with none, and `ratingCount`, how many rated it —, its primary genre — what it will earn by — and its secondary genres by name, its series and volume number, and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown; each in its publisher's collection, at its number, if any —, in the paginated envelope.
+**`200`** — The matching books, by title, each with its `summary` — as the book APIs give it, `null` with none —, its authors in the cover's order, its community rating — `ratingAverage`, its readers' average from 1 to 10 to one decimal, `null` with none, and `ratingCount`, how many rated it —, its primary genre — what it will earn by — and its secondary genres by name, its series and volume number, and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown; each in its publisher's collection, at its number, if any —, in the paginated envelope.
 
 ```json
 {
@@ -845,6 +845,7 @@ Use case: `ListBooksUseCase`.
         {
             "id": 7,
             "title": "De bons présages",
+            "summary": "L'Apocalypse est prévue pour samedi. …",
             "authors": [
                 { "id": 7, "name": "Terry Pratchett" },
                 { "id": 8, "name": "Neil Gaiman" }
@@ -913,6 +914,7 @@ Use case: `ListUserBooksUseCase`.
         "book": {
             "id": 3,
             "title": "L'Étranger",
+            "summary": "Meursault apprend la mort de sa mère sans verser une larme, …",
             "authors": [{ "id": 3, "name": "Albert Camus" }],
             "primaryGenre": { "id": 5, "name": "Roman" },
             "secondaryGenres": [{ "id": 6, "name": "Philosophie" }],
@@ -925,7 +927,6 @@ Use case: `ListUserBooksUseCase`.
                 { "id": 5, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": null, "collectionNumber": null, "isbn": "9782070211500", "asin": null, "pageCount": 160, "durationMinutes": null, "narrators": [], "coverUrl": null }
             ]
         },
-        "edition": { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": { "id": 1, "name": "Folio" }, "collectionNumber": 2, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
         "rating": 9,
         "review": "Sec, lumineux, et cette dernière page.",
         "shelves": [{ "id": 1, "name": "Classiques" }, { "id": 2, "name": "Vacances 2027" }],
@@ -949,7 +950,7 @@ Use case: `ListUserBooksUseCase`.
 ]
 ```
 
-A reading's `editionId` is the edition it is read in: the one owned while open, the one it was read in once ended. Its `currentPosition` and `stoppedAtPosition` are in that edition's unit — a page, or a minute in audio. Its `experience` is what it earned, ended, and what finishing it would earn, open. Its `status` is `wishlist` (« Envie »: wanted, not had yet), `to_read`, `reading`, `read` or `abandoned`. `shelves` are the person's own, by name.
+A library book has no edition of its own: each reading names its own, `editionId`, one of `book.editions` — changed at will while open (`PUT /api/me/readings/{id}/edition`), the one it was read in once ended. Its `currentPosition` and `stoppedAtPosition` are in that edition's unit — a page, or a minute in audio. Its `experience` is what it earned, ended, and what finishing it would earn, open. Its `status` is `wishlist` (« Envie »: wanted, not had yet), `to_read`, `reading`, `read` or `abandoned`. `shelves` are the person's own, by name.
 
 Errors: none beyond the shared ones.
 
@@ -957,7 +958,7 @@ Errors: none beyond the shared ones.
 
 👤 `user` · **createUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-Adding a book of the catalogue to one's library, in the edition owned — or, wanted, the one aimed at —, with its first reading « Envie », « À lire » or « En cours ». A book already in it is refused: it is read again from its window.
+Adding a book of the catalogue to one's library, with its first reading « Envie », « À lire » or « En cours », in the edition chosen — or, wanted, the one aimed at. A book already in it is refused: it is read again from its page.
 
 Use case: `CreateUserBookUseCase`.
 
@@ -975,20 +976,19 @@ Errors: `422` Invalid payload, unknown book (`book_unknown`), an edition not of 
 
 👤 `user` · **updateUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-What the person says of a book of their library, sent as a whole: the edition owned, the rating, the review. None of them moves what was earned: a reading ended keeps its edition. The open reading follows the new edition — its position unsaid again across formats. The rating moves the book's community rating, `book.ratingAverage` and `book.ratingCount`, worked out again in the same request.
+What the person says of a book of their library, sent as a whole: the rating, the review. Neither earns anything. The edition is each reading's own: `PUT /api/me/readings/{id}/edition`. The rating moves the book's community rating, `book.ratingAverage` and `book.ratingCount`, worked out again in the same request.
 
 Use case: `UpdateUserBookUseCase`.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `id` | path | integer | yes |  |
-| `editionId` | body | integer | yes | > 0, one of the book's editions |
 | `rating` | body | integer \| null | no | 1 to 10; null leaves it blank |
 | `review` | body | string \| null | no | at most 20 000 characters; null or blank leaves it blank |
 
 **`200`** — The library book, as `GET /api/me/books` lists them.
 
-Errors: `404` No such library book on this account. · `422` Invalid payload (`rating_invalid`, `review_too_long`), an edition not of the book (`edition_unknown`), or one of the same format ending before the position of its reading « En cours » (`edition_too_short`).
+Errors: `404` No such library book on this account. · `422` Invalid payload (`rating_invalid`, `review_too_long`).
 
 ### `DELETE /api/me/books/{id}`
 
@@ -1029,18 +1029,17 @@ Errors: `404` No such library book. · `422` Another account's library book (`no
 
 👤 `user` · **createReading** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-Reading a book of one's library again, once its readings have ended: a new reading, « À lire » or « En cours », which earns again. The earlier ones stay as they were.
+Reading a book of one's library again, once its readings have ended: a new reading « En cours », started that instant, which earns again. No body: nothing is chosen. The earlier ones stay as they were.
 
 Use case: `CreateReadingUseCase`.
 
 | Parameter | In | Type | Required | Description |
 | --- | --- | --- | --- | --- |
 | `id` | path | integer | yes | the library book |
-| `status` | body | string (`to_read` \| `reading`) | yes | the book is in hand: not `wishlist` |
 
 **`201`** — The library book, as `GET /api/me/books` lists them, the new reading first.
 
-Errors: `404` No such library book on this account. · `422` Invalid payload, or a reading of the book still open (`reading_still_open`).
+Errors: `404` No such library book on this account. · `422` A reading of the book still open (`reading_still_open`).
 
 ### `DELETE /api/me/readings/{id}`
 
@@ -1059,6 +1058,23 @@ Use case: `DeleteReadingUseCase`.
 No body.
 
 Errors: `404` No such reading on this account. · `422` The book's last reading (`last_reading`).
+
+### `PUT /api/me/readings/{id}/edition`
+
+👤 `user` · **updateReadingEdition** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
+
+Changing the edition an open reading is read in — « Envie », « À lire » or « En cours ». Its position stays from one edition to another of the same format; across formats it is unsaid again, minutes not being pages. An ended reading keeps the edition it was read in: nothing earned moves.
+
+Use case: `UpdateReadingEditionUseCase`.
+
+| Parameter | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `id` | path | integer | yes |  |
+| `editionId` | body | integer | yes | > 0, one of the book's editions |
+
+**`200`** — The library book the reading is of, as `GET /api/me/books` lists them.
+
+Errors: `404` No such reading on this account. · `422` Invalid payload (`edition_required`, `edition_invalid`), a reading ended (`reading_status_invalid`), an edition not of the book (`edition_unknown`), or one of the same format ending before the reading's position (`edition_too_short`).
 
 ### `PUT /api/me/readings/{id}/position`
 
@@ -1146,7 +1162,7 @@ Errors: `404` No such reading on this account. · `422` « Lu »: reopened first
 
 👤 `user` · **reopenReading** · `ReadingController` (`App\Infrastructure\Controller\Library\ReadingController`)
 
-Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, in the edition owned — back where it stopped if that is the edition it was read in —, and what it earned goes back. One still open is left as it is.
+Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, in the edition it was read in, back where it stopped, and what it earned goes back. One still open is left as it is.
 
 Use case: `ReopenReadingUseCase`.
 

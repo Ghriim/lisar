@@ -42,11 +42,11 @@ final class ReadingDataModelFactoryTest extends TestCase
     public function testABookAddedEnCoursHasItsFirstReadingStartedThen(): void
     {
         $now = new DateTimeImmutable('2026-12-19 10:00:00');
-        $edition = $this->readingOf($this->anyCurrentUser())->userBook->edition;
+        $edition = $this->readingOf($this->anyCurrentUser())->edition;
 
         $userBook = (new ReadingDataModelFactory())->buildUserBook($this->anyCurrentUser(), $edition->book, $edition, ReadingStatusRegistry::READING, $now);
 
-        self::assertSame([$edition->book, $edition, null, null], [$userBook->book, $userBook->edition, $userBook->rating, $userBook->review]);
+        self::assertSame([$edition->book, null, null], [$userBook->book, $userBook->rating, $userBook->review]);
         self::assertCount(1, $userBook->readings);
         $reading = $userBook->readings->first() ?: self::fail('No reading.');
         self::assertSame($edition, $reading->edition);
@@ -55,11 +55,12 @@ final class ReadingDataModelFactoryTest extends TestCase
 
     public function testAReadingToReadIsNotStartedAndJoinsTheOthers(): void
     {
-        $userBook = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ)->userBook;
+        $read = $this->readingOf($this->anyCurrentUser(), ReadingStatusRegistry::READ);
+        $userBook = $read->userBook;
 
-        $reading = (new ReadingDataModelFactory())->build($userBook, ReadingStatusRegistry::TO_READ, new DateTimeImmutable());
+        $reading = (new ReadingDataModelFactory())->build($userBook, $read->edition, ReadingStatusRegistry::TO_READ, new DateTimeImmutable());
 
-        self::assertNull($reading->startedAt);
+        self::assertSame([null, $read->edition], [$reading->startedAt, $reading->edition]);
         self::assertCount(2, $userBook->readings);
     }
 }

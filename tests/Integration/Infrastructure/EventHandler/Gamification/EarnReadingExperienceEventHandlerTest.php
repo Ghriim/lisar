@@ -10,11 +10,9 @@ use App\Domain\DTO\DataModel\User\UserDataModel;
 use App\Domain\DTO\Event\EventInterface;
 use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
 use App\Domain\DTO\Input\Library\AbandonReadingDataInput;
-use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\DTO\Input\Library\UpdateReadingPositionDataInput;
 use App\Domain\Gateway\Provider\Gamification\ExperienceGainProviderGateway;
 use App\Domain\Registry\Gamification\StatRegistry;
-use App\Domain\Registry\Library\ReadingStatusRegistry;
 use App\Fixtures\Library\ReadingFixtures;
 use App\Fixtures\User\UserFixtures;
 use App\Infrastructure\EventHandler\Gamification\EarnReadingExperienceEventHandler;
@@ -114,7 +112,7 @@ final class EarnReadingExperienceEventHandlerTest extends KernelTestCase
         $this->withHandlers(fn () => $this->finish());
 
         // Read again: the finished reading is no longer the book's only one.
-        self::getContainer()->get(CreateReadingUseCase::class)->execute($this->currentUser($this->aliceId), $this->userBookId(), new CreateReadingDataInput(ReadingStatusRegistry::TO_READ));
+        self::getContainer()->get(CreateReadingUseCase::class)->execute($this->currentUser($this->aliceId), $this->userBookId());
 
         $this->withHandlers(fn () => self::getContainer()->get(DeleteReadingUseCase::class)->execute($this->currentUser($this->aliceId), $this->readingId()));
 

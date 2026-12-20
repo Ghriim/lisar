@@ -98,8 +98,8 @@ stopping page — does both. `EarnReadingExperienceEventHandler` deletes the rea
 statement on `takesBack`, then writes those `ReadingXpEvaluator` gives it on `ends` (10 per page
 read to Intelligence — in audio 80 % of the edition's theoretical pages, or 4 per minute heard —, and
 read to the end 100 to Volonté), linked to the reading. Starting it or
-moving its position moves nothing, and so does changing the edition owned: a reading ended keeps
-the edition it was read in. Deleting a reading takes its gains with it (`ON
+moving its position moves nothing, and so does changing an open reading's edition: a reading ended
+keeps the edition it was read in, and cannot change it. Deleting a reading takes its gains with it (`ON
 DELETE CASCADE`): it could be reopened at any time, so kept gains would let it earn twice. Taking a
 book out of the library deletes its readings, and their gains, the same way: nothing is raised.
 

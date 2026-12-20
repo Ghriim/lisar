@@ -13,9 +13,9 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A book in a person's library: once per person and book. It carries the edition they own — whose
- * pages measure the readings — or want, their rating and review, their readings of it, one or more,
- * and the shelves it is on. Taking it out of the library takes its readings with it, and what they
+ * A book in a person's library: once per person and book. It carries their rating and review, their
+ * readings of it, one or more — each in its own edition, whose length measures it —, and the
+ * shelves it is on. Taking it out of the library takes its readings with it, and what they
  * earned, and takes it off its shelves.
  */
 #[ORM\Table(name: 'user_book')]
@@ -34,11 +34,6 @@ class UserBookDataModel implements DataModelInterface
     #[ORM\ManyToOne(targetEntity: BookDataModel::class)]
     #[ORM\JoinColumn(name: 'book_id', nullable: false, onDelete: 'RESTRICT')]
     public BookDataModel $book;
-
-    // Always one of the book's editions.
-    #[ORM\ManyToOne(targetEntity: EditionDataModel::class)]
-    #[ORM\JoinColumn(name: 'edition_id', nullable: false, onDelete: 'RESTRICT')]
-    public EditionDataModel $edition;
 
     // From 1 to 10; null until given. Earns nothing.
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]

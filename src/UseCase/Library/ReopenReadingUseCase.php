@@ -19,8 +19,8 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
 /**
- * Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, in the edition owned,
- * back where it stopped if that edition is the one it was read in, and what it earned goes back. One still open is left as it is.
+ * Reopening a reading « Lu » or « Abandonné », at any time: « En cours » again, in the edition it
+ * was read in, back where it stopped, and what it earned goes back. One still open is left as it is.
  */
 final readonly class ReopenReadingUseCase implements UseCaseInterface
 {
@@ -47,9 +47,8 @@ final readonly class ReopenReadingUseCase implements UseCaseInterface
         $this->validator->validate($currentUser, $reading);
 
         if (true === in_array($reading->status, ReadingStatusRegistry::ENDED, true)) {
-            // Back in the edition owned now: where it stopped, if that edition is the same one.
-            $reading->currentPosition = $reading->edition === $reading->userBook->edition ? $reading->stoppedAtPosition ?? $reading->currentPosition : null;
-            $reading->edition = $reading->userBook->edition;
+            // Back where it stopped, in its own edition.
+            $reading->currentPosition = $reading->stoppedAtPosition ?? $reading->currentPosition;
             $reading->status = ReadingStatusRegistry::READING;
             $reading->stoppedAtPosition = null;
             $reading->endedAt = null;

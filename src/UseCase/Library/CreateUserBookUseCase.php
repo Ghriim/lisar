@@ -21,7 +21,7 @@ use LogicException;
 use Psr\Clock\ClockInterface;
 
 /**
- * Adding a book of the catalogue to one's library, in the edition owned, with its first reading
+ * Adding a book of the catalogue to one's library, with its first reading in the edition chosen
  * « À lire » or « En cours ». A book already in it is refused: it is read again from its window.
  */
 final readonly class CreateUserBookUseCase implements UseCaseInterface

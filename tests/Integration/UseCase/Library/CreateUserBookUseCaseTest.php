@@ -40,7 +40,7 @@ final class CreateUserBookUseCaseTest extends KernelTestCase
         $this->loadFixtures(ReadingFixtures::class);
     }
 
-    public function testItAddsABookInTheEditionOwnedWithAFirstReadingEnCoursStartedNow(): void
+    public function testItAddsABookWithAFirstReadingEnCoursInTheEditionChosenStartedNow(): void
     {
         $output = $this->useCase->execute($this->admin(), new CreateUserBookDataInput(
             $this->bookId(BookFixtures::DUNE),
@@ -49,9 +49,9 @@ final class CreateUserBookUseCaseTest extends KernelTestCase
         ));
 
         // Dune is in Alice's library already: that bars nobody else.
-        self::assertSame(['Dune', 928], [$output->book->title, $output->edition->pageCount]);
+        self::assertSame('Dune', $output->book->title);
         $reading = $this->latestReading($output);
-        self::assertSame([ReadingStatusRegistry::READING, 9280 + 100], [$reading->status, $reading->experience]);
+        self::assertSame([$this->editionId(BookFixtures::DUNE_POCKET), ReadingStatusRegistry::READING, 9280 + 100], [$reading->editionId, $reading->status, $reading->experience]);
         self::assertNotNull($reading->startedAt);
 
         $reread = $this->rereadUserBook($output->id);

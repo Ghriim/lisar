@@ -1,10 +1,13 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { IconButton } from '../Button/IconButton'
+import { TextButton } from '../Button/TextButton'
 
 interface ListItemProps {
     /** Plain text: it is also what the fold control announces. */
     title: string
+    /** Makes the title open what it names — a book's page —, beside the row's own « Consulter ». */
+    onOpen?: () => void
     /** Where a link lands: the row's anchor in its page. */
     id?: string
     /** A glyph in its own column at the head of the row, centred against it — what the row is about. */
@@ -44,6 +47,7 @@ interface ListItemProps {
  */
 export function ListItem({
     title,
+    onOpen,
     id,
     icon,
     note,
@@ -90,7 +94,13 @@ export function ListItem({
                             />
                         )}
 
-                        <span>{title}</span>
+                        {onOpen === undefined ? (
+                            <span>{title}</span>
+                        ) : (
+                            <TextButton ariaLabel={`Consulter « ${title} »`} onClick={onOpen}>
+                                {title}
+                            </TextButton>
+                        )}
 
                         {note !== undefined && <span className="list-item-note">{note}</span>}
                     </div>

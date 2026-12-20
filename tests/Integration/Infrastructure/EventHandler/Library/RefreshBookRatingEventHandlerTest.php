@@ -60,14 +60,14 @@ final class RefreshBookRatingEventHandlerTest extends KernelTestCase
 
     public function testRatingABookGivesItsCommunityRating(): void
     {
-        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_DUNE, BookFixtures::DUNE_LAFFONT, 8)));
+        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_DUNE, 8)));
 
         self::assertSame([8.0, 1], $this->ratingOf(BookFixtures::DUNE));
     }
 
     public function testItAveragesEveryReadersRating(): void
     {
-        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_THE_STRANGER, BookFixtures::THE_STRANGER_FOLIO, 8)));
+        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_THE_STRANGER, 8)));
 
         // Alice's 8, Bob's 6.
         self::assertSame([7.0, 2], $this->ratingOf(BookFixtures::THE_STRANGER));
@@ -75,7 +75,7 @@ final class RefreshBookRatingEventHandlerTest extends KernelTestCase
 
     public function testTakingBackARatingLeavesTheOthers(): void
     {
-        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_THE_STRANGER, BookFixtures::THE_STRANGER_FOLIO, null)));
+        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_THE_STRANGER, null)));
 
         self::assertSame([6.0, 1], $this->ratingOf(BookFixtures::THE_STRANGER));
     }
@@ -92,8 +92,8 @@ final class RefreshBookRatingEventHandlerTest extends KernelTestCase
 
     public function testTheLastRatingTakenBackLeavesNone(): void
     {
-        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_DUNE, BookFixtures::DUNE_LAFFONT, 8)));
-        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_DUNE, BookFixtures::DUNE_LAFFONT, null)));
+        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_DUNE, 8)));
+        $this->handle($this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_DUNE, null)));
 
         self::assertSame([null, 0], $this->ratingOf(BookFixtures::DUNE));
     }
@@ -104,7 +104,7 @@ final class RefreshBookRatingEventHandlerTest extends KernelTestCase
         $updated = $this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => self::getContainer()->get(UpdateUserBookUseCase::class)->execute(
             $this->currentUser($this->aliceId),
             $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER),
-            new UpdateUserBookDataInput($this->editionId(BookFixtures::THE_STRANGER_BLANCHE), 9, 'Relu.'),
+            new UpdateUserBookDataInput(9, 'Relu.'),
         ));
         $this->assertQueryCountAtMost(fn () => $updated, fn (EventInterface $event) => $this->handle($event), max: 0);
 
@@ -120,7 +120,7 @@ final class RefreshBookRatingEventHandlerTest extends KernelTestCase
     public function testItStaysWithinItsQueryBudget(): void
     {
         $this->assertQueryCountAtMost(
-            fn () => $this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_THE_STRANGER, BookFixtures::THE_STRANGER_FOLIO, 8)),
+            fn () => $this->eventRaisedBy(UserBookUpdatedEvent::class, fn () => $this->rate(ReadingFixtures::ALICE_THE_STRANGER, 8)),
             fn (EventInterface $event) => $this->handle($event),
             // The book's ratings, then its UPDATE.
             max: 2,
@@ -132,12 +132,12 @@ final class RefreshBookRatingEventHandlerTest extends KernelTestCase
         return self::getContainer()->get(RefreshBookRatingEventHandler::class);
     }
 
-    private function rate(string $userBookReference, string $editionReference, ?int $rating): void
+    private function rate(string $userBookReference, ?int $rating): void
     {
         self::getContainer()->get(UpdateUserBookUseCase::class)->execute(
             $this->currentUser($this->aliceId),
             $this->userBookId($userBookReference),
-            new UpdateUserBookDataInput($this->editionId($editionReference), $rating),
+            new UpdateUserBookDataInput($rating),
         );
     }
 

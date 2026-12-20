@@ -26,8 +26,8 @@ use App\Domain\Registry\Library\ReadingStatusRegistry;
  * Either way, read to the end, 100 to Volonté for finishing what was started. One base for every
  * book: a base per genre may come.
  *
- * A reading ended keeps the edition it was read in, so changing editions since moves nothing. A reading still open is
- * answered as read now, in the edition owned: what finishing it would earn.
+ * A reading ended keeps the edition it was read in, so nothing it earned ever moves. A reading still
+ * open is answered as read now, in its edition: what finishing it would earn.
  *
  * @implements XpEvaluatorInterface<ReadingDataModel>
  */

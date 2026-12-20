@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Controller\Library;
 
-use App\Domain\DTO\Input\Library\CreateReadingDataInput;
 use App\Domain\DTO\Input\Library\CreateUserBookDataInput;
 use App\Domain\DTO\Input\Library\UpdateUserBookDataInput;
 use App\Domain\DTO\Input\Library\UpdateUserBookShelvesDataInput;
@@ -94,15 +93,13 @@ final class UserBookController extends AbstractBaseController
 
     #[Route('/api/me/books/{id}/readings', requirements: ['id' => '\d+'], methods: Request::METHOD_POST)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
-    #[OA\RequestBody(required: true, content: new Model(type: CreateReadingDataInput::class))]
-    #[OA\Response(response: Response::HTTP_CREATED, description: 'The library book, read again: a new reading « À lire » or « En cours », the latest.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
+    #[OA\Response(response: Response::HTTP_CREATED, description: 'The library book, read again: a new reading « En cours », started today, the latest.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such library book.')]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Invalid payload, or a reading of the book still open.')]
     public function createReading(
         int $id,
-        #[MapDataInput] CreateReadingDataInput $input,
         CreateReadingUseCase $useCase,
     ): JsonResponse {
-        return new JsonResponse($useCase->execute($this->getCurrentUser(), $id, $input), Response::HTTP_CREATED);
+        return new JsonResponse($useCase->execute($this->getCurrentUser(), $id), Response::HTTP_CREATED);
     }
 }

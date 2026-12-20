@@ -62,35 +62,29 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $alice = $this->getReference(UserFixtures::ALICE, UserDataModel::class);
         $bob = $this->getReference(UserFixtures::BOB_DEACTIVATED, UserDataModel::class);
 
-        $dune = $this->userBook($alice, BookFixtures::DUNE, BookFixtures::DUNE_LAFFONT);
-        $this->addReference(self::ALICE_READING, $this->reading($dune, ReadingStatusRegistry::READING, currentPosition: 120, startedAt: new DateTimeImmutable('2026-11-20 21:00:00')));
+        $dune = $this->userBook($alice, BookFixtures::DUNE);
+        $this->addReference(self::ALICE_READING, $this->reading($dune, BookFixtures::DUNE_LAFFONT, ReadingStatusRegistry::READING, currentPosition: 120, startedAt: new DateTimeImmutable('2026-11-20 21:00:00')));
         $this->create(self::ALICE_DUNE, $dune);
 
-        $sapiens = $this->userBook($alice, BookFixtures::SAPIENS, BookFixtures::SAPIENS_ALBIN_MICHEL);
-        $this->addReference(self::ALICE_TO_READ, $this->reading($sapiens, ReadingStatusRegistry::TO_READ));
+        $sapiens = $this->userBook($alice, BookFixtures::SAPIENS);
+        $this->addReference(self::ALICE_TO_READ, $this->reading($sapiens, BookFixtures::SAPIENS_ALBIN_MICHEL, ReadingStatusRegistry::TO_READ));
         $this->create(self::ALICE_SAPIENS, $sapiens);
 
-        $theStranger = $this->userBook($alice, BookFixtures::THE_STRANGER, BookFixtures::THE_STRANGER_FOLIO, 9, 'Sec, lumineux, et cette dernière page.');
-        $this->addReference(self::ALICE_READ_BEFORE, $this->reading(
-            $theStranger,
-            ReadingStatusRegistry::READ,
+        $theStranger = $this->userBook($alice, BookFixtures::THE_STRANGER, 9, 'Sec, lumineux, et cette dernière page.');
+        $this->addReference(self::ALICE_READ_BEFORE, $this->reading($theStranger, BookFixtures::THE_STRANGER_FOLIO, ReadingStatusRegistry::READ,
             currentPosition: 186,
             startedAt: new DateTimeImmutable('2024-07-01 20:00:00'),
             endedAt: new DateTimeImmutable('2024-07-04 22:00:00'),
         ));
-        $this->addReference(self::ALICE_READ, $this->reading(
-            $theStranger,
-            ReadingStatusRegistry::READ,
+        $this->addReference(self::ALICE_READ, $this->reading($theStranger, BookFixtures::THE_STRANGER_FOLIO, ReadingStatusRegistry::READ,
             currentPosition: 186,
             startedAt: new DateTimeImmutable('2026-10-01 20:00:00'),
             endedAt: new DateTimeImmutable('2026-10-05 22:30:00'),
         ));
         $this->create(self::ALICE_THE_STRANGER, $theStranger);
 
-        $ulysses = $this->userBook($alice, BookFixtures::ULYSSES, BookFixtures::ULYSSES_GALLIMARD, 4);
-        $this->addReference(self::ALICE_ABANDONED, $this->reading(
-            $ulysses,
-            ReadingStatusRegistry::ABANDONED,
+        $ulysses = $this->userBook($alice, BookFixtures::ULYSSES, 4);
+        $this->addReference(self::ALICE_ABANDONED, $this->reading($ulysses, BookFixtures::ULYSSES_GALLIMARD, ReadingStatusRegistry::ABANDONED,
             currentPosition: 150,
             stoppedAtPosition: 150,
             startedAt: new DateTimeImmutable('2026-08-10 20:00:00'),
@@ -98,30 +92,29 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         ));
         $this->create(self::ALICE_ULYSSES, $ulysses);
 
-        $goodOmens = $this->userBook($alice, BookFixtures::GOOD_OMENS, BookFixtures::GOOD_OMENS_AUDIO);
-        $this->addReference(self::ALICE_LISTENING, $this->reading($goodOmens, ReadingStatusRegistry::READING, currentPosition: 240, startedAt: new DateTimeImmutable('2026-12-10 08:00:00')));
+        $goodOmens = $this->userBook($alice, BookFixtures::GOOD_OMENS);
+        $this->addReference(self::ALICE_LISTENING, $this->reading($goodOmens, BookFixtures::GOOD_OMENS_AUDIO, ReadingStatusRegistry::READING, currentPosition: 240, startedAt: new DateTimeImmutable('2026-12-10 08:00:00')));
         $this->create(self::ALICE_GOOD_OMENS, $goodOmens);
 
-        $theSoundOfPages = $this->userBook($alice, BookFixtures::THE_SOUND_OF_PAGES, BookFixtures::THE_SOUND_OF_PAGES_AUDIO);
-        $this->addReference(self::ALICE_WISHLIST, $this->reading($theSoundOfPages, ReadingStatusRegistry::WISHLIST));
+        $theSoundOfPages = $this->userBook($alice, BookFixtures::THE_SOUND_OF_PAGES);
+        $this->addReference(self::ALICE_WISHLIST, $this->reading($theSoundOfPages, BookFixtures::THE_SOUND_OF_PAGES_AUDIO, ReadingStatusRegistry::WISHLIST));
         $this->create(self::ALICE_THE_SOUND_OF_PAGES, $theSoundOfPages);
 
-        $theLittlePrince = $this->userBook($bob, BookFixtures::THE_LITTLE_PRINCE, BookFixtures::THE_LITTLE_PRINCE_FOLIO);
-        $this->addReference(self::BOB_READING, $this->reading($theLittlePrince, ReadingStatusRegistry::READING, startedAt: new DateTimeImmutable('2026-11-01 20:00:00')));
+        $theLittlePrince = $this->userBook($bob, BookFixtures::THE_LITTLE_PRINCE);
+        $this->addReference(self::BOB_READING, $this->reading($theLittlePrince, BookFixtures::THE_LITTLE_PRINCE_FOLIO, ReadingStatusRegistry::READING, startedAt: new DateTimeImmutable('2026-11-01 20:00:00')));
         $this->create(self::BOB_THE_LITTLE_PRINCE, $theLittlePrince);
 
         // Rated by Alice and Bob: L'Étranger's community rating is an average of two.
-        $bobsTheStranger = $this->userBook($bob, BookFixtures::THE_STRANGER, BookFixtures::THE_STRANGER_BLANCHE, 6);
-        $this->reading($bobsTheStranger, ReadingStatusRegistry::READ, startedAt: new DateTimeImmutable('2026-09-01 20:00:00'), endedAt: new DateTimeImmutable('2026-09-04 22:00:00'));
+        $bobsTheStranger = $this->userBook($bob, BookFixtures::THE_STRANGER, 6);
+        $this->reading($bobsTheStranger, BookFixtures::THE_STRANGER_BLANCHE, ReadingStatusRegistry::READ, startedAt: new DateTimeImmutable('2026-09-01 20:00:00'), endedAt: new DateTimeImmutable('2026-09-04 22:00:00'));
         $this->create(self::BOB_THE_STRANGER, $bobsTheStranger);
     }
 
-    private function userBook(UserDataModel $owner, string $bookReference, string $editionReference, ?int $rating = null, ?string $review = null): UserBookDataModel
+    private function userBook(UserDataModel $owner, string $bookReference, ?int $rating = null, ?string $review = null): UserBookDataModel
     {
         $userBook = new UserBookDataModel();
         $userBook->owner = $owner;
         $userBook->book = $this->getReference($bookReference, BookDataModel::class);
-        $userBook->edition = $this->getReference($editionReference, EditionDataModel::class);
         $userBook->rating = $rating;
         $userBook->review = $review;
 
@@ -130,6 +123,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
 
     private function reading(
         UserBookDataModel $userBook,
+        string $editionReference,
         string $status,
         ?int $currentPosition = null,
         ?int $stoppedAtPosition = null,
@@ -138,7 +132,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     ): ReadingDataModel {
         $reading = new ReadingDataModel();
         $reading->userBook = $userBook;
-        $reading->edition = $userBook->edition;
+        $reading->edition = $this->getReference($editionReference, EditionDataModel::class);
         $reading->status = $status;
         $reading->currentPosition = $currentPosition;
         $reading->stoppedAtPosition = $stoppedAtPosition;

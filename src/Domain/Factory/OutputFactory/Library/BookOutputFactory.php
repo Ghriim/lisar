@@ -45,6 +45,7 @@ final readonly class BookOutputFactory
         $output = new BookDataOutput();
         $output->id = (int) $book->id;
         $output->title = $book->title;
+        $output->summary = $book->summary;
         foreach ($book->authors as $bookAuthor) {
             $output->authors[] = $this->buildAuthor($bookAuthor->author);
         }
