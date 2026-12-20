@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\UseCase\Library;
 
+use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
+use App\Domain\DTO\Event\Library\UserBookCreatedEvent;
 use App\Domain\DTO\Input\Library\CreateUserBookDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Registry\Library\ReadingStatusRegistry;
@@ -54,8 +56,9 @@ final class CreateUserBookUseCaseTest extends KernelTestCase
 
         $reread = $this->rereadUserBook($output->id);
         self::assertSame([$this->admin()->id, 1], [$reread?->owner->id, $reread?->readings->count()]);
-        // Created open: nothing earned, nothing raised.
-        $this->assertNoEventRaised();
+        // Created open: nothing earned. Unrated, it moves no community rating — the handler's to see.
+        $this->assertNoEventRaised(ReadingUpdatedEvent::class);
+        self::assertSame($output->id, $this->assertEventRaised(UserBookCreatedEvent::class)->userBook->id);
     }
 
     public function testItAddsABookToReadNotStarted(): void

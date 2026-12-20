@@ -61,6 +61,20 @@ final class UserBookRepository extends ServiceEntityRepository implements UserBo
             ->getOneOrNullResult();
     }
 
+    public function findAllRatingsForBook(BookDataModel $book): array
+    {
+        return array_map('intval', array_column(
+            $this->createQueryBuilder('userBook')
+                ->select('userBook.rating')
+                ->andWhere('userBook.book = :book')
+                ->andWhere('userBook.rating IS NOT NULL')
+                ->setParameter('book', $book)
+                ->getQuery()
+                ->getScalarResult(),
+            'rating',
+        ));
+    }
+
     /** When the reading the book is shown by last moved: its open one if any, its latest otherwise. */
     private function latestOf(UserBookDataModel $userBook): ?DateTimeImmutable
     {

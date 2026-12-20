@@ -697,6 +697,10 @@ export interface Book {
     series: Series | null
     /** Its volume in the series, from 1; null when not numbered. */
     seriesNumber: number | null
+    /** The community's rating: its readers' average, from 1 to 10, to one decimal; null with none. */
+    ratingAverage: number | null
+    /** How many readers rated it. */
+    ratingCount: number
     editions: Edition[]
 }
 

@@ -26,4 +26,11 @@ interface UserBookProviderGateway
 
     /** The person's library book for that book, if it is in their library. */
     public function findOneForOwnerAndBook(UserDataModel $owner, BookDataModel $book): ?UserBookDataModel;
+
+    /**
+     * Every rating the book was given, one per reader who rated it.
+     *
+     * @return list<int>
+     */
+    public function findAllRatingsForBook(BookDataModel $book): array;
 }

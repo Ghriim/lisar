@@ -10,4 +10,6 @@ interface BookPersisterGateway
 {
     /** With its authors and editions, in the same flush. */
     public function create(BookDataModel $book): BookDataModel;
+
+    public function update(BookDataModel $book): BookDataModel;
 }

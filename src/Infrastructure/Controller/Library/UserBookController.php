@@ -54,7 +54,7 @@ final class UserBookController extends AbstractBaseController
     #[Route('/api/me/books/{id}', requirements: ['id' => '\d+'], methods: Request::METHOD_PUT)]
     #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new Model(type: UpdateUserBookDataInput::class))]
-    #[OA\Response(response: Response::HTTP_OK, description: 'The library book, with its edition, rating and review as sent: what was earned does not move.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
+    #[OA\Response(response: Response::HTTP_OK, description: 'The library book, with its edition, rating and review as sent, and the book\'s community rating with it: what was earned does not move.', content: new OA\JsonContent(ref: new Model(type: UserBookDataOutput::class)))]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No such library book.')]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Invalid payload, an edition not of the book, or one shorter than the page of its reading « En cours ».')]
     public function updateUserBook(

@@ -34,6 +34,7 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
     public const string ALICE_ULYSSES = 'user-book-alice-ulysses';
     public const string ALICE_GOOD_OMENS = 'user-book-alice-good-omens';
     public const string BOB_THE_LITTLE_PRINCE = 'user-book-bob-the-little-prince';
+    public const string BOB_THE_STRANGER = 'user-book-bob-the-stranger';
 
     public const string ALICE_READING = 'reading-alice-reading';
     public const string ALICE_TO_READ = 'reading-alice-to-read';
@@ -102,6 +103,11 @@ final class ReadingFixtures extends Fixture implements DependentFixtureInterface
         $theLittlePrince = $this->userBook($bob, BookFixtures::THE_LITTLE_PRINCE, BookFixtures::THE_LITTLE_PRINCE_FOLIO);
         $this->addReference(self::BOB_READING, $this->reading($theLittlePrince, ReadingStatusRegistry::READING, startedAt: new DateTimeImmutable('2026-11-01 20:00:00')));
         $this->create(self::BOB_THE_LITTLE_PRINCE, $theLittlePrince);
+
+        // Rated by Alice and Bob: L'Étranger's community rating is an average of two.
+        $bobsTheStranger = $this->userBook($bob, BookFixtures::THE_STRANGER, BookFixtures::THE_STRANGER_BLANCHE, 6);
+        $this->reading($bobsTheStranger, ReadingStatusRegistry::READ, startedAt: new DateTimeImmutable('2026-09-01 20:00:00'), endedAt: new DateTimeImmutable('2026-09-04 22:00:00'));
+        $this->create(self::BOB_THE_STRANGER, $bobsTheStranger);
     }
 
     private function userBook(UserDataModel $owner, string $bookReference, string $editionReference, ?int $rating = null, ?string $review = null): UserBookDataModel

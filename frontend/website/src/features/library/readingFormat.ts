@@ -24,6 +24,17 @@ export function authorsOf(book: Book): string {
     return book.authors.map((author) => author.name).join(', ')
 }
 
+/** « 7,5 / 10 · 2 votes »: the community's rating; null when nobody rated it. */
+export function communityRatingOf(book: Book): string | null {
+    if (book.ratingAverage === null) {
+        return null
+    }
+
+    const average = book.ratingAverage.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+    return `${average} / 10 · ${book.ratingCount} ${book.ratingCount > 1 ? 'votes' : 'vote'}`
+}
+
 /** « Aventure, Philosophie », by name; null with none. */
 export function secondaryGenresOf(book: Book): string | null {
     return book.secondaryGenres.length === 0 ? null : book.secondaryGenres.map((genre) => genre.name).join(', ')

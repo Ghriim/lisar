@@ -77,6 +77,7 @@ budget; one test checks the table below against the container. The how is in
 | `TaskPlanningEntryCreatedEvent` · `TaskPlanningEntryUpdatedEvent` · `TaskPlanningEntryDeletedEvent` | `TaskPlanningEntryPersister` | `SyncPlannedTasksEventHandler` |
 | `TaskUpdatedEvent` | `TaskPersister::update` | `EarnTaskExperienceEventHandler` |
 | `ReadingUpdatedEvent` | `ReadingPersister::update` | `EarnReadingExperienceEventHandler` |
+| `UserBookCreatedEvent` · `UserBookUpdatedEvent` · `UserBookDeletedEvent` | `UserBookPersister` | `RefreshBookRatingEventHandler` |
 | `HabitEntryCreatedEvent` · `HabitEntryUpdatedEvent` | `HabitEntryPersister` | `EarnHabitExperienceEventHandler` |
 
 ### What a task earns
@@ -101,6 +102,18 @@ moving its position moves nothing, and so does changing the edition owned: a rea
 the edition it was read in. Deleting a reading takes its gains with it (`ON
 DELETE CASCADE`): it could be reopened at any time, so kept gains would let it earn twice. Taking a
 book out of the library deletes its readings, and their gains, the same way: nothing is raised.
+
+### A book's readers' rating
+
+`book.rating_average` and `book.rating_count` hold the average of every rating the book's readers
+gave it, and how many they are, so the catalogue and the libraries read them instead of working
+them out. `UserBookPersister` raises an event at each write: `UserBookUpdatedEvent` says whether
+the rating moved (`ratingChanged`, from `rating`'s original value), `UserBookDeletedEvent` carries
+the book and whether it took a rating with it (`wasRated`), both read before the write. A rating
+given, changed or taken back, a book rated on creation, or one taken out with its rating, makes
+`RefreshBookRatingEventHandler` read the book's ratings in one query, hand them to
+`BookRatingEvaluator` for the average, and update the book; any other write moves nothing, without
+a query. `BookPersister` raises nothing.
 
 ### What a habit day earns
 

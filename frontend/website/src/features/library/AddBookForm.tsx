@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReadingStatus, UserBook } from '../../api/types'
 import { Alert, Button, ChoiceField, EmptyState, Form, FormActions, Loader, TextField, useViolations } from '../../components'
 import { useBooks, useCreateUserBook } from './queries'
-import { authorsOf, editionLabel, STATUS_LABELS } from './readingFormat'
+import { authorsOf, communityRatingOf, editionLabel, STATUS_LABELS } from './readingFormat'
 
 interface AddBookFormProps {
     /** The library as it stands: a book already in it says so, and is not picked again. */
@@ -54,7 +54,7 @@ export function AddBookForm({ library, onDone }: AddBookFormProps) {
                     errors={violations.for('bookId')}
                     choices={found.map((book) => ({
                         value: book.id,
-                        label: `${book.title} · ${authorsOf(book)}${inLibrary.has(book.id) ? ' — déjà dans ta bibliothèque' : ''}`,
+                        label: `${book.title} · ${authorsOf(book)}${book.ratingAverage !== null ? ` · ★ ${communityRatingOf(book)}` : ''}${inLibrary.has(book.id) ? ' — déjà dans ta bibliothèque' : ''}`,
                     }))}
                     chosen={bookId === null ? [] : [bookId]}
                     onToggle={(id) => {

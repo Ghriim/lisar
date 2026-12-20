@@ -1846,7 +1846,8 @@ The ones today: `PrescribedLoadEvaluator` and `NextPositionEvaluator` — the po
 block, movement or set takes among its siblings, in a routine or a workout — in
 `Domain/Evaluator/Training/`; `LevelProgressEvaluator` — where an amount of experience stands on
 the level curve — and the experience evaluators in `Domain/Evaluator/Gamification/`;
-`DurationEvaluator` at the root.
+`BookRatingEvaluator` — a book's readers' rating from their ratings — in
+`Domain/Evaluator/Library/`; `DurationEvaluator` at the root.
 
 **When what it works out is several values that only mean something together**, it answers a
 value object (§6.21), built through that value object's factory: the evaluator does the arithmetic,

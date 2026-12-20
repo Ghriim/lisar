@@ -47,7 +47,7 @@ twice. It carries:
   afterwards. **Its length — pages, or minutes in audio — is what the readings are measured
   against**;
 - **a rating, from 1 to 10**, and **a review**, a long text — both optional, written at any time,
-  and earning nothing;
+  and earning nothing. Every rating counts towards the book's **readers' rating** (below);
 - **its readings**: one or more, the latest first.
 
 **A reading is one time through the book.** Reading it again is a new reading of the same book of
@@ -59,6 +59,18 @@ reading « En cours » follows the new edition — at the same page if both are 
 time if both are audio; from one format to the other its position is unsaid again, minutes not
 being pages. The change is refused while that reading stands beyond the end of a new edition of the
 same format. A reading reopened then ended again counts the edition owned then.
+
+## The readers' rating
+
+**A book carries its readers' rating**: the average of every rating its readers gave it, from 1 to
+10, to one decimal, and **how many they are** — « 7,5 / 10 · 2 votes ». Every reader weighs the
+same, whatever they read of the book, and so does the person's own rating: it is one of them. It
+follows them at once: a rating given, changed or taken back, a book taken out of a library with its
+rating, works it out again. Nobody rated it, it has none — « Pas encore noté ».
+
+It is shown **beside the person's own**, never instead: « Ma note 8 / 10 » is what they said;
+the readers' rating, what everyone did. Until lisar has a community, it is often the person's own
+rating alone, « 8,0 / 10 · 1 vote ».
 
 ## A reading's statuses
 
@@ -133,15 +145,16 @@ are in its window.
   - « Abandonné »: where it stopped, « Arrêté p. 120 / 300 » or « Arrêté à 3 h 00 / 10 h 00 », its
     end date and what it earned;
   - « Audio », for a book heard;
-  - its rating, « 8 / 10 », once given.
+  - the readers' rating, « ★ 7,5 / 10 · 2 votes », once anyone gave one;
+  - the person's own, « Ma note 8 / 10 », once given.
 - **The book's window** shows every field of the book and of the owned edition — its genres, its
   series « Le Cycle de Dune · tome 1 », the edition's collection « Folio · n° 2 », in audio its
-  duration, narrators and ASIN —, the rating, the
+  duration, narrators and ASIN —, the readers' rating, the person's own, the
   review, and the readings, the latest first. From there: change the edition, rate it, review it;
   reopen or delete a reading; « Relire »; « Retirer de la bibliothèque », which asks first.
 - **« Ajouter un livre »** opens a window searching the catalogue by title, author, narrator, ISBN
-  or ASIN; the
-  person picks a book, the edition they own, and whether it goes in « À lire » or « En cours » —
+  or ASIN, each book with its readers' rating once it has one; the person picks a book, the
+  edition they own, and whether it goes in « À lire » or « En cours » —
   nothing is preselected. A book already in the library says so, and is read again from its own
   window.
 - Each tab lists its books by the date of the reading they are shown by: the latest started, added
@@ -153,5 +166,5 @@ The third-party book API — for audio, Audnexus, which mirrors Audible's catalo
 durations and narrators — and the back-office catalogue pages; the author, publisher and narrator
 pages and the filters by them; the series and collection pages, and the filters by them and by
 genre; a genre's experience modifier; reading
-sessions and time spent; reading on the dashboard; reviews, ratings, notes or quotes; anything
+sessions and time spent; reading on the dashboard; other readers' reviews, notes or quotes; anything
 shared with friends.

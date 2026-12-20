@@ -22,7 +22,8 @@ use LogicException;
 /**
  * What the person says of a book of their library: the edition owned, the rating, the review. None
  * of them moves what was earned: a reading ended keeps the edition it was read in; the open one
- * follows the edition owned.
+ * follows the edition owned. The rating moves the book's community rating
+ * (RefreshBookRatingEventHandler).
  */
 final readonly class UpdateUserBookUseCase implements UseCaseInterface
 {

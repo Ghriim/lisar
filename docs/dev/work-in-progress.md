@@ -103,7 +103,9 @@ day's drinks (`HydrationPanel`).
 2. The mental side of the gamification, started with the [library](../product/website/library.md):
    books and readings, earning to Intelligence when a reading ends; audio editions; the
    catalogue classified by genres (a primary one, for a future experience modifier, and
-   secondary ones), series and publishers' collections (2026-12-20). Still to come for it: the
+   secondary ones), series and publishers' collections, a book's readers' rating beside one's own
+   (2026-12-20); what Goodreads and Babelio have that lisar lacks is in
+   [library-benchmark.md](../product/library-benchmark.md). Still to come for it: the
    third-party book API feeding the catalogue (Open Library first, Google Books as a fallback;
    for audio editions Audnexus, by ASIN, the only open source of durations and narrators),
    and the catalogue's back-office page with it. Then the three others the user kept: mental

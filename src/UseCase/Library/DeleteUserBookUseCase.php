@@ -15,7 +15,8 @@ use App\UseCase\UseCaseInterface;
 
 /**
  * Taking a book out of one's library: its readings, its rating and its review go with it, and what
- * the readings earned is taken back — the database deletes their gains with them.
+ * the readings earned is taken back — the database deletes their gains with them. Its rating
+ * leaves the book's community rating (RefreshBookRatingEventHandler).
  */
 final readonly class DeleteUserBookUseCase implements UseCaseInterface
 {

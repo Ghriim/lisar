@@ -5,7 +5,7 @@ import { humanise } from '../../api/violations'
 import { Chip, IconButton, ListItem, ProgressBar } from '../../components'
 import { BookCover } from './BookCover'
 import { useFinishReading, useStartReading } from './queries'
-import { authorsOf, editionOf, formatDate, formatExperience, formatLength, formatPosition, isOpen, lengthOf, progressOf, shownReading } from './readingFormat'
+import { authorsOf, communityRatingOf, editionOf, formatDate, formatExperience, formatLength, formatPosition, isOpen, lengthOf, progressOf, shownReading } from './readingFormat'
 
 interface UserBookItemProps {
     userBook: UserBook
@@ -21,7 +21,7 @@ interface UserBookItemProps {
  * A book of the library as a line, in the edition its reading is read in — pages on paper, time in
  * audio: the cover, the title and the authors, then what the reading it
  * is shown by calls for — the progress and the ways to end it while open, the date and what it
- * earned once ended — and the rating, once given.
+ * earned once ended — the readers' rating, once anyone gave one, and the person's own, once given.
  */
 export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: UserBookItemProps) {
     const start = useStartReading()
@@ -61,7 +61,8 @@ export function UserBookItem({ userBook, onNotePosition, onAbandon, onView }: Us
                     )}
                     {isAudio && <Chip>Audio</Chip>}
                     {reading.status === 'to_read' && <Chip>{formatLength(edition)}</Chip>}
-                    {userBook.rating !== null && <Chip>{userBook.rating} / 10</Chip>}
+                    {userBook.book.ratingAverage !== null && <Chip>★ {communityRatingOf(userBook.book)}</Chip>}
+                    {userBook.rating !== null && <Chip>Ma note {userBook.rating} / 10</Chip>}
                 </>
             }
             footer={

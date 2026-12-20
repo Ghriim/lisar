@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\UseCase\Library;
 
+use App\Domain\DTO\Event\Library\UserBookDeletedEvent;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
 use App\Domain\Validation\Validator\Library\DeleteUserBookValidator;
 use App\Fixtures\Library\ReadingFixtures;
 use App\Tests\Integration\LoadFixturesTrait;
 use App\Tests\Integration\QueryCountTrait;
+use App\Tests\Integration\RecordedEventsTrait;
 use App\Tests\Integration\SignedInUserTrait;
 use App\UseCase\Library\DeleteUserBookUseCase;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -19,6 +21,7 @@ final class DeleteUserBookUseCaseTest extends KernelTestCase
     use LibraryTestTrait;
     use LoadFixturesTrait;
     use QueryCountTrait;
+    use RecordedEventsTrait;
     use SignedInUserTrait;
 
     private DeleteUserBookUseCase $useCase;
@@ -40,6 +43,9 @@ final class DeleteUserBookUseCaseTest extends KernelTestCase
         self::assertNull($this->rereadUserBook($userBookId));
         self::assertNull($this->reread($this->readingId(ReadingFixtures::ALICE_READ)));
         self::assertNull($this->reread($this->readingId(ReadingFixtures::ALICE_READ_BEFORE)));
+        // Rated 9, it leaves L'Étranger's community rating.
+        $event = $this->assertEventRaised(UserBookDeletedEvent::class);
+        self::assertSame(['L\'Étranger', true], [$event->book->title, $event->wasRated]);
     }
 
     public function testItRefusesAnotherAccountsBook(): void

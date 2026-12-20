@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\UseCase\Library;
 
+use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
+use App\Domain\DTO\Event\Library\UserBookUpdatedEvent;
 use App\Domain\DTO\Input\Library\UpdateUserBookDataInput;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Validation\Constraint\Common\IsOwnerConstraint;
@@ -45,7 +47,18 @@ final class UpdateUserBookUseCaseTest extends KernelTestCase
         self::assertSame([8, 'Arrakis.'], [$output->rating, $output->review]);
         $reread = $this->rereadUserBook($userBookId);
         self::assertSame([8, 'Arrakis.'], [$reread?->rating, $reread?->review]);
-        $this->assertNoEventRaised();
+        // Rated: the book's community rating is to be worked out again.
+        self::assertTrue($this->assertEventRaised(UserBookUpdatedEvent::class)->ratingChanged);
+        $this->assertNoEventRaised(ReadingUpdatedEvent::class);
+    }
+
+    public function testItSaysWhenTheRatingDidNotMove(): void
+    {
+        $userBookId = $this->userBookId(ReadingFixtures::ALICE_THE_STRANGER);
+
+        $this->useCase->execute($this->alice(), $userBookId, new UpdateUserBookDataInput($this->editionId(BookFixtures::THE_STRANGER_FOLIO), 9, 'Relu, toujours aussi sec.'));
+
+        self::assertFalse($this->assertEventRaised(UserBookUpdatedEvent::class)->ratingChanged);
     }
 
     /** Sent as a whole: null blanks them, and a review of spaces is none. */
@@ -69,7 +82,7 @@ final class UpdateUserBookUseCaseTest extends KernelTestCase
         // Read in the 186-page edition: what each reading earned stays 1 860 + 100.
         self::assertSame([1960, 1960], array_map(static fn ($reading): int => $reading->experience, $output->readings));
         self::assertSame($this->editionId(BookFixtures::THE_STRANGER_BLANCHE), $this->rereadUserBook($userBookId)?->edition->id);
-        $this->assertNoEventRaised();
+        $this->assertNoEventRaised(ReadingUpdatedEvent::class);
     }
 
     /** From audio to paper, the reading « En cours » follows, its position unsaid: minutes are not pages. */

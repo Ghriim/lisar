@@ -837,7 +837,7 @@ Use case: `ListBooksUseCase`.
 | `page` | query | integer | no | default `1` |
 | `perPage` | query | integer | no | default `25`, at most `100` |
 
-**`200`** — The matching books, by title, each with its authors in the cover's order, its primary genre — what it will earn by — and its secondary genres by name, its series and volume number, and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown; each in its publisher's collection, at its number, if any —, in the paginated envelope.
+**`200`** — The matching books, by title, each with its authors in the cover's order, its community rating — `ratingAverage`, its readers' average from 1 to 10 to one decimal, `null` with none, and `ratingCount`, how many rated it —, its primary genre — what it will earn by — and its secondary genres by name, its series and volume number, and its editions — print, in pages, or audio, in minutes with its narrators and, when known, its theoretical `pageCount`, what it earns by and not to be shown; each in its publisher's collection, at its number, if any —, in the paginated envelope.
 
 ```json
 {
@@ -853,6 +853,8 @@ Use case: `ListBooksUseCase`.
             "secondaryGenres": [{ "id": 11, "name": "Humour" }],
             "series": null,
             "seriesNumber": null,
+            "ratingAverage": null,
+            "ratingCount": 0,
             "editions": [
                 {
                     "id": 9,
@@ -916,6 +918,8 @@ Use case: `ListUserBooksUseCase`.
             "secondaryGenres": [{ "id": 6, "name": "Philosophie" }],
             "series": null,
             "seriesNumber": null,
+            "ratingAverage": 7.5,
+            "ratingCount": 2,
             "editions": [
                 { "id": 4, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": { "id": 1, "name": "Folio" }, "collectionNumber": 2, "isbn": "9782070360024", "asin": null, "pageCount": 186, "durationMinutes": null, "narrators": [], "coverUrl": null },
                 { "id": 5, "format": "print", "publisher": { "id": 4, "name": "Gallimard" }, "collection": null, "collectionNumber": null, "isbn": "9782070211500", "asin": null, "pageCount": 160, "durationMinutes": null, "narrators": [], "coverUrl": null }
@@ -970,7 +974,7 @@ Errors: `422` Invalid payload, unknown book (`book_unknown`), an edition not of 
 
 👤 `user` · **updateUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-What the person says of a book of their library, sent as a whole: the edition owned, the rating, the review. None of them moves what was earned: a reading ended keeps its edition. The open reading follows the new edition — its position unsaid again across formats.
+What the person says of a book of their library, sent as a whole: the edition owned, the rating, the review. None of them moves what was earned: a reading ended keeps its edition. The open reading follows the new edition — its position unsaid again across formats. The rating moves the book's community rating, `book.ratingAverage` and `book.ratingCount`, worked out again in the same request.
 
 Use case: `UpdateUserBookUseCase`.
 
@@ -989,7 +993,7 @@ Errors: `404` No such library book on this account. · `422` Invalid payload (`r
 
 👤 `user` · **deleteUserBook** · `UserBookController` (`App\Infrastructure\Controller\Library\UserBookController`)
 
-Taking a book out of one's library: its readings, its rating and its review go with it, and what the readings earned is taken back — the database deletes their gains with them.
+Taking a book out of one's library: its readings, its rating and its review go with it, and what the readings earned is taken back — the database deletes their gains with them. Its rating leaves the book's community rating.
 
 Use case: `DeleteUserBookUseCase`.
 

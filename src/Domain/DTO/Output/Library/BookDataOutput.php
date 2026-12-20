@@ -24,6 +24,12 @@ final class BookDataOutput
     /** Its volume in the series, from 1; null when not numbered. */
     public ?int $seriesNumber = null;
 
+    /** The community's rating: the average of its readers' ratings, from 1 to 10, to one decimal; null with none. */
+    public ?float $ratingAverage = null;
+
+    /** How many readers rated it. */
+    public int $ratingCount = 0;
+
     /** @var list<EditionDataOutput> */
     public array $editions = [];
 }

@@ -58,6 +58,8 @@ final readonly class BookOutputFactory
             $output->series->name = $book->series->name;
         }
         $output->seriesNumber = $book->seriesNumber;
+        $output->ratingAverage = $book->ratingAverage;
+        $output->ratingCount = $book->ratingCount;
         foreach ($book->editions as $edition) {
             $output->editions[] = $this->buildEdition($edition);
         }

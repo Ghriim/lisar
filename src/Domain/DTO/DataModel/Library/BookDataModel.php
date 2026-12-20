@@ -55,6 +55,15 @@ class BookDataModel implements DataModelInterface
     #[ORM\Column(nullable: true)]
     public ?int $seriesNumber = null;
 
+    // The community's rating: the average of every rating its readers gave it, from 1 to 10, to one
+    // decimal; null with none. Worked out again by RefreshBookRatingEventHandler at each rating.
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    public ?float $ratingAverage = null;
+
+    // How many readers rated it.
+    #[ORM\Column(options: ['default' => 0])]
+    public int $ratingCount = 0;
+
     /** @var Collection<int, EditionDataModel> one or more */
     #[ORM\OneToMany(targetEntity: EditionDataModel::class, mappedBy: 'book', cascade: ['persist'])]
     #[ORM\OrderBy(['id' => 'ASC'])]

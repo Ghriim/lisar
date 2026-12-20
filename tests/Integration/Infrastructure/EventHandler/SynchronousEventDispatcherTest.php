@@ -9,6 +9,9 @@ use App\Domain\DTO\Event\Habits\HabitEntryUpdatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionCreatedEvent;
 use App\Domain\DTO\Event\Habits\HabitSubscriptionUpdatedEvent;
 use App\Domain\DTO\Event\Library\ReadingUpdatedEvent;
+use App\Domain\DTO\Event\Library\UserBookCreatedEvent;
+use App\Domain\DTO\Event\Library\UserBookDeletedEvent;
+use App\Domain\DTO\Event\Library\UserBookUpdatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryCreatedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryDeletedEvent;
 use App\Domain\DTO\Event\Planning\TaskPlanningEntryUpdatedEvent;
@@ -35,6 +38,7 @@ use App\Infrastructure\EventHandler\Gamification\EarnWorkoutExperienceEventHandl
 use App\Infrastructure\EventHandler\Habits\SyncHydrationHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncStepHabitsEventHandler;
 use App\Infrastructure\EventHandler\Habits\SyncWorkoutHabitsEventHandler;
+use App\Infrastructure\EventHandler\Library\RefreshBookRatingEventHandler;
 use App\Infrastructure\EventHandler\Planning\CreateDefaultHabitPlanningEntryEventHandler;
 use App\Infrastructure\EventHandler\Planning\DeleteHabitPlanningEntriesEventHandler;
 use App\Infrastructure\EventHandler\Planning\DeleteTodoPlanningEntriesEventHandler;
@@ -78,6 +82,9 @@ final class SynchronousEventDispatcherTest extends KernelTestCase
             HydrationEntryDeletedEvent::class => [SyncHydrationHabitsEventHandler::class],
             HydrationEntryUpdatedEvent::class => [SyncHydrationHabitsEventHandler::class],
             ReadingUpdatedEvent::class => [EarnReadingExperienceEventHandler::class],
+            UserBookCreatedEvent::class => [RefreshBookRatingEventHandler::class],
+            UserBookDeletedEvent::class => [RefreshBookRatingEventHandler::class],
+            UserBookUpdatedEvent::class => [RefreshBookRatingEventHandler::class],
             StepDayCreatedEvent::class => [SyncStepHabitsEventHandler::class],
             StepDayUpdatedEvent::class => [SyncStepHabitsEventHandler::class],
             TaskPlanningEntryCreatedEvent::class => [SyncPlannedTasksEventHandler::class],
